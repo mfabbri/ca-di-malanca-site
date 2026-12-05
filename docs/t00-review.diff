@@ -1,0 +1,337 @@
+--- /dev/null
++++ consolidated/.codex/playbooks/cli-editoriale.md
+@@ -0,0 +1,13 @@
++# CLI editoriale — contratto proposto
++
++Stato: nessun package o comando editoriale implementato. Python 3.11+ proposto, runtime da verificare nel contesto T03. WP-CLI amministra un'installazione WordPress; la futura CLI editoriale usa REST e non è WP-CLI. Non installare dipendenze in T00.
++
++Prima di implementare leggere T03–T07 in `docs/roadmap.md` e `docs/architecture.md`. T01, staging, accessi, governance e CI/CD restano gate. Per target/segreti leggere `docs/environments.md`.
++
++Flusso: fonte approvata -> validazione metadati/diritti -> rendering e preview locale -> piano dry-run -> bozza staging autorizzata -> revisione mobile protetta -> manifest immutabile -> piano promozione -> bozza produzione autorizzata -> verifica -> pubblicazione separata autorizzata. Preview locale approssimativa finché non verificata in WordPress.
++
++Comandi di progetto (NON eseguibili attualmente): `camalanca doctor --env staging`, `pages list/get`, `preview`, `draft --dry-run`, `draft --env staging --apply`, `promote --revision REV --dry-run`, `promote --revision REV --apply`, `publish --env production --revision REV --apply`. Le forme complete e il target esplicito devono essere validati nell'implementazione; nessuna scrittura per default.
++
++Requisiti: HTTPS, identità/allowed origin validati, niente credenziali su redirect esterno; timeout, paginazione, errori chiari, nessun retry cieco di scritture ambigue. Identità stabile source_id con mapping separato per ambiente; nessun matching solo slug. Conflitto/revisione cambiata o audit non persistibile bloccano l'azione. MVP senza overwrite di pagine già pubblicate e senza cancellazione automatica. Remapping media, parent, URL e link prima della promozione.
++
++Test futuri: HTTP simulato per auth, paginazione, MIME/dimensioni, idempotenza, conflitti, timeout ambigui, remapping, default dry-run, bozza senza pubblicazione e rifiuto di revisioni/approvazioni obsolete. Fixture sintetiche pubbliche; mai esportazioni reali. Mapping/audit e media riservati in storage persistente protetto esterno al Git pubblico; `.gitignore` è solo una difesa locale.
+--- original-local/.codex/playbooks/guida-aggiornamento-contenuti-wordpress.md
++++ consolidated/.codex/playbooks/guida-aggiornamento-contenuti-wordpress.md
+@@ -56,0 +57,4 @@
++
++## Revisione editoriale assistita
++
++Per nuove pagine preparate tramite la futura CLI, usare staging protetto e revisione umana di fonti storiche, diritti immagini e anteprima mobile prima della promozione. La bozza produzione non equivale alla pubblicazione: serve approvazione separata della versione esatta. La guida manuale non autorizza Codex a premere Aggiorna/Pubblica. Non inserire bozze o media riservati nel repository pubblico; il percorso tecnico è in `cli-editoriale.md` e `staging-ci-cd.md`.
+--- original-local/.codex/playbooks/README.md
++++ consolidated/.codex/playbooks/README.md
+@@ -1 +1 @@
+-# Playbook del progetto
++# Routing dei playbook
+@@ -3 +3 @@
+-Questi playbook rendono ripetibile il flusso WordPress. `AGENTS.md` li richiama come istruzioni del progetto.
++Roadmap unica: [docs/roadmap.md](../../docs/roadmap.md). Iniziare da [incremento corrente](../../docs/current-next-increment.md). Leggere solo la riga pertinente, non tutti i playbook.
+@@ -5,4 +5,8 @@
+-1. `wordpress-sola-lettura.md` — inventario e confronto tra database, filesystem remoto e filesystem locale.
+-2. `wordpress-modifica-rilascio.md` — modifica locale, revisione Git e rilascio controllato.
+-3. `wordpress-ambiente-locale.md` — avvio manuale di XAMPP e uso di PHP/WP-CLI in locale.
+-4. `guida-aggiornamento-contenuti-wordpress.md` — istruzioni semplici per aggiornare pagine, articoli e immagini dall'interfaccia WordPress.
++| Richiesta | Playbook | Approfondimento quando necessario |
++|---|---|---|
++| Inventario DB/filesystem, baseline | wordpress-sola-lettura.md | docs/assessment.md |
++| XAMPP, PHP, WP-CLI, percorsi locali | wordpress-ambiente-locale.md | Stato storico nello stesso file |
++| Codice Git, confronto e rilascio tema | wordpress-modifica-rilascio.md | docs/deployment.md |
++| Modifica manuale pagina/articolo | guida-aggiornamento-contenuti-wordpress.md | Revisione e diritti prima di pubblicare |
++| CLI editoriale Python, REST, bozze | cli-editoriale.md | docs/architecture.md |
++| Staging, CI/CD, promozione selettiva | staging-ci-cd.md | docs/environments.md + docs/deployment.md |
+@@ -10 +14 @@
+-La roadmap unica è `docs/wordpress-git/roadmap.md`. Aggiorna quella, invece di creare nuove roadmap parallele.
++I comandi editoriali sono proposti, non implementati. History/reference conservano gli originali, non governano il lavoro. Nessun playbook concede da solo autorizzazione a commit, push, deployment o scritture DB/live.
+--- /dev/null
++++ consolidated/.codex/playbooks/staging-ci-cd.md
+@@ -0,0 +1,13 @@
++# Staging e CI/CD — procedura proposta
++
++Nessun ambiente o workflow creato in T00. Leggere `docs/environments.md` e `docs/deployment.md` prima di provisioning, pipeline o promozione; consultare `docs/assessment.md` per i blocchi T01. Non assumere che Register.it offra SSH, SFTP o staging nel piano attuale.
++
++1. T01: verificare prodotto/trasporto hosting, controlli GitHub e capacità REST senza cambiamenti. T01a: provisioning solo autorizzato; staging remoto con HTTPS e preview mobile autenticata, DB/media/account separati. Noindex aggiuntivo, non sostituisce autenticazione. Disabilitare email, webhook, analytics e altri effetti produzione; sanificare eventuali cloni autorizzati. Mai usare produzione come staging.
++2. T01b: account minimi distinti, isolamento e autenticazione REST verificati anche attraverso la protezione browser. Nessun segreto in Git/chat/log/artifact. DEV locale non sostituisce staging.
++3. T02a: CI su PR con lint/schema/test simulati e artifact del solo tema. Nessun segreto live nelle PR; deployment staging solo da ref fidato con autorizzazione scoped, concorrenza serializzata e segreti dell'ambiente. Non eseguire codice PR non fidato con segreti, neppure tramite pull_request_target.
++4. Verificare piano/configurazione GitHub, reviewer, branch restriction e bypass. Se manca un gate tecnicamente efficace, usare esecuzione separata controllata dall'operatore; credenziali produzione assenti dal percorso automatico staging. Un solo operatore non equivale a revisione indipendente.
++5. Codice: validare artifact/versione su staging, approvare lo stesso artifact immutabile per produzione, conservare precedente versione e rollback. Tema separato da contenuti e template DB; mai copiare il DB staging in produzione.
++6. Contenuti: manifest con source/revisione/hash, renderer/tema, media/diritti/metadati e grafo riferimenti; approvazione legata all'hash. Dry-run rileva conflitti e remapping ID/URL. Promozione autorizzata crea solo bozza produzione; pubblicazione richiede consenso separato alla revisione esatta. Modifica dopo review invalida approvazione.
++7. Audit redatto e mapping in backend duraturo protetto scelto in T02a; bloccare senza persistenza o identità verificabile. Riconciliare scritture ambigue, non cancellare automaticamente residui. Testare recupero revisioni e rollback tema su staging con autorizzazione.
++
++Questi criteri non sono prova di infrastruttura operativa né autorizzazione a deployment/pubblicazione.
+--- original-local/.codex/playbooks/wordpress-ambiente-locale.md
++++ consolidated/.codex/playbooks/wordpress-ambiente-locale.md
+@@ -15,0 +16,7 @@
++
++## Checkout e installazione: confini verificati in T00
++
++- Checkout Git: `D:\xampp\htdocs\ca-di-malanca-site`; `wp-includes/version.php` assente.
++- Installazione locale documentata: `D:\xampp\htdocs\ca-di-malanca`; `wp-includes/version.php` presente al controllo del 05/12/2026.
++- Non dedurre sincronizzazione o collegamenti del child theme fra le due cartelle. Non copiare file o usare symlink senza un piano richiesto. `git` opera nel checkout; WP-CLI usa `--path` dell'installazione, mai la root Git per supposizione.
++- Questi controlli di esistenza non dimostrano raggiungibilità DB, versione attuale o stato operativo. Nessun avvio servizio o comando WordPress eseguito in T00. PHP/WP-CLI sotto sono strumenti storicamente rilevati; futura CLI REST descritta in `cli-editoriale.md`.
+--- original-local/.codex/playbooks/wordpress-modifica-rilascio.md
++++ consolidated/.codex/playbooks/wordpress-modifica-rilascio.md
+@@ -13 +13 @@
+-1. Leggi la roadmap e identifica il singolo passo aperto.
++1. Leggi `docs/roadmap.md` e identifica il singolo passo aperto.
+@@ -28 +28 @@
+-8. Riporta i file cambiati, il risultato della revisione e gli eventuali controlli eseguiti. Non eseguire suite di test se non richiesto.
++8. Riporta i file cambiati, il risultato della revisione e gli eventuali controlli eseguiti. Esegui i controlli pertinenti alla modifica; per CLI usa HTTP simulato, per documenti verifica link/diff. Test live solo se autorizzati.
+@@ -47 +47 @@
+-- In questo repository `wp-config.php` non è tracciato alla revisione controllata durante il trasferimento; la cronologia completa non è stata esaminata. Prima di qualunque push, chiarire se la cronologia contiene configurazioni riservate. Non riscrivere la cronologia senza richiesta esplicita.
++- In questo repository `wp-config.php` non è tracciato alla revisione controllata durante il trasferimento; il controllo storico del 17/10/2026 sui nomi nella cronologia esaminata non ha rilevato quel percorso. Questo non è una scansione dei contenuti né una garanzia per revisioni successive. Prima di qualunque push, rivedere candidati e rischio di segreti nella cronologia pertinente. Non riscrivere la cronologia senza richiesta esplicita.
+@@ -60 +60 @@
+-La baseline disponibile è lo ZIP scaricato dal sito il 17/10/2026. L'utente conferma che proviene dal sito e che il codice non viene modificato da un anno. Il confronto SHA-256 dei tre file tracciati (`functions.php`, `index.php`, `style.css`) con il child theme locale dà `Uguale` per tutti; non occorre ripetere il download per verificare lo stato attuale.
++La baseline disponibile è lo ZIP scaricato dal sito il 17/10/2026. L'utente conferma che proviene dal sito e che il codice non viene modificato da un anno. Il confronto SHA-256 dei tre file tracciati (`functions.php`, `index.php`, `style.css`) con il child theme locale dà `Uguale` per tutti; questo attesta la copia storica, non il live attuale. Prima di un futuro rilascio acquisire una copia aggiornata.
+@@ -66,0 +67,4 @@
++
++## CLI, staging e CI/CD
++
++Per codice CLI/editoriale usare `cli-editoriale.md`; per infrastruttura e promozione `staging-ci-cd.md`. I contratti condivisi sono in `docs/environments.md` e `docs/deployment.md`. Il File Manager è un fallback storicamente osservato, non una pipeline automatica già validata. T01 deve confermare il trasporto effettivo. Staging obbligatorio prima della produzione; artifact tema e promozione contenuti separati, mai DB push. Nessun workflow o deploy implementato da questi documenti.
+--- original-local/.codex/playbooks/wordpress-sola-lettura.md
++++ consolidated/.codex/playbooks/wordpress-sola-lettura.md
+@@ -47,0 +48,4 @@
++
++## REST e assessment
++
++Per T01 leggere `docs/assessment.md` prima di nuovi tentativi: gli errori del web reader storici non sono status HTTP del server. Verificare separatamente REST pubblico e capacità autenticate, senza leggere contenuti riservati. Preferire campi minimi e conteggi; redigere risultati aggregati. Non dedurre tema attivo dal tema nel checkout. Per CLI futura consultare `cli-editoriale.md`; staging e CI/CD richiedono il playbook dedicato e non si provisionano durante un inventario.
+--- original-local/.gitignore
++++ consolidated/.gitignore
+@@ -20,0 +21,69 @@
++
++# Python: ambienti, bytecode, build e strumenti
++__pycache__/
++*.py[cod]
++.venv/
++venv/
++.pytest_cache/
++.mypy_cache/
++.ruff_cache/
++.tox/
++.nox/
++.coverage
++.coverage.*
++htmlcov/
++coverage.xml
++*.egg-info/
++/build/
++/dist/
++
++# Segreti/configurazioni reali a ogni profondita; esempi solo sanificati
++**/wp-config.php
++**/.env
++**/.env.*
++!**/.env.example
++*.pem
++*.key
++*.p12
++*.pfx
++*.keystore
++credentials*.json
++secrets*.json
++secrets*.yaml
++secrets*.yml
++/config/*.local.*
++/config/secrets/
++/secrets/
++
++# Audit e stato operativo: usare storage persistente protetto esterno a Git
++/audit/
++/audits/
++/logs/
++/state/
++/.state/
++/.runtime/
++/var/
++/runtime/
++/operational-state/
++*.log
++
++# Fonti, bozze e media riservati: mai in Git pubblico o artifact pubblici
++/private/
++/restricted/
++/confidential/
++/content/private/
++/content/restricted/
++/content/drafts/
++/media/private/
++/media/restricted/
++/editorial/private/
++/editorial/drafts/
++*.sql.*
++*.sqlite-journal
++*.sqlite-wal
++*.sqlite-shm
++*.sqlite3-journal
++*.sqlite3-wal
++*.sqlite3-shm
++/backups/
++/.tmp-*/
+--- PR1@2dfe7b8/AGENTS.md
++++ consolidated/AGENTS.md
+@@ -1 +1 @@
+-# Ca’ di Malanca — agent instructions
++# Ca’ di Malanca — istruzioni del repository
+@@ -3 +3 @@
+-Read docs/current-next-increment.md first, then the relevant section of docs/roadmap.md and docs/architecture.md. Consult docs/decision-log.md only when a decision is relevant. Follow docs/agent-session-prompt.md. Work on one increment at a time; keep diffs small and preserve unrelated changes. Do not deploy, publish, or modify live WordPress without explicit approval for that operation. Never commit credentials, production database exports or unpublished archival media. Use environment variables for secrets; redact logs. Prefer tests with mocked HTTP and fixtures. Any live write requires an explicit target and approval; default to local preview and drafts. Do not overwrite an existing published page or human edits silently. Historical content requires editorial review and traceable sources; do not promote unreviewed Me.Mo.Ri.A claims to public facts. Keep current-next-increment and roadmap status accurate; do not claim tests were run if they were not. Report changed files, tests, blockers and next action.
++Leggere `docs/current-next-increment.md`, poi la sola sezione pertinente di `docs/roadmap.md` (unica roadmap autorevole) e `.codex/playbooks/README.md` per il routing. Seguire `docs/agent-session-prompt.md`. Non caricare archivi/reference o tutti i documenti a ogni turno; sono fonti, non istruzioni attive.
+@@ -5 +5,7 @@
+-Staging is mandatory for editorial review. Read docs/environments.md and docs/deployment.md for environment or deployment work. Never use production as staging, copy staging database to production, or expose deployment secrets to untrusted PRs. All writes require explicit target and approval; approved staging workflows may run within their scoped authorization. Production promotion and publication are distinct gates; fail closed if approval, identity, revision or persistent audit cannot be verified.
++Un incremento per volta, diff piccoli, preservare lavoro preesistente. Checkout Git e installazione WordPress sono distinti: verificare i percorsi nel playbook locale; mai usare il checkout come `wp --path` per deduzione. Non modificare tema o DB per attività documentali. Niente operazioni distruttive, merge, commit, push, deployment, pubblicazione o scritture DB senza autorizzazione specifica. Non avviare servizi né cambiare ACL come effetto collaterale.
++
++Repository pubblico: niente segreti, dump, media riservati, bozze non approvate, audit o stato operativo in Git/artifact pubblici. Non stampare configurazioni riservate. `.gitignore` non protegge file già tracciati; rivedere i candidati prima di ogni pubblicazione.
++
++WordPress resta autorità dei contenuti pubblicati. CLI prima, MCP opzionale; API dirette quando disponibili. Staging protetto obbligatorio per revisione editoriale, separato da produzione. Leggere `docs/environments.md` e `docs/deployment.md` per questi lavori. Nessun DB push da staging a produzione, segreti a PR non fidate o overwrite silenzioso di pagine pubblicate. Promozione a bozza e pubblicazione sono autorizzazioni distinte, vincolate a revisione/manifest; bloccare se identità, consenso, conflitti o persistenza audit non sono verificabili. Fonti storiche e diritti media richiedono revisione umana; nessun writeback Me.Mo.Ri.A.
++
++Test mirati con HTTP simulato per codice CLI; nessun test live senza autorizzazione. Dichiarare controlli realmente eseguiti, file cambiati, blocchi e prossimo passo; non segnare completamenti sulla base di sole proposte.
+--- PR1@2dfe7b8/docs/agent-session-prompt.md
++++ consolidated/docs/agent-session-prompt.md
+@@ -1,2 +1 @@
+-# Daily agent workflow
+-Start prompt: Leggi docs/agent-session-prompt.md ed esegui la procedura.
++# Procedura di sessione
+@@ -4,5 +3,5 @@
+-1. Read AGENTS.md and docs/current-next-increment.md; read only relevant roadmap and architecture sections. Check git status and relevant files/tests; never discard user changes.
+-2. State increment, acceptance criteria, constraints and concise plan. If prerequisite missing, perform safe read-only checks and record blocker; stop rather than invent results.
+-3. Implement smallest coherent change with tests. Reuse existing code. Use economical model/effort for mechanical edits, escalate for architecture, security and difficult debugging; do not hardcode model names or assume account entitlements. Avoid dumping full repo, large assets or repeated logs; use focused search, relevant excerpts and compact test output.
+-4. Run relevant tests and report exact outcomes. No live writes without explicit approval. For environment/CI/CD tasks read docs/environments.md and docs/deployment.md; enforce trusted-ref execution, staging isolation and separate production promotion/publication gates. Review diff for secrets, unrelated edits and safety gates.
+-5. Update roadmap/current-next-increment only with verified progress; record material decisions. End with files changed, tests, blockers, and next increment. Do not merge/deploy/publish automatically.
++1. Leggere AGENTS.md e current-next-increment; usare l'indice playbook per scegliere i soli documenti pertinenti. Roadmap unica: docs/roadmap.md. History/reference solo per una domanda di provenienza o confronto.
++2. Verificare git status; identificare incremento, criteri d'uscita e vincoli. Non scartare modifiche preesistenti. Se manca un prerequisito, raccogliere evidenze sicure e registrare il blocco senza inventare esiti.
++3. Applicare il minimo cambiamento coerente; preferire CLI/API disponibili al browser. Cercare con rg, leggere sezioni mirate, evitare dump di repository/log/media e ripetizioni. Riutilizzare codice e contratti. Usare strumenti e livello di ragionamento proporzionati; non fissare nomi di modelli o presupporre abilitazioni. Nessuna delega automatica richiesta da questa procedura.
++4. Per codice: test pertinenti, HTTP simulato e fixture pubbliche. Per documentazione: link, coerenza, diff, esclusioni e revisione dei candidati. Non eseguire test live senza autorizzazione. Per staging/CI-CD leggere environments e deployment; usare riferimenti fidati e gate separati per promozione/pubblicazione.
++5. Aggiornare stato solo con progressi verificati, distinguere storico/proposto/operativo. Riportare file, controlli, blocchi e prossimo passo. Merge, commit, push, DB, deploy e pubblicazione solo se autorizzati specificamente.
+--- PR1@2dfe7b8/docs/current-next-increment.md
++++ consolidated/docs/current-next-increment.md
+@@ -1,2 +1 @@
+-# Current next increment
+-T01 — technical assessment (read-only). Status: partial, blocked on operator checks; T02 governance proposed in PR.
++# Incremento corrente e prossimo passo
+@@ -4 +3 @@
+-Known from main branch inspection (2026-12-05): README is minimal; child theme ca-di-malanca-child declares twentytwentythree parent; functions.php enqueues parent/child CSS; index.php uses get_header/the_content/get_footer; style.css contains header only, with placeholder URLs. No CLI, tests or roadmap existed. Actual active theme and database-held templates are unknown.
++T00 — consolidamento documentale completato localmente il 05/12/2026; revisione e integrazione PR #1 pendenti. Non autorizza T02, provisioning o rilascio. Vedi `docs/t00-consolidation.md` per confronto, verifiche e proposta di integrazione.
+@@ -6 +5 @@
+-Remote assessment recorded in docs/assessment.md (2026-12-05). Read it first; do not repeat remote attempts without new evidence. Next operator action: confirm Register.it product and staging option, then check REST and WP admin details. Repository public; never commit restricted editorial assets.
++Prossimo lavoro: T01 — assessment tecnico in sola lettura, stato parziale e bloccato su verifiche operatore. Leggere prima `docs/assessment.md`; non ripetere tentativi remoti senza nuove evidenze. Consultare solo la sezione T01 della roadmap e il playbook pertinente.
+@@ -8,7 +7,7 @@
+-Actions:
+-1. Confirm actual site URL and staging/local URL with operator; inspect WordPress version, active theme, editor, custom blocks/plugins and representative existing pages, without changes.
+-2. Check REST index and pages/media read endpoints; distinguish unauthenticated visibility from authenticated permissions. Check application-password availability and HTTPS authorization forwarding with an operator-provisioned least-privilege account. Never request secrets in chat or commit them.
+-3. Document status codes, capabilities, constraints, preview behavior and recommended staging strategy in docs/assessment.md; redact private content and credentials.
+-4. Confirm Register.it plan, native staging availability, independent database/media, protected HTTPS access from phone, REST access through protection, supported theme deployment mechanism, GitHub repository visibility/plan and available environment approval controls. Compare native staging with separate WordPress installation if unavailable. Record evidence, cost and operator actions; no provisioning or changes in T01.
+-5. Define safe CLI test target. Read docs/environments.md and docs/deployment.md. Do not create pages/media or publish in T01.
+-Exit: evidence-backed assessment, unresolved blockers listed, next T01a (provisioning with explicit operator approval), then T01b and T02a after governance approval; T03 remains gated. If access unavailable, document what could not be verified and stop; do not mark complete.
++1. Confermare prodotto Register.it, staging disponibile, trasporto di deployment e URL attuali. Le osservazioni hosting di ottobre sono storiche.
++2. Verificare versione WP/PHP, tema e plugin attivi, editor/template nel DB; il codice presente in Git non prova quale tema sia attivo.
++3. Verificare REST e autenticazione/capacità con account minimo predisposto dall'operatore; non chiedere credenziali in chat. Gli errori del web reader non sono status HTTP del sito.
++4. Confermare staging con DB/media/account isolati, HTTPS, preview mobile protetta e accesso REST; nessun provisioning in T01.
++5. Confermare protezioni GitHub e backend audit/stato protetto. T01a richiede autorizzazione; poi T01b e T02a, dopo approvazione governance. T03 resta vincolato ai gate della roadmap.
++
++Nessuna disponibilità operativa del sito locale attestata da T00. Nessuna scrittura live, creazione media/pagine, importazione DB o modifica tema autorizzata.
+--- PR1@2dfe7b8/docs/roadmap.md
++++ consolidated/docs/roadmap.md
+@@ -1,2 +1,2 @@
+-# Website roadmap — v0.2
+-Date: 2026-12-05. Status: proposed for review. Goal: accelerate editorial publishing without replacing WordPress. All implementation tasks are pending; repository inspection is partial evidence for T01, not completion.
++# Roadmap autorevole — consolidamento T00
++Date: 2026-12-05. Status: proposed for review. Goal: accelerate editorial publishing without replacing WordPress. Implementation tasks remain pending; T00 consolidates documentation only. Repository inspection is partial evidence for T01, not completion.
+@@ -5,0 +6 @@
++| T00 | Repository consolidation | Roadmap unica, originali preservati, routing, playbook CLI/staging/CI-CD, esclusioni e revisione locale; proposta PR pronta, integrazione non eseguita | — |
+@@ -25,0 +27,24 @@
++
++## Stato T00 — 05/12/2026
++
++Consolidamento locale completato; approvazione governance e integrazione PR ancora pendenti. `main`/`origin/main`: `98d5ff6`; fonte PR #1: `2dfe7b8`. Fetch riuscito con `git -c http.sslBackend=schannel fetch origin`, verifica TLS attiva; il backend OpenSSL predefinito non riconosce la CA locale. Nessuna configurazione Git persistente cambiata.
++
++- Checkout Git: `D:\xampp\htdocs\ca-di-malanca-site`; solo child theme e documentazione, non installazione WordPress completa.
++- Installazione WordPress locale documentata: `D:\xampp\htdocs\ca-di-malanca`; esistenza di `wp-includes/version.php` verificata in T00, assente nel checkout. Non prova funzionamento di PHP, DB, browser o sincronizzazione del tema.
++- Nessun tema, DB, servizio, ambiente remoto o workflow modificato; nessun merge, commit, push o deployment. Nessuna CLI editoriale implementata.
++- T01 resta parziale con verifiche operatore; T01a/T01b/T02a/T03 non sbloccati dal consolidamento.
++
++## Evidenze storiche preservate — 17–18 ottobre 2026
++
++Fonte integrale: [roadmap storica](wordpress-git/roadmap.md); originali locali in [history](history/README.md). Non ripetere confronti solo per ricostruire risultati già registrati; ricontrollare le condizioni attuali prima di un rilascio.
++
++- Baseline ZIP fornita dall'utente, scaricata dal live il 17/10: i tre file del child theme coincidono con `98d5ff6`, confronto ripetuto il 18/10. Provenienza e assenza di modifiche live nell'anno precedente confermate dall'utente, non verificate oggi.
++- Dominio corretto `https://camalanca.org/`; vecchio riferimento `.it` errato. HTTP 500 sui PHP diretti non costituisce un controllo funzionale del tema.
++- Inventario storico dei nomi e percorsi Git senza configurazioni/dump/chiavi emersi; `wp-config.php` non rilevato nei percorsi esaminati. Non equivale a scansione dei contenuti o garanzia sull'intera cronologia futura.
++- SSH/SFTP client locali disponibili, git-ftp assente; pannello hosting con SSH/SFTP disabilitato, File Manager e `/www`; nessuna voce Backup/SuperBackup nello screenshot esaminato. Piano e capacità attuali da confermare.
++- PHP 8.2.12 e WP-CLI eseguibili all'epoca; DB loopback, MySQL non avviato. Anomalia PHP `is_readable()` bloccava WP-CLI prima del DB; nessuna modifica ACL, importazione o avvio servizi. Stato attuale non verificato.
++- Rimangono necessari backup aggiornato, rollback praticabile, candidato rivisto e autorizzazione prima di qualsiasi rilascio.
++
++## Routing operativo
++
++Leggere [current-next-increment](current-next-increment.md), poi solo sezioni necessarie e [indice playbook](../.codex/playbooks/README.md). Architettura per CLI/rendering; environments per isolamento; deployment per CI/CD/promozione; assessment per evidenze T01; decision-log solo per decisioni pertinenti. Questi documenti dettagliano contratti, non introducono roadmap parallele.
+--- /dev/null
++++ consolidated/docs/t00-consolidation.md
+@@ -0,0 +1,63 @@
++# T00 — Repository consolidation
++
++Data: 05/12/2026. Esito: consolidamento documentale locale pronto per revisione; nessuna integrazione nella PR eseguita. La sola roadmap autorevole è [roadmap.md](roadmap.md). [Diff di revisione](t00-review.diff).
++
++## Git status, remote e fetch
++
++- Branch `main`; HEAD e origin/main `98d5ff6e9f7003f2e739c3ef49bf8ad1476b0a0f`. Origin: repository pubblico `github.com/mfabbri/ca-di-malanca-site`.
++- Prima: `.codex/`, `.gitignore`, `docs/` non tracciati, nessuna modifica tracciata o in stage. Dopo: stessi gruppi più nuovo `AGENTS.md`; nessuna modifica ai file tracciati o allo stage.
++- Primo fetch impedito dall'accesso sandbox a FETCH_HEAD; esecuzione autorizzata ha incontrato errore CA OpenSSL. `git -c http.sslBackend=schannel fetch origin` riuscito con TLS verificato; nessun cambio di configurazione persistente. Fetch aggiorna metadati Git, non checkout/working tree.
++- Branch PR letto con `git show`, senza checkout/merge: `origin/feature/editorial-publishing`, commit `2dfe7b87a75d7d92d1dd62f084db3e10d19cb6a4`. Tutti gli otto documenti sotto docs e AGENTS.md letti e preservati in [reference](reference/editorial-publishing/README.md).
++- Nessun commit, push, merge, deployment, modifica tema/DB, provisioning, avvio servizi o modifica ACL. La PR non è stata modificata; stato mergeability/CI corrente non verificato tramite API.
++
++## Confronto e consolidamento documentale
++
++| Fonte | Divergenza | Risultato |
++|---|---|---|
++| Roadmap locale ottobre | Git/child theme e rilascio manuale; baseline storica conclusa | Originale byte-identico in history; vecchio percorso marcato archivio con rimando alla sola roadmap corrente |
++| Roadmap PR #1 | T01–T15, CLI, staging, CI/CD; nessuna baseline ottobre | Nuova docs/roadmap.md conserva task/gate e aggiunge T00, evidenze storiche e confini verificati |
++| Playbook locali | Nessun routing per CLI/staging/CI-CD; riferimento alla vecchia roadmap | Indice per richiesta, due playbook nuovi, raccordi mirati nei quattro playbook; originali preservati |
++| Istruzioni PR | Contratti proposti e T01 parziale | Contratti architecture/environments/deployment/assessment/decision-log copiati dal commit fonte; AGENTS e procedura sessione consolidati |
++| Sicurezza rilascio locale | Controllo cronologia descritto in modo incoerente; baseline presentata come attuale | Esplicitati limiti del controllo nomi e validità storica della baseline; backup nuovo prima del rilascio |
++| .gitignore locale | WP/dump/cache; niente Python, audit o stato editoriale | Aggiunte esclusioni per Python, segreti annidati, audit/log/stato e percorsi privati/bozze/media riservati |
++
++Gli originali locali sono in [history](history/README.md); gli snapshot remoti sono consultivi e non istruzioni attive. I contratti tecnici non sostituiscono la roadmap. Staging remoto resta obbligatorio per il percorso editoriale; DEV non lo sostituisce. Nessuna CLI o pipeline operativa introdotta da T00.
++
++## Installazione WordPress e checkout Git
++
++- Checkout: `D:\xampp\htdocs\ca-di-malanca-site`; solo tre file tema tracciati e README alla base controllata. Core `wp-includes/version.php` assente.
++- Installazione locale documentata: `D:\xampp\htdocs\ca-di-malanca`; stesso file core presente al controllo T00.
++- WP-CLI deve puntare all'installazione; Git opera nel checkout. Non è stato verificato alcun collegamento/sync del tema fra i percorsi. Nessuna deduzione su tema attivo, versione attuale o disponibilità DB.
++- Lo stato PHP/WP-CLI/MySQL e l'anomalia is_readable del 17 ottobre restano evidenze storiche; non sono stati rieseguiti comandi WordPress o cambiati permessi.
++
++## Routing e uso dei token
++
++Ingresso breve: AGENTS -> current-next-increment -> riga pertinente dell'indice playbook -> sezione roadmap/contratto necessaria. Non leggere archivi e reference a ogni sessione. Non ripetere tentativi REST già falliti senza nuove evidenze. CLI/API prima del browser, ricerca mirata, test simulati, log compatti. Nessun modello o diritto di account presupposto; nessuna delega automatica introdotta.
++
++## Verifiche e limiti
++
++- Fetch riuscito; stato finale senza modifiche tracciate o in stage; tema invariato rispetto a HEAD.
++- Snapshot remoti confrontati byte per byte con git show; testo storico della roadmap e script confronto preservati; altri originali locali salvati prima delle modifiche.
++- Link Markdown locali attivi risolti; controlli whitespace sul diff di revisione e git diff --check.
++- git check-ignore su percorsi sintetici: Python, segreti/config, audit/stato, bozze/media riservati e baseline esclusi; esempi .env.example, documenti, script e config non segrete restano candidabili.
++- Revisione dei documenti candidati senza credenziali reali o contenuti editoriali riservati rilevati. Nessun dump, config reale, media o baseline copiato negli snapshot documentali. Non è una scansione completa dei contenuti storici Git.
++- Nessun test applicativo: modifica solo documentale e di esclusioni. Nessun test REST, DB o deployment eseguito.
++- git diff ordinario è vuoto perché i documenti sono non tracciati: il diff allegato confronta i file correnti con gli originali locali e i documenti PR con il commit fonte. Archivi byte-identici esclusi dal diff per ridurre rumore; report e nuovi documenti inclusi.
++
++## Criticità residue
++
++1. T01 parziale: confermare piano Register.it e capacità attuali, REST/autenticazione/capability, tema/plugin/versioni/template DB. Errori web-reader non equivalgono a status HTTP origin.
++2. Staging non verificato/provisionato; isolamento DB/media, preview mobile protetta e accessi minimi ancora da provare. Nessuna sostituzione live con staging.
++3. T02 governance proposta, non approvata. T01a/T01b/T02a e T03 restano gate; nessuna CLI, workflow o segreto configurato.
++4. Trasporto deployment, protezioni GitHub e fallback approvazione devono essere validati. Backend audit/mapping duraturo protetto da scegliere prima delle scritture; .gitignore non ne garantisce persistenza.
++5. .gitignore non protegge file già tracciati né dati privati con nomi non previsti: usare storage esterno protetto, revisione esplicita dei candidati e controllo segreti prima del push. Nessuna riscrittura cronologia autorizzata.
++6. Errore CA del backend Git OpenSSL predefinito ancora presente; workaround schannel usato soltanto per questo fetch. Nessuna disabilitazione TLS.
++7. Script di confronto storico preservato ma non rieseguito; baseline ottobre non prova attualità live. Prima di rilasciare: backup nuovo, prova della procedura di rollback e consenso specifico.
++
++## Proposta di integrazione nella PR #1 — non eseguita
++
++Titolo suggerito: `docs: consolidate T00 governance and WordPress publishing workflow`.
++
++Descrizione proposta: «Consolida docs/roadmap.md come unica roadmap autorevole, mantenendo le verifiche del 17–18 ottobre e gli originali locali/remoti. Integra routing e playbook con CLI REST, staging isolato e CI/CD controllato; estende le esclusioni per Python, segreti, stato e materiali riservati. Distingue checkout Git e installazione WP. T01 resta parziale e T02 proposto; nessun tema o workflow eseguibile modificato. Verifiche: integrità snapshot, link documentali, whitespace, esclusioni sintetiche e tema invariato. Nessun test live.»
++
++Dopo autorizzazione specifica a branch/commit/push: partire dal branch PR in checkout isolato senza scartare gli untracked correnti; confrontare un nuovo fetch con il commit fonte e riapplicare solo la documentazione consolidata, preservando eventuali aggiornamenti umani. Includere AGENTS, docs attive, archivi documentali, .codex/playbooks e .gitignore con stage esplicito, dopo revisione pubblicabilità. Non aggiungere baseline ZIP, DB, configurazioni reali, audit/stato o media. Riesaminare il diff della PR e i gate, poi aggiornare titolo/descrizione; niente merge o deployment implicito.
+--- original-local/docs/wordpress-git/roadmap.md
++++ consolidated/docs/wordpress-git/roadmap.md
+@@ -0,0 +1,2 @@
++> ARCHIVIO STORICO: questo documento conserva le verifiche del 17–18 ottobre 2026 e non governa il lavoro corrente. La sola roadmap autorevole è [docs/roadmap.md](../roadmap.md). Originale invariato in [history](../history/2026-10-17-18/docs/wordpress-git/roadmap.md).
++

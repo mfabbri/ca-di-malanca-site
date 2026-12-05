@@ -1,8 +1,7 @@
-# Daily agent workflow
-Start prompt: Leggi docs/agent-session-prompt.md ed esegui la procedura.
+# Procedura di sessione
 
-1. Read AGENTS.md and docs/current-next-increment.md; read only relevant roadmap and architecture sections. Check git status and relevant files/tests; never discard user changes.
-2. State increment, acceptance criteria, constraints and concise plan. If prerequisite missing, perform safe read-only checks and record blocker; stop rather than invent results.
-3. Implement smallest coherent change with tests. Reuse existing code. Use economical model/effort for mechanical edits, escalate for architecture, security and difficult debugging; do not hardcode model names or assume account entitlements. Avoid dumping full repo, large assets or repeated logs; use focused search, relevant excerpts and compact test output.
-4. Run relevant tests and report exact outcomes. No live writes without explicit approval. For environment/CI/CD tasks read docs/environments.md and docs/deployment.md; enforce trusted-ref execution, staging isolation and separate production promotion/publication gates. Review diff for secrets, unrelated edits and safety gates.
-5. Update roadmap/current-next-increment only with verified progress; record material decisions. End with files changed, tests, blockers, and next increment. Do not merge/deploy/publish automatically.
+1. Leggere AGENTS.md e current-next-increment; usare l'indice playbook per scegliere i soli documenti pertinenti. Roadmap unica: docs/roadmap.md. History/reference solo per una domanda di provenienza o confronto.
+2. Verificare git status; identificare incremento, criteri d'uscita e vincoli. Non scartare modifiche preesistenti. Se manca un prerequisito, raccogliere evidenze sicure e registrare il blocco senza inventare esiti.
+3. Applicare il minimo cambiamento coerente; preferire CLI/API disponibili al browser. Cercare con rg, leggere sezioni mirate, evitare dump di repository/log/media e ripetizioni. Riutilizzare codice e contratti. Usare strumenti e livello di ragionamento proporzionati; non fissare nomi di modelli o presupporre abilitazioni. Nessuna delega automatica richiesta da questa procedura.
+4. Per codice: test pertinenti, HTTP simulato e fixture pubbliche. Per documentazione: link, coerenza, diff, esclusioni e revisione dei candidati. Non eseguire test live senza autorizzazione. Per staging/CI-CD leggere environments e deployment; usare riferimenti fidati e gate separati per promozione/pubblicazione.
+5. Aggiornare stato solo con progressi verificati, distinguere storico/proposto/operativo. Riportare file, controlli, blocchi e prossimo passo. Merge, commit, push, DB, deploy e pubblicazione solo se autorizzati specificamente.
