@@ -1,16 +1,17 @@
-# Roadmap autorevole — consolidamento T00
-Date: 2026-12-05. Status: proposed for review. Goal: accelerate editorial publishing without replacing WordPress. Implementation tasks remain pending; T00 consolidates documentation only. Repository inspection is partial evidence for T01, not completion.
+# Roadmap autorevole — piano dopo la revisione architetturale
+Date: 2026-12-05. Revisione documentale autorizzata dall’operatore: accessi disponibili prima del provider, fondazione offline separata dall’integrazione live. Governance T02 ancora da approvare; implementazione pendente. Obiettivo: accelerare il lavoro editoriale mantenendo WordPress. Il successivo riscontro browser dell’operatore è descritto nell’assessment; nessun gate operativo completato.
 
 | ID | Increment | Acceptance / exit criteria | Depends on |
 |---|---|---|---|
 | T00 | Repository consolidation | Roadmap unica, originali preservati, routing, playbook CLI/staging/CI-CD, esclusioni e revisione locale; documentazione integrata con PR #1, merge e7088de | — |
-| T01 | Technical assessment — partial | Inspect active theme, WordPress version, site URL, REST endpoints, authentication, capabilities and staging; document read-only results and blockers | — |
-| T01a | Staging provisioning | Protected remote WordPress with separate DB/media/accounts, HTTPS, mobile access, theme/plugin parity, no indexing, no outbound production integrations | T01 |
-| T01b | Environment access | Verify REST authentication, distinct least-privilege accounts and target isolation; document capability matrix | T01a |
+| T01 | Technical assessment — partial | Inspect active theme, WordPress version, site URL, REST endpoints and available operator access; document evidence, authentication/staging limits and their operational gates. Close assessment only with each limit assigned; closure does not validate targets | — |
+| T01a | Staging readiness / provisioning if needed | Verify existing staging first; protected remote WordPress with shared DB and distinct table sets/prefixes per operator decision D17, separate effective user tables, writable media and application identities; verify actual SQL privilege boundaries/residual shared access; HTTPS, mobile access, theme/plugin parity, no indexing, no outbound production integrations; provision or change only with scoped approval | T01 |
+| T01b | Environment access | Verify REST authentication, distinct least-privilege accounts and target isolation; document capability matrix. If credentials are missing, prepare only with specific approval and defined custody/revocation | T01a |
 | T02 | Repository governance | Approve roadmap, architecture, agent workflow, secrets policy and next increment | — |
 | T02a | CI/CD foundation | GitHub Actions CI and trusted-ref staging workflow, separate environment secrets, manual production approval gate verified against plan, deployment method validated | T01b,T02 |
-| T03 | Multi-environment CLI foundation | Python package, doctor, pages list/get, target validation, timeouts, pagination, mocked tests; no live writes | T02a |
-| T04 | Media management | Explicit upload, MIME/size validation, alt text, captions, deduplication by tracked identity, mock tests | T03 |
+| T03 | Offline CLI foundation | Python package, doctor, pages list/get, nonsecret configuration, target validation, timeouts, pagination; synthetic fixtures and mocked HTTP only, no live access or credentials | T02 (scoped approval) |
+| T03a | Read-only staging integration | Validate T03 against verified staging identity/authentication/capabilities with minimal fields and explicit live-test consent; no writes, no rendering certification | T03,T01b |
+| T04 | Media management | Explicit upload, MIME/size validation, alt text, captions, deduplication by tracked identity, mock tests; live writes only with scoped approval and durable audit/mapping | T03a,T02a |
 | T05 | Draft management | Render and create/update draft by stable identity, dry run, conflict detection, no published overwrites, idempotency tests | T03,T04 |
 | T06 | Editorial templates | Exhibition, biography, place, event/news; native Gutenberg-compatible blocks, responsive and accessible rendering verified on staging | T05 |
 | T07 | Selective promotion | Protected mobile staging preview; immutable approved package, media/parent mapping, production draft verification, explicit revision-bound publish, conflict detection, audit and recovery; end-to-end staging test | T05,T06,T02a |
@@ -23,7 +24,16 @@ Date: 2026-12-05. Status: proposed for review. Goal: accelerate editorial publis
 | T14 | WebAR pilot | Marker calibration, device tests, tracking accuracy and recovery measured | T11,T13 |
 | T15 | Me.Mo.Ri.A integration | Export reviewed evidence with provenance, editorial approval, no coupling to canonical profile writes | T13 |
 
-Priority: T01–T09 including T01a, T01b and T02a. All three are MVP gates. No production publishing until T07 gates verified. T10 optional; T11–T15 are deferred and must not block publishing. T02 documentation prepared in this PR, not approved yet. No live production deployment is authorized by this roadmap.
+Priority: T01–T09 including T01a, T01b and T02a. All three are MVP gates. No production publishing until T07 gates verified. T10 optional; T11–T15 are deferred and must not block publishing. T02 documentation prepared, not approved yet. No live production deployment is authorized by this roadmap.
+
+## Sequenza dopo la revisione — 05/12/2026
+
+1. Verificare capacità e diagnostica con gli accessi operatore, senza ripetere riscontri acquisiti. Provider solo per limiti del pannello/documentazione, configurazioni riservate all’hosting o errori persistenti non diagnosticabili.
+2. Chiudere T01 con evidenze e limiti assegnati; verificare lo staging esistente in T01a, poi identità/capability in T01b. Eventuali modifiche o nuove credenziali richiedono autorizzazione dedicata.
+3. Dopo approvazione T02 del perimetro offline, sviluppare T03 senza attendere T01a/T01b/T02a; verificare il runtime Python nel contesto T03, senza richiedere WordPress locale funzionante. T03a richiede staging idoneo e consenso ai test live.
+4. Completare T02a e persistenza audit/mapping prima delle scritture T04/T05; mantenere i gate di revisione staging, promozione e pubblicazione T07. La baseline tema blocca rilascio tema e validazione del rendering, non T03.
+
+Questa revisione aggiorna il piano, non autorizza implementazione, test live, provisioning, credenziali, commit o push.
 
 ## Stato T00 — 05/12/2026
 
@@ -51,8 +61,8 @@ Leggere [current-next-increment](current-next-increment.md), poi solo sezioni ne
 
 ## Avanzamento T01 — 05/12/2026
 
-**Parziale**: [assessment consolidato](assessment.md) con fonti, limiti e controlli residui. GET pubblici iniziali verificano home/REST/pages/media e rifiuto dell’identità anonima. Conferme operatore: ComingSoon con parent Twenty Twenty-Four diverso dal child Git/Twenty Twenty-Three; runtime e inventari acquisiti in evidenze riservate; Editor a blocchi, 11 template e homepage sugli ultimi articoli. Staging registrato ma disponibilità, isolamento e preview autenticata non validati; errori 502/503 ancora da chiarire. UI Password applicazioni disponibile, autenticazione/capability effettive non provate.
+**Parziale.** Perimetri pubblicabili in [assessment](assessment.md); evidenze dell’ambiente e rapporti operativi nel registro locale privato. Revisione del piano adottata: accessi operatore prima del provider, vincolo DB condiviso D17, sviluppo T03 offline separato da T03a. Restano applicabili governance e gate descritti sopra.
 
-GitHub: main non protetto secondo API, nessuna regola classica elencata nella UI e nessun Environment configurato. Nessun cambiamento alle impostazioni. Piano hosting, idoneità dei target, baseline attuale del tema/template e accessi restano da confermare; nessun gate T01a/T01b/T02a/T03 sbloccato. Governance T02 proposta, non approvata automaticamente dal merge documentale precedente.
+D18/D19 collegamento diagnostico e gestione circoscritta della credenziale conclusi; D20 inventario editoriale e D21 analisi della pagina principale con proposta privata conclusi. Nessun contenuto modificato, bozza WordPress creata o gate di scrittura superato. Dettagli di routing, account, hosting, DB, inventario e pagina non vengono pubblicati come stato operativo.
 
-Questa nuova PR include solo conclusioni pubblicabili; dati utenti, payload, ticket, log, inventari dettagliati e configurazioni riservate sono esclusi. Le verifiche storiche del 17–18 ottobre e gli originali restano invariati. Nessun nuovo controllo live durante l’integrazione, nessun merge, modifica tema/DB/ambienti o deployment.
+Prossimo passo: revisione della proposta privata e conferma delle informazioni pratiche e della scelta immagine/diritti. Un’eventuale bozza separata richiede autorizzazione e gate pertinenti; nessun overwrite del pubblicato o automatismo di promozione. Non ripetere predisposizione degli accessi o censimenti già disponibili; riusare indice privato e [playbook REST](../.codex/playbooks/wordpress-rest-sola-lettura.md). Il commit/push documentale autorizzato non approva governance T02 né scritture sul sito.

@@ -8,6 +8,7 @@ Roadmap unica: [docs/roadmap.md](../../docs/roadmap.md). Iniziare da [incremento
 | XAMPP, PHP, WP-CLI, percorsi locali | wordpress-ambiente-locale.md | Stato storico nello stesso file |
 | Codice Git, confronto e rilascio tema | wordpress-modifica-rilascio.md | docs/deployment.md |
 | Modifica manuale pagina/articolo | guida-aggiornamento-contenuti-wordpress.md | Revisione e diritti prima di pubblicare |
+| Collegamento REST staging, DPAPI, inventario/analisi in lettura | [wordpress-rest-sola-lettura.md](wordpress-rest-sola-lettura.md) | docs/current-next-increment.md + evidenze docs/assessment.md |
 | CLI editoriale Python, REST, bozze | cli-editoriale.md | docs/architecture.md |
 | Staging, CI/CD, promozione selettiva | staging-ci-cd.md | docs/environments.md + docs/deployment.md |
 

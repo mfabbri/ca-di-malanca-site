@@ -1,6 +1,6 @@
 # Architecture — proposal v0.2
 
-WordPress stays the published-content authority; repository stores publishing code, schemas, templates, tests and optional reviewed source packages. Do not assume Git is the canonical store for CMS edits. Initial target Python 3.11+ (confirm local runtime in T01), standard package with a small HTTP client and CLI; avoid extra services until needed.
+WordPress stays the published-content authority; repository stores publishing code, schemas, templates, tests and optional reviewed source packages. Do not assume Git is the canonical store for CMS edits. Initial target Python 3.11+ (confirm local runtime in T03), standard package with a small HTTP client and CLI; avoid extra services until needed.
 
 ## Flow
 Reviewed editorial material -> structured page source (Markdown + validated metadata) -> deterministic renderer -> local preview/plan -> media upload and Gutenberg-compatible draft on protected staging via REST -> authenticated mobile WP preview -> immutable reviewed release manifest -> production promotion plan -> explicit approval -> production draft with remapped references -> verification -> explicit publish -> audit. Me.Mo.Ri.A supplies only reviewed export material with provenance; no writeback.
@@ -15,6 +15,8 @@ Use /wp-json/wp/v2/pages and /media; discover availability from REST index (incl
 Stable source_id, slug, title, type, optional parent, summary, ordered sections, media references with alt/caption/rights/source, bibliographic references, editorial approval metadata. No arbitrary scripts or raw untrusted HTML. Validate paths and allowed media types; escape content. Prefer native Gutenberg blocks and reusable block patterns; actual theme integration depends on T01. Local preview is approximate until WordPress staging rendering confirms it.
 
 ## Tests and deployment
+T03 builds the offline foundation after scoped T02 approval, using synthetic fixtures and mocked HTTP without staging, CI/CD or a running local WordPress. T03a separately validates read-only staging integration after T01b and explicit live-test consent. T02a and durable audit/mapping precede T04/T05 live writes. Theme divergence must be resolved before theme release and rendering validation; it does not block the generic offline REST client.
+
 Mock REST responses for auth failures, pagination, media validation, idempotency, conflicts, ambiguous timeouts, draft-only behavior and publish gates. Staging smoke tests with explicit consent; live production changes separately approved. Document recovery using WordPress revisions or saved pre-change state; never promise rollback of media deletion. Keep museum Three.js/WebAR independent of CLI, share reviewed content only through a defined export.
 
 ## Environment and promotion contracts
