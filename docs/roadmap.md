@@ -3,8 +3,8 @@ Date: 2026-12-05. Status: proposed for review. Goal: accelerate editorial publis
 
 | ID | Increment | Acceptance / exit criteria | Depends on |
 |---|---|---|---|
-| T00 | Repository consolidation | Roadmap unica, originali preservati, routing, playbook CLI/staging/CI-CD, esclusioni e revisione locale; documentazione inclusa nel branch PR #1; revisione e merge pendenti | — |
-| T01 | Technical assessment | Inspect active theme, WordPress version, site URL, REST endpoints, authentication, capabilities and staging; document read-only results and blockers | — |
+| T00 | Repository consolidation | Roadmap unica, originali preservati, routing, playbook CLI/staging/CI-CD, esclusioni e revisione locale; documentazione integrata con PR #1, merge e7088de | — |
+| T01 | Technical assessment — partial | Inspect active theme, WordPress version, site URL, REST endpoints, authentication, capabilities and staging; document read-only results and blockers | — |
 | T01a | Staging provisioning | Protected remote WordPress with separate DB/media/accounts, HTTPS, mobile access, theme/plugin parity, no indexing, no outbound production integrations | T01 |
 | T01b | Environment access | Verify REST authentication, distinct least-privilege accounts and target isolation; document capability matrix | T01a |
 | T02 | Repository governance | Approve roadmap, architecture, agent workflow, secrets policy and next increment | — |
@@ -27,7 +27,7 @@ Priority: T01–T09 including T01a, T01b and T02a. All three are MVP gates. No p
 
 ## Stato T00 — 05/12/2026
 
-Documentazione consolidata nel branch della PR #1 su autorizzazione del 05/12/2026; approvazione governance e merge ancora pendenti. `main`/`origin/main`: `98d5ff6`; fonte PR #1: `2dfe7b8`. Fetch riuscito con `git -c http.sslBackend=schannel fetch origin`, verifica TLS attiva; il backend OpenSSL predefinito non riconosce la CA locale. Nessuna configurazione Git persistente cambiata.
+Documentazione consolidata nel branch della PR #1 su autorizzazione del 05/12/2026; PR #1 unita con merge e7088de; approvazione governance ancora pendente. Base del consolidamento `main`/`origin/main`: `98d5ff6`; fonte PR #1: `2dfe7b8`. Fetch riuscito con `git -c http.sslBackend=schannel fetch origin`, verifica TLS attiva; il backend OpenSSL predefinito non riconosce la CA locale. Nessuna configurazione Git persistente cambiata.
 
 - Checkout Git: `D:\xampp\htdocs\ca-di-malanca-site`; solo child theme e documentazione, non installazione WordPress completa.
 - Installazione WordPress locale documentata: `D:\xampp\htdocs\ca-di-malanca`; esistenza di `wp-includes/version.php` verificata in T00, assente nel checkout. Non prova funzionamento di PHP, DB, browser o sincronizzazione del tema.
@@ -51,4 +51,8 @@ Leggere [current-next-increment](current-next-increment.md), poi solo sezioni ne
 
 ## Avanzamento T01 — 05/12/2026
 
-Assessment accessibile eseguito in sola lettura; [risultati e controlli operatore](assessment.md). Home/REST/pages/media rispondono HTTP 200 ai GET anonimi; identità anonima HTTP 401. Application Passwords annunciate, capability autenticate non verificate. CSS pubblico ComingSoon/Twenty Twenty-Four diverso dal child Git/Twenty Twenty-Three: conferma tema attivo e baseline attuale prioritaria, senza modifiche. Python 3.13.17, PHP CLI 8.2.12, WP-CLI 2.12.0 e file core locale 6.8.2 osservati; DB locale e sito non validati, anomalia is_readable persistente. Staging, prodotto hosting e protezioni GitHub ancora da verificare. T01 resta parziale; nessun gate successivo sbloccato. Solo documenti aggiornati nel branch della PR #1, con commit/push autorizzati separatamente. Nessuna modifica tema/DB/ambienti, nessun merge o deployment.
+**Parziale**: [assessment consolidato](assessment.md) con fonti, limiti e controlli residui. GET pubblici iniziali verificano home/REST/pages/media e rifiuto dell’identità anonima. Conferme operatore: ComingSoon con parent Twenty Twenty-Four diverso dal child Git/Twenty Twenty-Three; runtime e inventari acquisiti in evidenze riservate; Editor a blocchi, 11 template e homepage sugli ultimi articoli. Staging registrato ma disponibilità, isolamento e preview autenticata non validati; errori 502/503 ancora da chiarire. UI Password applicazioni disponibile, autenticazione/capability effettive non provate.
+
+GitHub: main non protetto secondo API, nessuna regola classica elencata nella UI e nessun Environment configurato. Nessun cambiamento alle impostazioni. Piano hosting, idoneità dei target, baseline attuale del tema/template e accessi restano da confermare; nessun gate T01a/T01b/T02a/T03 sbloccato. Governance T02 proposta, non approvata automaticamente dal merge documentale precedente.
+
+Questa nuova PR include solo conclusioni pubblicabili; dati utenti, payload, ticket, log, inventari dettagliati e configurazioni riservate sono esclusi. Le verifiche storiche del 17–18 ottobre e gli originali restano invariati. Nessun nuovo controllo live durante l’integrazione, nessun merge, modifica tema/DB/ambienti o deployment.
