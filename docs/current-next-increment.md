@@ -1,7 +1,9 @@
 # Current next increment
-T01 — technical assessment (read-only). Status: pending; T02 governance proposed in PR.
+T01 — technical assessment (read-only). Status: partial, blocked on operator checks; T02 governance proposed in PR.
 
 Known from main branch inspection (2026-12-05): README is minimal; child theme ca-di-malanca-child declares twentytwentythree parent; functions.php enqueues parent/child CSS; index.php uses get_header/the_content/get_footer; style.css contains header only, with placeholder URLs. No CLI, tests or roadmap existed. Actual active theme and database-held templates are unknown.
+
+Remote assessment recorded in docs/assessment.md (2026-12-05). Read it first; do not repeat remote attempts without new evidence. Next operator action: confirm Register.it product and staging option, then check REST and WP admin details. Repository public; never commit restricted editorial assets.
 
 Actions:
 1. Confirm actual site URL and staging/local URL with operator; inspect WordPress version, active theme, editor, custom blocks/plugins and representative existing pages, without changes.
