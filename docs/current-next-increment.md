@@ -1,13 +1,16 @@
 # Incremento corrente e prossimo passo
 
-T00 — documentazione consolidata nel branch `feature/editorial-publishing` della PR #1 su autorizzazione del 05/12/2026; revisione e merge restano pendenti. Non autorizza T02, provisioning o rilascio. Vedi `docs/t00-consolidation.md` per confronto, verifiche e proposta di integrazione.
+T01 — assessment tecnico in sola lettura eseguito per la parte accessibile il 05/12/2026; **parziale, controlli operatore pendenti**. T00 integrato nella PR #1 a `d620a6c`; governance T02 e merge ancora pendenti. Aggiornamento T01 documentale integrato nel branch della PR #1 con autorizzazione separata a commit/push; nessun gate operativo sbloccato.
 
-Prossimo lavoro: T01 — assessment tecnico in sola lettura, stato parziale e bloccato su verifiche operatore. Leggere prima `docs/assessment.md`; non ripetere tentativi remoti senza nuove evidenze. Consultare solo la sezione T01 della roadmap e il playbook pertinente.
+Leggere prima [assessment](assessment.md), poi solo sezioni necessarie della [roadmap](roadmap.md) e [playbook pertinente](../.codex/playbooks/README.md). Non ripetere i precedenti tentativi del web reader: GET diretti anonimi home/REST/pages/media HTTP 200, identità anonima HTTP 401. Application Passwords annunciate, capability autenticate non verificate.
 
-1. Confermare prodotto Register.it, staging disponibile, trasporto di deployment e URL attuali. Le osservazioni hosting di ottobre sono storiche.
-2. Verificare versione WP/PHP, tema e plugin attivi, editor/template nel DB; il codice presente in Git non prova quale tema sia attivo.
-3. Verificare REST e autenticazione/capacità con account minimo predisposto dall'operatore; non chiedere credenziali in chat. Gli errori del web reader non sono status HTTP del sito.
-4. Confermare staging con DB/media/account isolati, HTTPS, preview mobile protetta e accesso REST; nessun provisioning in T01.
-5. Confermare protezioni GitHub e backend audit/stato protetto. T01a richiede autorizzazione; poi T01b e T02a, dopo approvazione governance. T03 resta vincolato ai gate della roadmap.
+Prossime verifiche operatore, in ordine:
 
-Nessuna disponibilità operativa del sito locale attestata da T00. Nessuna scrittura live, creazione media/pagine, importazione DB o modifica tema autorizzata.
+1. Confermare in wp-admin tema/parent attivi, versioni WP/PHP, plugin ed editor/template DB. La home serve CSS ComingSoon/Twenty Twenty-Four, Git contiene ca-di-malanca-child/Twenty Twenty-Three. Chiarire la baseline attuale senza correggere o sincronizzare il tema.
+2. Confermare prodotto Register.it, staging esistente/disponibile, isolamento e preview mobile protetta, trasporto deployment e backup. Non creare o sostituire ambienti.
+3. Verificare ruolo/capability e disponibilità Application Passwords; prova GET autenticata solo con identità/gestione segreti autorizzate, mai credenziali in chat/Git. Nessuna scrittura di prova in T01.
+4. Leggere impostazioni GitHub Environments/Branches non accessibili al connettore; confermare reviewer, bypass e restrizioni. Definire backend audit protetto nel successivo T02a.
+
+Dettagli e limiti nella tabella operatore dell'assessment. Python 3.13.17, PHP 8.2.12, WP-CLI 2.12.0 e file core locale 6.8.2 osservati; sito/DB locali non validati e is_readable resta false nel contesto PHP corrente. Non avviare servizi, importare DB o modificare ACL.
+
+T01 non completo. T01a richiede chiusura prerequisiti e autorizzazione al provisioning; poi T01b e T02a dopo governance T02. T03 resta vincolato ai gate della roadmap. Nessuna modifica tema/DB/ambienti, creazione media/pagine o pubblicazione autorizzata.

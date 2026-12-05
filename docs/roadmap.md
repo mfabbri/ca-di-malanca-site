@@ -48,3 +48,7 @@ Fonte integrale: [roadmap storica](wordpress-git/roadmap.md); originali locali i
 ## Routing operativo
 
 Leggere [current-next-increment](current-next-increment.md), poi solo sezioni necessarie e [indice playbook](../.codex/playbooks/README.md). Architettura per CLI/rendering; environments per isolamento; deployment per CI/CD/promozione; assessment per evidenze T01; decision-log solo per decisioni pertinenti. Questi documenti dettagliano contratti, non introducono roadmap parallele.
+
+## Avanzamento T01 — 05/12/2026
+
+Assessment accessibile eseguito in sola lettura; [risultati e controlli operatore](assessment.md). Home/REST/pages/media rispondono HTTP 200 ai GET anonimi; identità anonima HTTP 401. Application Passwords annunciate, capability autenticate non verificate. CSS pubblico ComingSoon/Twenty Twenty-Four diverso dal child Git/Twenty Twenty-Three: conferma tema attivo e baseline attuale prioritaria, senza modifiche. Python 3.13.17, PHP CLI 8.2.12, WP-CLI 2.12.0 e file core locale 6.8.2 osservati; DB locale e sito non validati, anomalia is_readable persistente. Staging, prodotto hosting e protezioni GitHub ancora da verificare. T01 resta parziale; nessun gate successivo sbloccato. Solo documenti aggiornati nel branch della PR #1, con commit/push autorizzati separatamente. Nessuna modifica tema/DB/ambienti, nessun merge o deployment.
