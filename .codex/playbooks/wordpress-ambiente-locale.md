@@ -51,3 +51,11 @@
 ## Preparazione di un DB locale
 
 Quando si decide di popolare il sito locale, creare/usare un database locale con un nome distinto da quello live, e non riutilizzare credenziali o endpoint remoti. Prima di importare un dump, confermare che sia una copia autorizzata e che non contenga dati personali da esporre. Documentare la provenienza del dump e non aggiungerlo a Git.
+
+## Proposta WordPress locale e limiti della sandbox
+
+Una preview HTML è una prova statica, non una modifica visibile nel WordPress locale. Se la richiesta riguarda quest’ultimo, verificare installazione, tema, contenuto e impostazioni di lettura effettivi: la Home locale può differire dalla proposta staging. Con autorizzazione circoscritta, preparare nuove bozze con template verificato, media locali e collegamenti reciproci, conservando contenuti e assegnazione Home precedenti. Non dedurre che la pagina dal titolo Home sia la front page assegnata.
+
+Un elenco processi vuoto, un timeout HTTP o un `is_readable()` negativo nella sandbox non dimostrano che Apache/MySQL siano spenti o che le ACL siano errate. Nella sessione successiva è riuscito l’accesso WP-CLI/HTTP nel contesto autorizzato esterno alla sandbox. Prima di chiedere nuovi avvii o interventi, distinguere quel confine da un guasto del sito con un controllo mirato e l’eventuale revisione di approvazione prevista dall’ambiente; nessun cambio ACL o avvio servizi come tentativo diagnostico. Questo non cancella il riscontro storico né certifica gli ambienti futuri.
+
+Gli account tecnici e i guard GET già predisposti non vanno ampliati per far passare scritture editoriali. Riutilizzare il canale autorizzato per il nuovo perimetro e conservare snapshot/mapping privatamente. Le revisioni staging successive non sincronizzano automaticamente le bozze locali. Per gli indirizzi condivisibili e i limiti della verifica dopo login usare il [playbook homepage](wordpress-homepage-rest.md#link-privati-login-e-redirect-canonico).

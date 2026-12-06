@@ -4,14 +4,15 @@ Aggiornato al 06/12/2026. La [roadmap](roadmap.md) resta l’unico piano; questo
 
 ## Stato corrente
 
+- **Proposte Home e Associazione:** due pagine private successive alla prova D25, preparate prima in WordPress locale e poi su staging; contenuti aggiornati e accenti passati al verde bosco/salvia. Home e tema preesistenti preservati. Apertura autenticata della nuova Home confermata dall’operatore dopo correzione dei link; non equivale ad approvazione dell’ultima revisione o a login verificato dei singoli revisori. [Esito redatto](assessment.md#revisione-privata-di-home-e-associazione).
 - **Home D25:** prova privata approvata dall’operatore su desktop e telefono prima del trasferimento del child. Dopo l’aggiornamento resta una revisione visiva dell’operatore; i controlli REST confermano conservazione dei campi acquisiti, non il rendering. Non ricreare pagina, media o font.
 - **T06 parziale:** candidato TT3 1.1.1 riconciliato sui sorgenti originali e trasferito sul solo child staging, con eccezione FTP autorizzata in D41. Backup aggiornato, audit e 18 hash finali verificati; 13 aggiunte, tre sostituzioni, due originali invariati. REST successiva conferma sei template dai file e conservazione di Home, impostazioni, stili, navigazione e personalizzazioni nei campi acquisiti. Sei demo remote non create, nessuna richiesta REST di scrittura o comando DB, nessun browser o operazione produzione. [Esito e limiti](template-editoriali.md#prova-staging-via-ftp-autorizzata).
 - **T02/T03:** approvazione limitata alla fondazione offline. `doctor`, `pages list/get`, configurazione fittizia e 27 test HTTP simulati verificati localmente; codice/test ancora esclusi dalla pubblicazione documentale, nessun trasporto di rete o credenziale reale nella CLI. [Comandi e limiti](cli-offline.md). Gli helper privati delle prove non sostituiscono T03/T03a.
-- **Git:** PR documentale #3 unita a `main`, riferimento locale e remoto allineati al merge verificato. Commit/push del consolidamento successivo sul ramo di lavoro autorizzati in D44, senza nuovo merge; codice tema/T03, test e modifiche alle esclusioni preesistenti restano esclusi. Esito Git nella consegna della chat.
+- **Git:** consolidamento documentale precedente unito a `main` tramite PR #4. In D50 autorizzati commit, push e merge del consolidamento corrente di otto documenti/playbook; codice tema/T03, test, configurazioni, modifiche alle esclusioni preesistenti e artefatti privati restano esclusi. Esito Git nella consegna della chat.
 
 ## Prossimo passo
 
-Seguire il [prossimo incremento T06](roadmap.md#prossimo-incremento-t06-revisione-della-prova-e-demo) per revisione visiva post-trasferimento e perimetro distinto delle demo in bozza. Il percorso di codice separato resta la revisione/integrazione locale del [primo incremento T03](roadmap.md#t03--primo-incremento-offline-verificato). Non ripetere upload o creazioni già riusciti.
+Per la richiesta editoriale corrente seguire la [revisione privata di Home e Associazione](roadmap.md#revisione-privata-di-home-e-associazione), riusando le pagine e i link di anteprima correnti. Restano distinti il [prossimo incremento T06](roadmap.md#prossimo-incremento-t06-revisione-della-prova-e-demo), con revisione post-trasferimento e sei demo, e la revisione/integrazione locale del [primo incremento T03](roadmap.md#t03--primo-incremento-offline-verificato). Non ripetere upload o creazioni già riusciti.
 
 ## Fonti e custodia
 
@@ -24,6 +25,7 @@ Nel registro privato `session-index.json`, fuori checkout/webroot, riusare i rif
 | `theme_source_reconciliation` | ZIP sorgenti dell’operatore, parent header, candidato riconciliato e piani; il manifest aggiornato conserva il precedente. Non rifare la riconciliazione |
 | `theme_transport_check` | Sola negoziazione TLS iniziale rifiutata, senza autenticazione: non è il risultato della prova FTP successiva |
 | `theme_ftp_trial` | **Esito corrente della prova child:** manifest completato, backup, audit cumulativo/ricostruito e snapshot prima/dopo; revisione visiva post-trasferimento pendente |
+| `association_review` | **Proposte editoriali correnti:** mapping e hash aggiornati, collegamenti di anteprima, fonti e revisioni, riscontri di accesso e consegna privata corrente. Le bozze locali e gli HTML iniziali non sono sincronizzati con le successive revisioni staging |
 
 Il registro conserva inoltre credenziale REST, inventario/analisi precedenti e archivio documentale privato. Recuperare dalla chat soltanto il riferimento mancante; non enumerare credenziali o chiedere nuovamente schermate. Nel Git pubblico decisioni, metodo, progressi e limiti; percorsi concreti, configurazioni reali, hash operativi, raw, ID, audit e materiale non approvato restano privati.
 

@@ -65,6 +65,12 @@ Seguito autorizzato D41/D42: verifica FTP e snapshot GET aggiornati completati, 
 3. Verificare rendering, editing visuale, precedenza Site Editor, Agenda/galleria e media del target sui nuovi template. Fonti e diritti restano da revisionare; le verifiche REST non sostituiscono il collaudo visuale.
 4. Mantenere distinti CLI T03/T03a, gate T02a/T05/T07 e futura pubblicazione. Questa prova non completa la pipeline o T06 e non autorizza produzione.
 
+### Revisione privata di Home e Associazione
+
+Su richiesta successiva dell’operatore, predisposte due proposte in WordPress locale e poi due pagine private su staging, senza sostituire la Home assegnata o installare un tema. Correzioni editoriali e cromatiche successive applicate alle sole proposte staging; [esiti e limiti](assessment.md#revisione-privata-di-home-e-associazione). Le sei demo T06 restano un perimetro diverso. Non ricreare le proposte o riallinearle alle vecchie bozze locali per supposizione.
+
+Prossimo incremento: revisione dell’ultima versione su desktop/mobile e accesso effettivo con gli account dei validatori. Usare il mapping privato corrente e i link di anteprima che preservano il percorso dopo login. Per ulteriori correzioni confrontare prima gli hash e conservare snapshot/audit. L’apertura della Home già confermata non approva automaticamente le revisioni successive. Promozione e pubblicazione produzione restano separate; T03/T06/T07 non sono completati da questa prova.
+
 ## Sequenza dopo la revisione — 05/12/2026
 
 1. Verificare capacità e diagnostica con gli accessi operatore, senza ripetere riscontri acquisiti. Provider solo per limiti del pannello/documentazione, configurazioni riservate all’hosting o errori persistenti non diagnosticabili.
