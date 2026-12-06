@@ -1,5 +1,5 @@
 # Roadmap autorevole — piano dopo la revisione architetturale
-Aggiornamento: 06/12/2026. Home privata D25 approvata visivamente dall’operatore su desktop e telefono, senza correzioni segnalate; pubblicazione e diritti restano distinti. T02 approvato per il solo perimetro offline, primo incremento T03 implementato e verificato localmente con HTTP simulato. Consolidamento documentale verso `main` tramite PR separata dal codice. T06 resta parziale: sorgenti originali e trasporto cifrato staging ancora necessari prima della riconciliazione TT3. Obiettivo: accelerare il lavoro editoriale mantenendo WordPress, senza dipendere dal rilascio del tema per sviluppare la CLI offline.
+Aggiornamento: 06/12/2026. Home privata D25 approvata visivamente dall’operatore su desktop e telefono, senza correzioni segnalate; pubblicazione e diritti restano distinti. T02 approvato per il solo perimetro offline, primo incremento T03 implementato e verificato localmente con HTTP simulato. Consolidamento documentale verso `main` tramite PR separata dal codice. T06 resta parziale: candidato TT3 riconciliato trasferito e verificato via FTP su autorizzazione eccezionale D41; restano revisione visiva post-trasferimento, demo e collaudo editoriale. Obiettivo: accelerare il lavoro editoriale mantenendo WordPress, senza dipendere dal rilascio del tema per sviluppare la CLI offline.
 
 | ID | Increment | Acceptance / exit criteria | Depends on |
 |---|---|---|---|
@@ -54,14 +54,16 @@ Serializzazione JavaScript core verificata offline mantenendo TT3: 15 fixture/24
 
 Preparazione staging successiva autorizzata: confronto aggiornato e backup logico via sole GET completati, senza browser o richieste alla produzione, né modifiche tema/contenuti. TT3 e conservazione della prova privata confermati; emerse divergenze sostanziali dalla baseline storica. Trasferimento bloccato: mancano un canale file verificato e il backup sorgente esatto, necessari per riconciliare il candidato preservando le personalizzazioni. Nessuna demo remota creata; T06 resta parziale. [Esiti e prossimo incremento](serializzazione-gutenberg.md#preparazione-autorizzata-in-sola-lettura--esito).
 
-### Prossimo incremento T06: sorgenti e trasporto
+### Prossimo incremento T06: revisione della prova e demo
 
-Riesecuzione del prompt locale 1.1.0: integrazione già presente, preservata senza nuove modifiche tema/DB; hash, confronti asset/palette e controlli offline/parser/contratto TT3 nuovamente PASS. Nessuna nuova prova visuale o remota; fonti e diritti ancora da revisionare. [Perimetro e controlli effettivi](template-editoriali.md#riesecuzione-del-prompt-di-integrazione--06122026). Il piano seguente resta invariato e non è autorizzato dal prompt locale.
+Riesecuzione precedente del prompt locale 1.1.0: integrazione già presente, preservata senza nuove modifiche tema/DB; hash, confronti asset/palette e controlli offline/parser/contratto TT3 nuovamente PASS. [Perimetro storico](template-editoriali.md#riesecuzione-del-prompt-di-integrazione--06122026). Successivamente l’operatore ha fornito lo ZIP originale del child staging: integrità e cinque file verificati, quattro PHP/CSS coincidenti con l’export precedente; acquisito il `theme.json` sorgente. Candidato TT3 1.1.1 riconciliato preparato privatamente: 18 file, 13 aggiunte, tre modifiche, nessuna rimozione; contratto nuova baseline e otto negativi, runtime congiunto, serializer core e lint PASS. Nessuna installazione o richiesta ai siti. [Esito corrente](template-editoriali.md#riconciliazione-offline-su-sorgenti-originali).
 
-1. L’operatore corregge la prima indicazione FTPS: disponibile soltanto FTP, percorso fisico staging non noto. Non inviare credenziali o dati in chiaro. Identificare la directory staging e acquisire manualmente i sorgenti dal File Manager HTTPS, oppure verificare un altro canale cifrato supportato prima di connettersi. Nessun browser dell’agente o nuova connessione eseguiti; non dedurre il percorso dall’URL.
-2. Acquisire inventario/backup esatto dei sorgenti e verificare la versione parent. L'export logico già acquisito non chiude questo requisito.
-3. Preparare separatamente il candidato TT3 riconciliato, conservando personalizzazioni, file extra, home/blank e dati DB; rivedere il contratto sulla nuova baseline e ripetere regressione/serializzazione, inclusa coesistenza dei pattern.
-4. Produrre nuovo manifest hash/diff/rollback revisionabile prima di chiedere approvazione al trasferimento esatto. Trasferimento e successiva creazione delle sei bozze remote non sono autorizzati dalla sola preparazione; revisione umana desktop/mobile distinta.
+Seguito autorizzato D41/D42: verifica FTP e snapshot GET aggiornati completati, backup riletto e trasferimento del candidato 1.1.1 eseguito sul solo child staging. Tutti i 18 hash corrispondono; sei template dai file disponibili; Home D25, impostazioni, stili, navigazione e personalizzazioni preservati nei controlli REST. Nessuna demo o scrittura editoriale richiesta. [Metodo, esito e limiti](template-editoriali.md#prova-staging-via-ftp-autorizzata). L’eccezione FTP è riferita a questa esecuzione e non accetta altri target o rilasci.
+
+1. Revisione manuale dell’operatore della Home D25 su desktop/mobile dopo l’aggiornamento; l’approvazione precedente conserva valore sul design ma non certifica il nuovo stato del tema. Nessun browser dell’agente.
+2. Definire e autorizzare separatamente il perimetro per sei demo in bozza con backup, audit/mapping privati e controllo collisioni; nessun overwrite di pagine o menu preesistenti. Non ripetere upload o creazioni già riusciti.
+3. Verificare rendering, editing visuale, precedenza Site Editor, Agenda/galleria e media del target sui nuovi template. Fonti e diritti restano da revisionare; le verifiche REST non sostituiscono il collaudo visuale.
+4. Mantenere distinti CLI T03/T03a, gate T02a/T05/T07 e futura pubblicazione. Questa prova non completa la pipeline o T06 e non autorizza produzione.
 
 ## Sequenza dopo la revisione — 05/12/2026
 
@@ -70,7 +72,7 @@ Riesecuzione del prompt locale 1.1.0: integrazione già presente, preservata sen
 3. Approvazione T02 offline ricevuta: integrare separatamente il primo incremento T03 locale già verificato, senza attendere T01a/T01b/T02a o richiedere WordPress locale funzionante. Runtime Python verificato nel contesto T03. T03a richiede staging idoneo e consenso ai test live.
 4. Completare T02a e persistenza audit/mapping prima delle scritture T04/T05; mantenere i gate di revisione staging, promozione e pubblicazione T07. La baseline tema blocca rilascio tema e validazione del rendering, non T03.
 
-Questa revisione aggiorna il piano, non autorizza implementazione, test live, provisioning, credenziali, commit o push.
+La roadmap definisce piano e dipendenze, non concede nuove autorizzazioni operative. Valgono i consensi circoscritti nel [decision log](decision-log.md): T03 offline approvato in D35 e prova tema conclusa in D41/D42 non autorizzano ulteriori test live, provisioning, credenziali, commit o push.
 
 ## Stato T00 — 05/12/2026
 
