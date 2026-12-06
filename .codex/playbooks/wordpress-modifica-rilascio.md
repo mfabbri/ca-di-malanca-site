@@ -49,6 +49,10 @@
 
 ## Rilascio
 
+Per riconciliazione su sorgenti originali, ordine dei file, upload atomico e ripresa della prova child già conclusa, usare [prova child staging](wordpress-prova-child-staging.md). La baseline storica sotto riportata non è il target corrente; stato e riferimenti privati sono nell’[incremento corrente](../../docs/current-next-increment.md).
+
+Eccezione storica D41/D42: l’operatore ha autorizzato espressamente FTP non cifrato accettandone il rischio per una sola prova del candidato riconciliato sul child staging; esecuzione e verifiche concluse, audit privato. Questa istruzione specifica ha prevalso sul vincolo ordinario sotto riportato soltanto per quel perimetro. Non estendere il consenso a produzione, nuovi rilasci o altre credenziali; per la ripresa riusare l’esito senza ripetere il caricamento. Browser e scritture editoriali restavano esclusi.
+
 Il perimetro previsto è `wp-content/themes/ca-di-malanca-child`; non sincronizzare la root del repository. Prima del rilascio, verificare il trasporto cifrato supportato dall'hosting e impostare `git-ftp.syncroot` sul child theme se si usa Git-FTP. Non inviare credenziali con FTP non cifrato.
 
 Per un sito già popolato, confrontare prima una copia remota del child theme con la revisione locale. Non usare `git ftp init` come primo passo su un sito esistente. Definire file, destinazione, backup, rollback e verifica successiva; fermarsi prima dell'operazione remota se manca uno di questi elementi o l'autorizzazione specifica.
