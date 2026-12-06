@@ -53,7 +53,21 @@ Il perimetro previsto è `wp-content/themes/ca-di-malanca-child`; non sincronizz
 
 Per un sito già popolato, confrontare prima una copia remota del child theme con la revisione locale. Non usare `git ftp init` come primo passo su un sito esistente. Definire file, destinazione, backup, rollback e verifica successiva; fermarsi prima dell'operazione remota se manca uno di questi elementi o l'autorizzazione specifica.
 
-### Baseline e preparazione del primo rilascio con File Manager
+### Confronto aggiornato e limiti dell'export REST
+
+Prima di proporre il trasferimento distinguere tre fonti: baseline storica, candidato testato e stato corrente del solo target autorizzato. Il confronto con la prima non dimostra parità col terzo. Conservare hash byte per byte; usare anche il confronto con terminatori di riga normalizzati per distinguere differenze sostanziali da formattazione. Non sostituire la baseline storica con la nuova acquisizione.
+
+Separare sorgenti del child, template/parti ereditati o personalizzati nel DB e Global Styles. Il GET di export core copia i file del tema ma materializza i template/parti effettivi e ricostruisce `theme.json` con dati uniti agli stili utente. È un export logico: non attesta la struttura o i byte originali di quei file, non include un backup completo di DB/media e non va ricaricato come ripristino integrale. Il server può creare un archivio temporaneo anche durante questa GET.
+
+Prima di sovrascrivere, ottenere inventario e copia esatta dei sorgenti coinvolti tramite un canale verificato; identificare parent/versione, destinazione fisica staging e procedura di ripristino dei singoli file. Non dedurre il percorso fisico dall'URL o usare la root produzione come destinazione. Capability amministrative, plugin di backup installati ed endpoint di export non provano la disponibilità di un trasporto per codice PHP. Se il browser è escluso, le procedure storiche File Manager sotto riportate non autorizzano a riaprirlo; verificare un trasporto cifrato compatibile prima di proseguire.
+
+Se emergono divergenze, fermare la sostituzione diretta e preparare separatamente il candidato riconciliato. Preservare file extra, enqueue/font, supporti editor/logo, menu, CSS esistente e fallback; verificare in particolare la coesistenza della registrazione pattern storica con i nuovi pattern contenenti markup. Unire i nuovi `customTemplates` nel `theme.json` sorgente senza importare l'intero export unito. Conservare home/blank e personalizzazioni DB. Riesaminare hash/allowlist dei contratti sulla nuova baseline: non allentare i test soltanto per ottenere PASS. Ripetere regressione e serializzazione, poi produrre nuovo manifest immutabile con diff e rollback; il vecchio ZIP resta identificato e non viene approvato implicitamente.
+
+Se l’accesso disponibile è solo FTP, non inviare credenziali o file in chiaro. La denominazione del client non dimostra TLS; il canale cifrato va verificato prima dell’autenticazione. In alternativa l’operatore può scaricare i sorgenti dal File Manager HTTPS: identificare prima la directory fisica staging, conservare inventario e albero relativo, includere file originali del child e verificare separatamente la versione parent. Custodire archivio e percorso concreto fuori checkout/webroot, poi calcolare hash e confrontare offline. Non usare l’URL del sito o la presenza di cartelle generiche come prova del percorso. Questo download manuale non autorizza upload/restore e non richiede browser dell’agente.
+
+Per la prova TT3 corrente, esiti in [serializzazione Gutenberg](../../docs/serializzazione-gutenberg.md#preparazione-autorizzata-in-sola-lettura--esito) e piano nella [roadmap](../../docs/roadmap.md#preparazione-tema-t06--06122026). Il metodo non autorizza trasferimenti, attivazioni, creazione di bozze o pubblicazione.
+
+### Baseline e preparazione del primo rilascio con File Manager — riferimento storico
 
 Hosting verificato il 17/10/2026: File Manager disponibile, percorso pubblico `/www`, SFTP/SSH disabilitato secondo lo screenshot Register.it fornito. Non risultava una funzione Backup/SuperBackup nel menu esaminato. Queste osservazioni vanno ricontrollate nel pannello prima di un rilascio.
 
