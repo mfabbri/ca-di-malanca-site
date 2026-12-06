@@ -1,5 +1,15 @@
 # Sei template editoriali — integrazione offline
 
+## Riesecuzione del prompt di integrazione — 06/12/2026
+
+Riletto il prompt locale con manifest 1.1.0: l'integrazione richiesta è già presente nel candidato e le sei demo locali sono documentate nelle verifiche successive sotto riportate. Preservate tutte le modifiche preesistenti; nessuna nuova modifica al tema, copia nell'installazione o creazione di pagine/menu. Il riferimento alla roadmap storica nel prompt va risolto usando la sola [roadmap corrente](roadmap.md). La guida del pacchetto TT4 non sostituisce la procedura del candidato TT3 e il suo comando di pubblicazione demo non va importato.
+
+Ripetuti con esito PASS: SHA-256 dello ZIP contro manifest; decodifica dei tre JSON di input e del `theme.json` candidato; corrispondenza dei sei nomi template; identità byte per byte di DM Sans, licenza e `inner.css`; palette condivisa; riferimenti locali CSS e pattern; lint degli otto PHP del tema/test; suite editoriale/parser e contratto TT3, inclusi 18 casi negativi; `git diff --check`. I contratti verificano fallback, collisioni simulate, link risolti nell'ambiente, registrazione ripetibile dei pattern e isolamento della home. Non attestano lo stato corrente del DB o l'idempotenza di un nuovo provisioning.
+
+Ricerca locale circoscritta al checkout e agli ZIP direttamente presenti nella cartella XAMPP e in Download: archivio del vecchio sito non individuato; manifest privo di percorso legacy. Un archivio dal nome correlato non contiene voci riconducibili al sito o ZIP annidati; nessuna estrazione o importazione editoriale. I crediti del pacchetto dichiarano provenienze da PDF ma non dimostrano i diritti: mantenuti i segnaposto senza introdurre fatti, fotografie o ritratti non verificati.
+
+In questa riesecuzione non ripetuti serializer JavaScript, test visuali desktop/mobile, confronto visuale home, richieste HTTP o letture/scritture DB. Nessun browser, servizio avviato o accesso remoto. Gli esiti visuali e REST sotto riportati restano evidenze precedenti. Rilascio e rollback seguono la sezione dedicata e il [playbook](../.codex/playbooks/wordpress-modifica-rilascio.md): il candidato non è trasferibile direttamente sul tema staging divergente. T06 resta parziale; il prossimo incremento resta quello sui sorgenti e sul trasporto definito nella roadmap, fuori dal perimetro di questo prompt che esclude interventi remoti.
+
 ## Prova locale successiva — verifica visiva conclusa con riserve
 
 Su autorizzazione successiva dell'operatore sono stati eseguiti backup privati, aggiornamento del child e creazione delle sei demo come bozze. Attivazione locale del child autorizzata separatamente dopo aver rilevato una differenza fra il tema selezionato e quello disponibile. Seconda esecuzione senza nuove creazioni; verificati contenuti preesistenti, personalizzazioni salvate e impostazioni home invariati. Accesso anonimo alle bozze negato. Dettagli, ID, mapping, backup e rapporto operativo restano nello spazio privato fuori dal checkout/webroot.

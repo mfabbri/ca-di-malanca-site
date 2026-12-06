@@ -1,5 +1,5 @@
 # Roadmap autorevole — piano dopo la revisione architetturale
-Date: 2026-12-05. Revisione documentale autorizzata dall’operatore: accessi disponibili prima del provider, fondazione offline separata dall’integrazione live. Governance T02 ancora da approvare; implementazione pendente. Obiettivo: accelerare il lavoro editoriale mantenendo WordPress. Il successivo riscontro browser dell’operatore è descritto nell’assessment; nessun gate operativo completato.
+Aggiornamento: 06/12/2026. Home privata D25 approvata visivamente dall’operatore su desktop e telefono, senza correzioni segnalate; pubblicazione e diritti restano distinti. T02 approvato per il solo perimetro offline, primo incremento T03 implementato e verificato localmente con HTTP simulato. Consolidamento documentale verso `main` tramite PR separata dal codice. T06 resta parziale: sorgenti originali e trasporto cifrato staging ancora necessari prima della riconciliazione TT3. Obiettivo: accelerare il lavoro editoriale mantenendo WordPress, senza dipendere dal rilascio del tema per sviluppare la CLI offline.
 
 | ID | Increment | Acceptance / exit criteria | Depends on |
 |---|---|---|---|
@@ -7,7 +7,7 @@ Date: 2026-12-05. Revisione documentale autorizzata dall’operatore: accessi di
 | T01 | Technical assessment — partial | Inspect active theme, WordPress version, site URL, REST endpoints and available operator access; document evidence, authentication/staging limits and their operational gates. Close assessment only with each limit assigned; closure does not validate targets | — |
 | T01a | Staging readiness / provisioning if needed | Verify existing staging first; protected remote WordPress with shared DB and distinct table sets/prefixes per operator decision D17, separate effective user tables, writable media and application identities; verify actual SQL privilege boundaries/residual shared access; HTTPS, mobile access, theme/plugin parity, no indexing, no outbound production integrations; provision or change only with scoped approval | T01 |
 | T01b | Environment access | Verify REST authentication, distinct least-privilege accounts and target isolation; document capability matrix. If credentials are missing, prepare only with specific approval and defined custody/revocation | T01a |
-| T02 | Repository governance | Approve roadmap, architecture, agent workflow, secrets policy and next increment | — |
+| T02 | Repository governance — offline scope approved | Roadmap, architecture, workflow and secrets rules accepted only for T03 offline; broader operational/CI/CD gates remain open | — |
 | T02a | CI/CD foundation | GitHub Actions CI and trusted-ref staging workflow, separate environment secrets, manual production approval gate verified against plan, deployment method validated | T01b,T02 |
 | T03 | Offline CLI foundation | Python package, doctor, pages list/get, nonsecret configuration, target validation, timeouts, pagination; synthetic fixtures and mocked HTTP only, no live access or credentials | T02 (scoped approval) |
 | T03a | Read-only staging integration | Validate T03 against verified staging identity/authentication/capabilities with minimal fields and explicit live-test consent; no writes, no rendering certification | T03,T01b |
@@ -24,7 +24,13 @@ Date: 2026-12-05. Revisione documentale autorizzata dall’operatore: accessi di
 | T14 | WebAR pilot | Marker calibration, device tests, tracking accuracy and recovery measured | T11,T13 |
 | T15 | Me.Mo.Ri.A integration | Export reviewed evidence with provenance, editorial approval, no coupling to canonical profile writes | T13 |
 
-Priority: T01–T09 including T01a, T01b and T02a. All three are MVP gates. No production publishing until T07 gates verified. T10 optional; T11–T15 are deferred and must not block publishing. T02 documentation prepared, not approved yet. No live production deployment is authorized by this roadmap.
+Priority: T01–T09 including T01a, T01b and T02a. All three are MVP gates. No production publishing until T07 gates verified. T10 optional; T11–T15 are deferred and must not block publishing. T02 approval is limited to offline T03; no live integration, CI/CD implementation or production deployment is authorized by this roadmap.
+
+## T03 — primo incremento offline verificato
+
+Su richiesta dell’operatore, predisposti localmente package Python 3.11+, `doctor`, `pages list/get`, configurazione di esempio senza segreti e trasporto HTTP esclusivamente simulato. Verificati 27 test: target/identità, HTTPS/origine, redirect rifiutati, errori auth/HTTP, timeout senza retry, paginazione limitata e consistente, ID duplicati, contenuto Gutenberg e comandi CLI. Eseguiti anche i tre comandi con fixture sintetiche. Nessun accesso di rete o credenziale reale; il timeout è un contratto verificato sul mock, non un collaudo di socket/TLS reali.
+
+Codice e test restano locali e non fanno parte della PR documentale: [riproduzione e limiti](cli-offline.md). Prossimo incremento di codice: revisione e integrazione separata della fondazione T03. T03a, T02a e gate di scrittura/pubblicazione restano aperti. Il blocco del tema T06 non impedisce questo percorso.
 
 ## Preparazione tema T06 — 06/12/2026
 
@@ -50,7 +56,9 @@ Preparazione staging successiva autorizzata: confronto aggiornato e backup logic
 
 ### Prossimo incremento T06: sorgenti e trasporto
 
-1. Verificare un canale cifrato senza browser, limitabile alla directory fisica del child nello staging, con lettura e ripristino dei singoli file; riusare prima gli accessi operatore già disponibili.
+Riesecuzione del prompt locale 1.1.0: integrazione già presente, preservata senza nuove modifiche tema/DB; hash, confronti asset/palette e controlli offline/parser/contratto TT3 nuovamente PASS. Nessuna nuova prova visuale o remota; fonti e diritti ancora da revisionare. [Perimetro e controlli effettivi](template-editoriali.md#riesecuzione-del-prompt-di-integrazione--06122026). Il piano seguente resta invariato e non è autorizzato dal prompt locale.
+
+1. L’operatore conferma un accesso FTPS già disponibile; riferimento alla connessione recuperato privatamente. Manca il percorso fisico staging: acquisirlo prima di verificare TLS e lettura circoscritta al child, senza browser. La disponibilità dichiarata non certifica ancora TLS, confini del percorso o ripristino dei singoli file; nessuna nuova connessione eseguita.
 2. Acquisire inventario/backup esatto dei sorgenti e verificare la versione parent. L'export logico già acquisito non chiude questo requisito.
 3. Preparare separatamente il candidato TT3 riconciliato, conservando personalizzazioni, file extra, home/blank e dati DB; rivedere il contratto sulla nuova baseline e ripetere regressione/serializzazione, inclusa coesistenza dei pattern.
 4. Produrre nuovo manifest hash/diff/rollback revisionabile prima di chiedere approvazione al trasferimento esatto. Trasferimento e successiva creazione delle sei bozze remote non sono autorizzati dalla sola preparazione; revisione umana desktop/mobile distinta.
@@ -59,7 +67,7 @@ Preparazione staging successiva autorizzata: confronto aggiornato e backup logic
 
 1. Verificare capacità e diagnostica con gli accessi operatore, senza ripetere riscontri acquisiti. Provider solo per limiti del pannello/documentazione, configurazioni riservate all’hosting o errori persistenti non diagnosticabili.
 2. Chiudere T01 con evidenze e limiti assegnati; verificare lo staging esistente in T01a, poi identità/capability in T01b. Eventuali modifiche o nuove credenziali richiedono autorizzazione dedicata.
-3. Dopo approvazione T02 del perimetro offline, sviluppare T03 senza attendere T01a/T01b/T02a; verificare il runtime Python nel contesto T03, senza richiedere WordPress locale funzionante. T03a richiede staging idoneo e consenso ai test live.
+3. Approvazione T02 offline ricevuta: integrare separatamente il primo incremento T03 locale già verificato, senza attendere T01a/T01b/T02a o richiedere WordPress locale funzionante. Runtime Python verificato nel contesto T03. T03a richiede staging idoneo e consenso ai test live.
 4. Completare T02a e persistenza audit/mapping prima delle scritture T04/T05; mantenere i gate di revisione staging, promozione e pubblicazione T07. La baseline tema blocca rilascio tema e validazione del rendering, non T03.
 
 Questa revisione aggiorna il piano, non autorizza implementazione, test live, provisioning, credenziali, commit o push.

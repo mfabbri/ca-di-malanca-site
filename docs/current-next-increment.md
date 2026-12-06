@@ -1,5 +1,15 @@
 # Incremento corrente e prossimo passo
 
+## Priorità approvate dall’operatore — 06/12/2026
+
+**Home D25: revisione visiva chiusa.** L’operatore approva la prova privata su desktop e telefono («approvata anche su mobile»), senza correzioni segnalate. È una revisione umana della pagina esistente, non un test browser dell’agente o un’autorizzazione alla pubblicazione. Manifest, mapping e artefatti D25 restano validi per riprendere senza ricreare pagina/media; diritti e futura produzione mantengono i propri gate.
+
+**Git:** consolidamento di `codex/template-editoriali` e riepiloghi riallineati preparati per una PR esclusivamente documentale verso `main`. Codice tema/test e fondazione T03 locale sono esclusi; merge non eseguito. Consultare lo stato della PR nella consegna della chat.
+
+**Codice:** T02 approvato soltanto per la fondazione offline T03. Primo incremento locale verificato: package Python, `doctor`, `pages list/get`, configurazione fittizia, identità/allowed origin, timeout e paginazione con HTTP simulato; 27 test PASS. Non pubblicato con la PR documentale, nessun trasporto di rete o caricamento credenziali reali. Riproduzione e limiti in [CLI offline](cli-offline.md). Prossimo passo di codice: revisione e integrazione separata di questi file; T03a richiede ancora target/accesso idonei e consenso ai test live.
+
+**T06 parallelo:** resta parziale. L’operatore conferma un accesso FTPS già disponibile; riferimento alla connessione recuperato privatamente, manca ancora la directory fisica staging per una lettura circoscritta. Acquisire poi i sorgenti originali e riconciliare il candidato TT3. L’export REST è logico e non basta al ripristino esatto. Non contattati i siti né trasferiti file in questa sessione. Le sezioni seguenti conservano evidenze e percorsi T06 precedenti: non sostituiscono la priorità T03 della [roadmap](roadmap.md).
+
 ## Preparazione della prova privata staging — 06/12/2026
 
 Confronto aggiornato e acquisizione REST in sola lettura conclusi su autorizzazione, senza browser né richieste alla produzione. Confermati TT3, home privata e conservazione dei contenuti/CSS della prova precedente; nessuna collisione rilevata nei sei slug e nomi template previsti. Snapshot ed export logico cifrati, riletti e indicizzati privatamente. Nessun tema o contenuto modificato.
@@ -42,7 +52,7 @@ La [roadmap](roadmap.md) resta l’unica fonte del piano; [assessment](assessmen
 
 | Ambito | Riferimento |
 |---|---|
-| Piano | Accessi operatore prima del provider; T03 offline separato da T03a live. PR #1/#2 unite a main; governance T02 ancora da approvare |
+| Piano | Accessi operatore prima del provider; T03 offline separato da T03a live. PR #1/#2 unite a main; T02 approvato solo per T03 offline |
 | Database D17 | Un DB condiviso con prefissi distinti è il vincolo di progetto scelto. Non richiedere un secondo DB come prerequisito; separazione logica e confini dei privilegi restano gate |
 | Collegamento D18/D19 | Gestione della credenziale e verifica diagnostica completate nel perimetro autorizzato; riusare il riferimento privato senza nuove rotazioni o account |
 | Inventario D20 | Inventario editoriale in lettura completato; rapporto di riferimento corretto e limiti indicizzati privatamente |
@@ -56,9 +66,9 @@ La [roadmap](roadmap.md) resta l’unica fonte del piano; [assessment](assessmen
 - Riusare indice e rapporti prima di nuove richieste al sito; non scegliere una copia solo in base alla data. Un rapporto è uno snapshot, non una prova di freschezza continua.
 - Nel Git pubblico decisioni, metodi, avanzamento del lavoro e limiti; evidenze sullo stato operativo, diagnostica SQL/hosting, inventario dettagliato, raw, ID, URL operativi, segreti e bozze non approvate restano privati. WordPress resta autorità del pubblicato.
 
-## Prossimo passo della sola prova homepage precedente
+## Prossimo passo storico della sola prova homepage — revisione ora chiusa
 
-Revisionare visivamente la prova accedendo allo staging con account autorizzato. Riusare il manifest completato, il mapping e il LEGGIMI dell’archivio privato indicato nella consegna D25: non ricreare pagina, font o media. Per modifiche confrontare stato remoto e snapshot, preservare contenuti/stili estranei; il piano di ripristino è preparato ma non eseguito. Nessun browser da parte dell’agente. Diritti e revisione editoriale restano necessari per un’eventuale pubblicazione futura in produzione, distinta da questa prova privata.
+La revisione visiva proposta in precedenza è ora approvata dall’operatore su desktop e telefono come indicato in apertura. Per riprendere la prova riusare il manifest completato, il mapping e il LEGGIMI dell’archivio privato indicato nella consegna D25: non ricreare pagina, font o media. Per modifiche confrontare stato remoto e snapshot, preservare contenuti/stili estranei; il piano di ripristino è preparato ma non eseguito. Nessun browser da parte dell’agente. Diritti e revisione editoriale restano necessari per un’eventuale pubblicazione futura in produzione, distinta da questa prova privata.
 
 D25 autorizza soltanto questa esecuzione circoscritta via REST, con audit persistente privato; non completa T01a/T01b/T02a o la CLI T03–T07. Restano distinti isolamento SQL/fisico non certificato, controlli logici sulle operazioni della prova effettivamente eseguiti e revisione visiva non svolta. Nessuna autorizzazione a produzione, cambio tema/account/privilegi o ripristino DB.
 
