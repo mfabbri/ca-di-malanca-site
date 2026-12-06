@@ -1,6 +1,6 @@
 # T01 — assessment: perimetro pubblico e punto di ripresa
 
-Aggiornato al 05/12/2026. **T01 resta parziale.** Questo documento conserva soltanto perimetri di lavoro, criteri e riferimenti pubblicabili. La cronologia completa dei riscontri dell’operatore e delle letture, gli inventari e la diagnostica dell’ambiente sono nello spazio privato indicizzato dalla sessione, fuori Git/webroot. Il consolidamento non approva governance T02 o target per scritture.
+Aggiornato al 06/12/2026. **T01 resta parziale; prova privata D25 eseguita nel solo perimetro autorizzato.** Questo documento conserva soltanto perimetri di lavoro, criteri e riferimenti pubblicabili. Cronologia completa, inventari, diagnostica e artefatti della prova sono nello spazio privato indicizzato dalla sessione, fuori Git/webroot. Il consolidamento non approva governance T02 o nuovi target per scritture.
 
 ## Perimetro e pubblicabilità
 
@@ -16,11 +16,13 @@ Fonti distinte: dichiarazioni dell’operatore, osservazioni browser, letture RE
 | D17 | Un solo DB condiviso con prefissi distinti è il vincolo scelto dall’operatore. Non richiedere un secondo DB; privilegi effettivi, tabelle utenti e media richiedono verifica pertinente prima di operazioni dipendenti |
 | D18–D19 | Predisposizione circoscritta della credenziale, sua sostituzione autorizzata e collegamento diagnostico conclusi; nessun nuovo account o consenso permanente a rotazioni |
 | D20 | Inventario editoriale in sola lettura concluso nel perimetro richiesto; non è un censimento di ogni tipo di dato o una prova di parità con produzione |
-| D21 | Analisi della pagina principale e proposta privata concluse; proposta non applicata, nessuna bozza WordPress o pubblicazione autorizzata |
+| D21 | Analisi e proposta privata concluse nel perimetro di sola lettura; la successiva prova operativa ha consenso distinto D25 |
+| D22–D24 | Originali del pacchetto preservati; riesame delle interfacce e scelta del porting REST per la prova grafica, senza confonderlo con installazione del child theme |
+| D25 | Nuova homepage privata staging realizzata con audit/mapping e preservazione del preesistente; revisione visiva e pubblicazione produzione distinte |
 
 ## Punto di ripresa: amministrazione dello staging
 
-Partire da [incremento corrente](current-next-increment.md) e [playbook REST in sola lettura](../.codex/playbooks/wordpress-rest-sola-lettura.md). L’indice locale privato `session-index.json` identifica la credenziale esistente, il target atteso, gli helper, i rapporti di riferimento e la proposta. Collega anche la copia integrale dei documenti della sessione conservata prima della revisione per il Git pubblico. I percorsi concreti restano nella consegna privata della chat.
+Partire da [incremento corrente](current-next-increment.md) e [playbook REST in sola lettura](../.codex/playbooks/wordpress-rest-sola-lettura.md), oppure dal [playbook homepage](../.codex/playbooks/wordpress-homepage-rest.md) per la prova già realizzata. L’indice locale privato `session-index.json` identifica credenziale, target, helper, rapporti e proposta; `homepage_trial` identifica il risultato corrente della prova, mapping e bundle. Collega anche l’archivio documentale precedente alla revisione per il Git pubblico. I percorsi concreti restano nella consegna privata della chat.
 
 Consultare quelle evidenze prima di ripetere verifiche di hosting, login, DB, uploads, permessi, indicizzazione o collegamento. Se manca un dettaglio necessario, recuperare il solo riferimento dalla chat, senza chiedere altre schermate o password. L’indice non sostituisce il consenso e la validazione del target prima di una nuova esecuzione live autorizzata.
 
@@ -44,6 +46,14 @@ La [roadmap](roadmap.md) è l’unica fonte di dipendenze. T03 offline richiede 
 
 ## Uscita e prossimo passo
 
-Revisionare la proposta privata e confermare le informazioni pratiche e la scelta dell’immagine con diritti, oppure l’alternativa tipografica. Solo dopo un’eventuale autorizzazione pertinente preparare una bozza separata rispettando i gate; mai sovrascrivere silenziosamente il pubblicato. Non ripetere predisposizione credenziale, inventario o analisi per un’attività documentale.
+Revisionare visivamente la prova privata D25 con account autorizzato. Riusare mapping e snapshot per eventuali modifiche; non ricreare pagina/font/media o sovrascrivere la Home precedente. Informazioni pratiche, fonti e diritti restano da revisionare per un’eventuale futura pubblicazione. Non ripetere predisposizione credenziale, inventario, analisi o controlli DB già acquisiti per un’attività documentale.
 
-Nessun merge, provisioning, scrittura sul sito, promozione o pubblicazione deriva da questo rapporto. L’operatore autorizza commit e push della sola documentazione consolidata; tale consenso non rende pubblicabili i rapporti operativi o le bozze private.
+Nessun merge, provisioning, scrittura sul sito, promozione o pubblicazione deriva da questo rapporto. Il precedente commit/push documentale autorizzato è concluso; dopo il consolidamento locale D26, l’operatore autorizza in D27 commit e push della sola documentazione corrente. Rapporti operativi e contenuti privati restano esclusi dal Git pubblico.
+
+## Prova homepage REST privata — 06/12/2026
+
+Nel perimetro D25 è stata realizzata e assegnata una nuova homepage privata sullo staging, portando la grafica scelta nel tema esistente tramite REST. Il contenuto della Home precedente e il tema attivo sono stati confrontati e preservati. Verificati template vuoto remoto, canali disponibili, destinazioni logiche dello storage e hash dei byte di font/media. Verificati contenuto renderizzato REST senza collegamenti editoriali/menu/moduli, CSS limitato alla pagina e accesso anonimo negato. Snapshot, mapping, intent/risposte delle scritture, manifest e artefatti sono conservati fuori Git/webroot nel registro privato.
+
+Nessun browser, richiesta alla produzione, query SQL o cambio tema/account/privilegi. Non è il collaudo del child theme ZIP né una certificazione dell’isolamento SQL/fisico. Rendering visivo desktop/mobile non verificato; ripristino predisposto ma non eseguito. Non completa la CLI/pipeline della roadmap e non autorizza pubblicazione in produzione. Prossimo passo: revisione visiva dell’operatore e riuso del mapping per successive prove.
+
+Il riesame D24 ha corretto una conclusione troppo ampia: permessi amministratore e metodi esposti sono distinti; la sola lettura nella rotta temi non impedisce il porting grafico mediante altre API. La prova D25 ha riusato i riscontri DB preesistenti, senza ripetere query non determinanti o richiedere nuovamente dati già acquisiti. Metodo e accortezze di discovery, filtri, storage, CSS, audit e ripresa sono nel playbook dedicato; la cronologia operativa dettagliata resta privata.

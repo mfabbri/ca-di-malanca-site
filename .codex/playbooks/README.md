@@ -9,7 +9,8 @@ Roadmap unica: [docs/roadmap.md](../../docs/roadmap.md). Iniziare da [incremento
 | Codice Git, confronto e rilascio tema | wordpress-modifica-rilascio.md | docs/deployment.md |
 | Modifica manuale pagina/articolo | guida-aggiornamento-contenuti-wordpress.md | Revisione e diritti prima di pubblicare |
 | Collegamento REST staging, DPAPI, inventario/analisi in lettura | [wordpress-rest-sola-lettura.md](wordpress-rest-sola-lettura.md) | docs/current-next-increment.md + evidenze docs/assessment.md |
+| Prova grafica homepage via REST senza cambio tema; ripresa, stili/font/media e ripristino | [wordpress-homepage-rest.md](wordpress-homepage-rest.md) | Consenso circoscritto, mapping e snapshot privati; revisione visiva distinta |
 | CLI editoriale Python, REST, bozze | cli-editoriale.md | docs/architecture.md |
 | Staging, CI/CD, promozione selettiva | staging-ci-cd.md | docs/environments.md + docs/deployment.md |
 
-I comandi editoriali sono proposti, non implementati. History/reference conservano gli originali, non governano il lavoro. Nessun playbook concede da solo autorizzazione a commit, push, deployment o scritture DB/live.
+La CLI editoriale di progetto è proposta, non implementata; gli helper privati della prova D25 non la sostituiscono. History/reference conservano gli originali, non governano il lavoro. Nessun playbook concede da solo autorizzazione a commit, push, deployment o scritture DB/live.
