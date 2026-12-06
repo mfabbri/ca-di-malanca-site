@@ -53,3 +53,21 @@
 
 2026-12-06 — pubblicazione della documentazione autorizzata dall’operatore
 - D27: Autorizzati commit e push dei sei file documentali/playbook consolidati nella sessione, dopo revisione dei candidati e delle esclusioni per il repository pubblico. Il consenso riguarda soltanto Git: nessuna ulteriore lettura/scrittura sul sito, pubblicazione editoriale, deployment, merge o inclusione di credenziali, artefatti privati e stato operativo dettagliato.
+
+2026-12-06 — prova locale e verifiche richieste dall'operatore
+- D28: Autorizzati avvio Apache/MySQL locali, backup, aggiornamento del child e sei demo in bozza; successivamente approvati attivazione del child solo in locale con confronto home, ripristino dell'accesso amministrativo locale e correzione del logo dal pacchetto fornito. Prove desktop/mobile e salvataggio/ripristino nell'editor del codice concluse secondo i [limiti documentati](template-editoriali.md). Contenuti preesistenti preservati; modifica dei blocchi nel canvas visuale non certificata. Questi consensi non si estendono a staging/produzione, nuove rotazioni o pubblicazione.
+
+2026-12-06 — vincolo API e accesso tecnico locale approvati dall'operatore
+- D29: Dopo la richiesta di verifica Chrome, l'operatore esclude l'uso del browser da parte dell'agente e richiede API e riesame architetturale. La prova browser è interrotta prima di ulteriori modifiche. Successivamente approvati account tecnico dedicato locale, mu-plugin che limita alle GET dal loopback e credenziale cifrata DPAPI per il manifest locale in sola lettura. Manifest completato con evidenze private; nessun ulteriore test di scrittura editoriale. Non trasferire account, guard o credenziale nel pacchetto tema e non riusare credenziali staging. API/serializer non sostituiscono la certificazione dell'editor visuale.
+
+2026-12-06 — confronto e contratti offline TT3 richiesti dall'operatore
+- D30: Autorizzati confronto con baseline disponibile, mantenimento TT3, contratto di regressione per sei template/blank/assenza override home e verifica offline della serializzazione Gutenberg. Suite e casi negativi superati, candidato ZIP identificato privatamente ma non distribuito. Il pacchetto grafico TT4 è una fonte, non autorizza migrazione del parent. Il PASS riguarda candidato e baseline revisionati, non parità remota, rendering o pubblicabilità; nessun browser o accesso staging/produzione in questi incrementi offline.
+
+2026-12-06 — preparazione privata staging in sola lettura richiesta dall'operatore
+- D31: Autorizzati confronto aggiornato, backup e verifica del canale per trasferire il candidato TT3 esclusivamente sullo staging Register, senza browser/produzione e con arresto prima di modificare tema o contenuti. Preparazione REST conclusa: snapshot/export logico cifrati e riletti, home privata e contenuti/CSS precedenti preservati. Emerse divergenze sostanziali dalla baseline storica; manca un backup esatto dei sorgenti e non è verificato un trasporto file compatibile. Nessun upload, attivazione o demo remota. Il prossimo incremento nella [roadmap](roadmap.md#preparazione-tema-t06--06122026) richiede riconciliazione del candidato prima dell'approvazione del trasferimento; nessun nuovo consenso a credenziali, plugin, restore, scritture o pubblicazione.
+
+2026-12-06 — nuovo consolidamento documentale richiesto dall'operatore
+- D32: Rileggere la sessione e salvare decisioni, metodi e limiti significativi in documentazione/playbook. Consolidati limiti export/backup, confronto tra baseline e target attuale, confini del trasporto, relazioni REST, persistenza DPAPI multi-segmento, audit tra riprese e limiti dei test offline. Nessun nuovo accesso live, browser, modifica tema/DB, servizio, commit o push in questo incremento; lavoro preesistente preservato.
+
+2026-12-06 — commit e push del consolidamento richiesti dall'operatore
+- D33: Autorizzati commit e push della documentazione/playbook appena consolidati, inclusi i documenti locali necessari ai collegamenti. Esclusi codice del tema, test, modifiche alle esclusioni Git e artefatti privati; nessun merge, deployment, browser o operazione sui siti. I riferimenti ai test non pubblicati sono indicati come percorsi locali, non collegamenti disponibili nel commit documentale. Revisione dei candidati e controlli locali prima della pubblicazione Git.
