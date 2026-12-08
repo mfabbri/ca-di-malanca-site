@@ -13,6 +13,7 @@ Roadmap unica: [docs/roadmap.md](../../docs/roadmap.md). Iniziare da [incremento
 | Collegamento REST staging, DPAPI, inventario/analisi in lettura | [wordpress-rest-sola-lettura.md](wordpress-rest-sola-lettura.md) | docs/current-next-increment.md + evidenze docs/assessment.md |
 | Prova grafica homepage via REST senza cambio tema; ripresa, stili/font/media e ripristino | [wordpress-homepage-rest.md](wordpress-homepage-rest.md) | Consenso circoscritto, mapping e snapshot privati; revisione visiva distinta |
 | Revisione privata Home/Associazione, link dopo login, accesso revisori e variazioni CSS | [wordpress-homepage-rest.md](wordpress-homepage-rest.md#revisioni-editoriali-successive) | `association_review` nel registro privato; per la prova WordPress locale usare [ambiente locale](wordpress-ambiente-locale.md#proposta-wordpress-locale-e-limiti-della-sandbox) |
+| Media Drive/DriveHub, OAuth limitato, JSON/REST, PDF pubblico/privato e misura plugin/cache | [wordpress-media-drivehub.md](wordpress-media-drivehub.md) | [Roadmap T04](../../docs/roadmap.md#t04--prova-di-fattibilità-google-drive), assessment e registro privato |
 | CLI editoriale Python, REST, bozze | cli-editoriale.md | docs/architecture.md |
 | Staging, CI/CD, promozione selettiva | staging-ci-cd.md | docs/environments.md + docs/deployment.md |
 
