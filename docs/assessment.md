@@ -1,6 +1,6 @@
 # T01 — assessment: perimetro pubblico e punto di ripresa
 
-Aggiornato al 06/12/2026. **T01 resta parziale; prova privata D25 eseguita nel solo perimetro autorizzato.** Questo documento conserva soltanto perimetri di lavoro, criteri e riferimenti pubblicabili. Cronologia completa, inventari, diagnostica e artefatti della prova sono nello spazio privato indicizzato dalla sessione, fuori Git/webroot. Il consolidamento non approva governance T02 o nuovi target per scritture.
+Aggiornato al 08/12/2026. **T01 resta parziale; prova privata D25 eseguita nel solo perimetro autorizzato.** Questo documento conserva soltanto perimetri di lavoro, criteri e riferimenti pubblicabili. Cronologia completa, inventari, diagnostica e artefatti della prova sono nello spazio privato indicizzato dalla sessione, fuori Git/webroot. Il consolidamento non approva governance T02 o nuovi target per scritture.
 
 ## Perimetro e pubblicabilità
 
@@ -79,3 +79,34 @@ I permalink restituiti dalla REST portavano a una pagina 404; il solo indirizzo 
 La collection REST utenti non era esposta; nessun tentativo di aggirarla o nuovo browser. L’operatore ha scelto la creazione manuale e riferito il ruolo Editore per i revisori. Quel ruolo standard comprende lettura delle pagine private e capacità di modifica: la dichiarazione non è una verifica individuale del ruolo persistito o del login. Non create copie dedicate, non modificati privilegi e non dichiarato riuscito l’accesso dei singoli revisori.
 
 Dieci verifiche offline con HTTP simulato hanno coperto vincoli del client di scrittura, persistenza cifrata ed errori senza retry. Nelle riprese sono stati riconciliati record già creati, riferimenti locali codificati e normalizzazione degli ampersand nei blocchi navigazione, senza duplicare creazioni/upload o ripetere una scrittura già riuscita. Non sono certificazioni dell’editor visuale o del rendering desktop/mobile. L’apertura della Home precede le ultime revisioni di contenuto e colore; la [roadmap](roadmap.md#revisione-privata-di-home-e-associazione) conserva il prossimo passo. Questo consolidamento è soltanto documentale, senza nuovi controlli live.
+
+
+## Revisione editoriale dell’8 dicembre — seguito
+
+Le sole proposte private staging sono state aggiornate su richiesta dell’operatore: avviso discreto di sito in costruzione, indisponibilità del sentiero e della mostra permanente, proposta sulla mostra temporanea e ricostruzione della battaglia di Purocielo dalle due copie d’archivio e dall’opuscolo disponibili. Rimosso il riferimento all’alluvione dalla ricostruzione storica e dal suo richiamo Home, aggiunti recapiti confermati e sede ricavata dall’opuscolo. Non ripubblicare nel Git i testi non approvati o il materiale di fonte.
+
+Snapshot, provenienza, mapping aggiornati e riletture conservati in `association_review`. Stato privato e diniego REST anonimo verificati; nessuna pubblicazione produzione, revisione storica/diritti o conferma di tutti gli orari/periodi implicita. Bozze locali e vecchi HTML non sono l’autorità delle revisioni staging successive. Il piano resta nella [roadmap editoriale](roadmap.md#revisione-privata-di-home-e-associazione).
+
+## Prova media Google Drive e DriveHub — 08/12/2026
+
+Perimetro: tre campioni e una pagina privata staging posseduta dalla prova. Primo confronto con link diretti e visualizzatori Drive: richieste anonime dei byte corrette, ma foto diretta assente e lettore HTML video nero nel riscontro desktop/telefono; PDF e video nel visualizzatore Drive funzionanti. Non identificata con certezza la causa dei fallimenti diretti. La visione senza richiesta di login non certifica assenza di una sessione Google.
+
+Su consenso distinto installato e attivato DriveHub gratuito 1.11.10, riconciliando la versione consegnata diversa dal pacchetto inizialmente acquisito. Preservati gli altri plugin e la pagina. Accesso Google limitato, tre copie caricate tramite il plugin e riconciliate per nome/dimensione; originali preservati. La preparazione ha incontrato 404 HTML delle rotte pretty, 403 del selettore Google di causa non accertata, nonce richiesto alle scritture file e permessi OAuth insufficienti. Dopo riconnessione limitata e uso del percorso REST alternativo gli upload sono riusciti. Questi errori non sono prove equivalenti di account scollegato o ruolo errato. Metodo nel [playbook media](../.codex/playbooks/wordpress-media-drivehub.md).
+
+Creati tre moduli gratuiti e aggiunti alla stessa pagina privata, mantenendo i confronti precedenti. Foto e video visibili su desktop/telefono secondo l’operatore; audio e ricerca temporale non ancora attestati. PDF inizialmente bloccato dall’avviso intenzionale “This file is kept private”. Dopo consenso esplicito, condivisa in lettura con il link la sola copia PDF e adeguato solo il suo modulo; confermati visualizzazione, zoom e download su entrambi i dispositivi. Permesso reader riletto e primi 512 byte PDF accessibili anonimamente con HTTP 206; nessun redirect login nel controllo HTTP del visualizzatore. Non convalida i PDF riservati.
+
+Pagina sempre privata, moduli foto/video invariati, condivisione automatica globale disattivata. Verificati persistenza, token video vincolato al modulo e diniego REST anonimo. La prima verifica amministratore non aveva confermato il vincolo del token: impostazione per modulo resa esplicitamente privata e controllo ripetuto con esito corretto. Adattamento delle richieste REST circoscritto alla pagina privata e testato offline; non è una riparazione server o un rilascio produzione. Nessuna operazione produzione o browser dell’agente.
+
+Misura FTP successiva autorizzata espressamente per le sole directory staging del plugin e della cache, mediante metadati ricorsivi e guard offline su comandi/perimetro:
+
+| Oggetto | Byte logici | File | Directory incluse le radici |
+|---|---:|---:|---:|
+| Plugin DriveHub | 10.095.815 | 547 | 104 |
+| Cache anteprime | 102.865 | 2 | 1 |
+| Totale | 10.198.680 | 549 | 105 |
+
+Circa 10,20 MB decimali; la cache comprende un’anteprima di 102.837 byte e un `index.php` di 28 byte. Nessun contenuto remoto scaricato o file modificato dalla scansione; inventari dettagliati privati. Il totale del plugin coincide con il pacchetto espanso locale. Site Health aveva restituito valori filesystem in cache, mentre il File Manager mostrava solo la dimensione della directory: non usarli come misure di occupazione nulla o ricorsiva.
+
+Sono dimensioni logiche a fine collaudo, non spazio allocato, DB, temporanei, banda o benchmark cache fredda/calda. Il codice esaminato salva anteprime e inoltra lo stream tramite hosting. La dimensione del DB condiviso non è attribuibile al solo staging. Drive resta un backend file; MySQL conserva contenuti, impostazioni e moduli WordPress.
+
+Audit, screenshot, pacchetti, stati intermedi, consenso PDF, mapping correnti e misura FTP restano in `drive_storage_trial` e `drivehub_trial`, fuori Git/webroot. Il presente consolidamento riusa tali esiti senza nuove richieste live. Candidato parzialmente collaudato, nessuna adozione dell’intera libreria o pubblicazione autorizzata; verifiche e prossimo incremento soltanto nella [roadmap T04](roadmap.md#t04--prova-di-fattibilità-google-drive).

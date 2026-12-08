@@ -1,5 +1,5 @@
 # Roadmap autorevole — piano dopo la revisione architetturale
-Aggiornamento: 06/12/2026. Home privata D25 approvata visivamente dall’operatore su desktop e telefono, senza correzioni segnalate; pubblicazione e diritti restano distinti. T02 approvato per il solo perimetro offline, primo incremento T03 implementato e verificato localmente con HTTP simulato. Consolidamento documentale verso `main` tramite PR separata dal codice. T06 resta parziale: candidato TT3 riconciliato trasferito e verificato via FTP su autorizzazione eccezionale D41; restano revisione visiva post-trasferimento, demo e collaudo editoriale. Obiettivo: accelerare il lavoro editoriale mantenendo WordPress, senza dipendere dal rilascio del tema per sviluppare la CLI offline.
+Aggiornamento: 08/12/2026. Home privata D25 approvata visivamente dall’operatore su desktop e telefono, senza correzioni segnalate; pubblicazione e diritti restano distinti. T02 approvato per il solo perimetro offline, primo incremento T03 implementato e verificato localmente con HTTP simulato. Consolidamento documentale verso `main` tramite PR separata dal codice. T06 resta parziale: candidato TT3 riconciliato trasferito e verificato via FTP su autorizzazione eccezionale D41; restano revisione visiva post-trasferimento, demo e collaudo editoriale. Obiettivo: accelerare il lavoro editoriale mantenendo WordPress, senza dipendere dal rilascio del tema per sviluppare la CLI offline.
 
 | ID | Increment | Acceptance / exit criteria | Depends on |
 |---|---|---|---|
@@ -31,6 +31,38 @@ Priority: T01–T09 including T01a, T01b and T02a. All three are MVP gates. No p
 Su richiesta dell’operatore, predisposti localmente package Python 3.11+, `doctor`, `pages list/get`, configurazione di esempio senza segreti e trasporto HTTP esclusivamente simulato. Verificati 27 test: target/identità, HTTPS/origine, redirect rifiutati, errori auth/HTTP, timeout senza retry, paginazione limitata e consistente, ID duplicati, contenuto Gutenberg e comandi CLI. Eseguiti anche i tre comandi con fixture sintetiche. Nessun accesso di rete o credenziale reale; il timeout è un contratto verificato sul mock, non un collaudo di socket/TLS reali.
 
 Codice e test restano locali e non fanno parte della PR documentale: [riproduzione e limiti](cli-offline.md). Prossimo incremento di codice: revisione e integrazione separata della fondazione T03. T03a, T02a e gate di scrittura/pubblicazione restano aperti. Il blocco del tema T06 non impedisce questo percorso.
+
+## T04 — prova di fattibilità Google Drive
+
+Stato all’08/12/2026: **Google Drive con DriveHub gratuito 1.11.10 è un candidato parzialmente collaudato sullo staging, non ancora approvato per la produzione o per tutta la libreria media.** L’operatore ha scelto di iniziare da Drive; pCloud e altri vendor non sono stati provati. Esiti e limiti storici nell’[assessment](assessment.md#prova-media-google-drive-e-drivehub--08122026); procedura nel [playbook media](../.codex/playbooks/wordpress-media-drivehub.md). Consensi distinti in [D52–D56](decision-log.md).
+
+| Prova | Risultato acquisito | Limite |
+|---|---|---|
+| Link diretti Drive in immagine/lettore HTML | Foto assente e video nero nel riscontro desktop/telefono | Risposte HTTP 206 corrette non certificano la riproduzione |
+| Visualizzatori Drive iniziali | PDF con zoom/download e video funzionanti secondo l’operatore | Assenza di richiesta login non prova una sessione Google assente |
+| Gallerie DriveHub gratuite | Foto e video visibili su desktop/telefono | Audio e ricerca temporale del video non ancora attestati |
+| PDF DriveHub privato | Avviso intenzionale “This file is kept private” | L’embed provato non visualizza il PDF con “Keep Files Private” |
+| Sola copia PDF resa pubblica con consenso specifico | Visualizzazione, zoom e download riusciti su desktop/telefono; byte PDF accessibili anonimamente | Non convalida i PDF riservati; originali e altre copie non condivisi dall’agente |
+| Spazio remoto plugin e cache | Misura FTP ricorsiva in sola lettura: totale 10.198.680 byte, circa 10,20 MB | Snapshot dopo i test; esclusi DB, allocazione filesystem, temporanei e banda |
+
+Pagina di collaudo ancora privata; account Google con accesso limitato, tre copie caricate tramite DriveHub e riconciliate. Moduli foto/video privati, modulo PDF adeguato alla sola copia pubblica; condivisione automatica globale disattivata. Verificati persistenza, token video vincolato al modulo e diniego REST anonimo. Browser dell’agente escluso; visualizzazione riferita dall’operatore. Nessuna operazione produzione. Identità, mapping, hash, snapshot e audit soltanto nel registro privato `drive_storage_trial` / `drivehub_trial`.
+
+La versione gratuita offre Gallery, List ed Embed Documents; Media Player dedicato e integrazione con la Media Library richiedono Pro. Il video provato è quello della galleria. L’accesso limitato seguito nel test richiede caricamenti tramite il plugin e non acquisisce automaticamente file preesistenti. WordPress continua a usare MySQL per contenuti, impostazioni e moduli. Anteprime su disco e streaming attraverso Register impediscono di considerare Drive un azzeramento di spazio o banda hosting.
+
+**Primo prossimo incremento:** preparare la risoluzione persistente del routing REST sul solo staging e verificare il flusso amministrativo con accesso limitato. Le rotte pretty hanno restituito HTML 404; l’alternativa `?rest_route=` funziona. Gli adattamenti temporanei nella scheda e nella sola pagina privata non sono una riparazione server o un candidato già approvato per produzione. Il 403 del selettore Google non ha una causa accertata. Non ripetere OAuth, upload o creazioni già riusciti per il solo consolidamento documentale.
+
+Restano criteri di uscita prima di T07:
+
+1. Confermare audio e ricerca temporale del video su desktop/telefono, anche con un campione di dimensioni rappresentative; provare senza sessione Google mantenendo accesso allo staging.
+2. Verificare rinnovo dei token e durata dei link in una sessione successiva, comportamento su revoca e indisponibilità; distinguere accesso al modulo, file diretto e cache per eventuali contenuti riservati.
+3. Misurare tempi, banda e crescita cache con campioni rappresentativi e cache fredda/calda; confrontare con il riferimento WordPress senza test di carico o esaurimento quote.
+4. Verificare flusso Gutenberg, immagini responsive, alt/didascalie, accessibilità e ruoli editoriali; nessuna integrazione Media Library gratuita presunta.
+5. Definire e provare su copie aggiornamento/versionamento, revoca e recupero; conservare originale e versione approvata. Una modifica su Drive non deve alterare silenziosamente contenuti già pubblicati.
+6. Sottoporre testi e diritti media a revisione umana e predisporre manifest, mapping e recupero per una promozione selettiva. Configurazione produzione, bozza e pubblicazione richiedono i rispettivi consensi; nessun DB push o migrazione/cancellazione dei media esistenti deriva dal test.
+
+La fattibilità va decisa separatamente per foto, documenti pubblici/riservati e audio/video, con consumi e dipendenze documentati. Se un requisito non è soddisfatto, confrontare un altro backend sullo stesso campione prima di sceglierlo. Questo esito non completa T04 né la pipeline T03/T07.
+
+Fonti di funzione, distinte dai risultati: [DriveHub Free/Pro](https://sovlix.com/docs/what-is-the-difference-between-drivehub-free-and-pro/), [scheda WordPress.org](https://wordpress.org/plugins/drivehub/), [scope Drive](https://developers.google.com/workspace/drive/api/guides/api-specific-auth). Caratteristiche riferite alla versione esaminata; riconvalidarle in caso di aggiornamento.
 
 ## Preparazione tema T06 — 06/12/2026
 
@@ -69,7 +101,7 @@ Seguito autorizzato D41/D42: verifica FTP e snapshot GET aggiornati completati, 
 
 Su richiesta successiva dell’operatore, predisposte due proposte in WordPress locale e poi due pagine private su staging, senza sostituire la Home assegnata o installare un tema. Correzioni editoriali e cromatiche successive applicate alle sole proposte staging; [esiti e limiti](assessment.md#revisione-privata-di-home-e-associazione). Le sei demo T06 restano un perimetro diverso. Non ricreare le proposte o riallinearle alle vecchie bozze locali per supposizione.
 
-Prossimo incremento: revisione dell’ultima versione su desktop/mobile e accesso effettivo con gli account dei validatori. Usare il mapping privato corrente e i link di anteprima che preservano il percorso dopo login. Per ulteriori correzioni confrontare prima gli hash e conservare snapshot/audit. L’apertura della Home già confermata non approva automaticamente le revisioni successive. Promozione e pubblicazione produzione restano separate; T03/T06/T07 non sono completati da questa prova.
+Prossimo incremento: revisione dell’ultima versione su desktop/mobile e accesso effettivo con gli account dei validatori. Includere le correzioni e le due nuove proposte private dell’8 dicembre: completare le informazioni di visita con l’operatore e sottoporre i contenuti storici a revisione umana. Usare il mapping privato corrente e i link di anteprima che preservano il percorso dopo login. Per ulteriori correzioni confrontare prima gli hash e conservare snapshot/audit. L’apertura della Home già confermata non approva automaticamente le revisioni successive. Promozione e pubblicazione produzione restano separate; T03/T06/T07 non sono completati da questa prova.
 
 ## Sequenza dopo la revisione — 05/12/2026
 
