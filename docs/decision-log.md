@@ -121,3 +121,6 @@
 
 2026-12-08 — commit, push e merge del consolidamento richiesti dall’operatore
 - D58: Autorizzati commit, push e merge verso `main` dei soli sei documenti/playbook consolidati nella sessione, dopo verifica di diff, link, candidati pubblicabili e head esatto della PR. Esclusi tema, fondazione T03, test, configurazioni reali, modifiche alle esclusioni e artefatti privati preesistenti; lavoro locale preservato. Consenso limitato a Git: nessun accesso WordPress/FTP, deployment, scrittura DB o pubblicazione editoriale deriva da questa richiesta.
+
+2026-12-12 — Agent Operations V2.2 e selezione roadmap
+- D67: L'operatore richiede di mantenere Agent Operations V2.2 e rendere facoltativo task_packet.py nella skill di selezione. Aggiornate la skill e le sole istruzioni operative incoerenti: se il packet supera il budget, restituisce REVIEW_REQUIRED o propone un incremento incoerente con le priorità documentate, riprendere la lettura mirata delle fonti originali; la roadmap rimane autorevole. Validazione della skill e controllo diff PASS. Nessuna modifica a script Python, routing dei modelli, roadmap o configurazione Codex; nessun commit o push.

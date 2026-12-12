@@ -1,0 +1,39 @@
+# Token budget e valutazione — V2.2
+
+Baseline osservate il 12/12/2026: assessment identico, effort low, nessun accesso live. Confronti storici indicativi; un solo run per variante, cache e modalità daemon differenti.
+
+| Run | CLI | Playbook / modello | Totali | Input cached | Input uncached | Output | Ultimo input | Chiamate | Secondi |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| B01 | 0.160.0 | V2 / Terra | 64982 | 46208 | 18216 | 558 | 25139 | 3 | 16 |
+| B02 | 0.160.0 | V2.1 / Terra | 71431 | 44032 | 26900 | 499 | 26686 | 3 | — |
+| B03 | 0.177.3 | V2.1 / Terra | 61139 | 49920 | 10766 | 453 | 22491 | 3 | 13 |
+| B04 | 0.177.3 | V2.1 / Sol 6.2 | 63619 | 45184 | 18024 | 411 | 22743 | 3 | 13 |
+| B05 | 0.177.3 | V2.1 / Luna | 59030 | 41856 | 16776 | 398 | 21920 | 3 | 12 |
+
+B01: solo turno 1, non 90.430 token dell'intera sessione. B02 senza daemon; B01/B03 con daemon. B03 è la nuova baseline operativa. Obiettivi V2.1: dimezzati documenti (8→4), preflight inutile evitato; target totale ≤45k e ultimo input ≤18k non raggiunti in B03. B03 uncached −40,9% vs B01, ma non attribuibile interamente al playbook. Quota Plus non deducibile dai token. B05 omette backup, dunque non sostituisce Terra per decisioni operative.
+
+## Target sperimentali V2.2
+
+- B03 → ≤40.000 token cumulativi, ≤8.000 uncached, ≤18.000 input ultima chiamata, ≤2 chiamate, ≤10 s. Nessuna regressione funzionale o gate omesso. Non sono risultati già ottenuti.
+- Task packet facoltativo: un solo comando se usato; limite iniziale 16.000 caratteri, non token. Se supera il budget, restituisce `REVIEW_REQUIRED` o propone un incremento non coerente con le priorità documentate, tornare alla lettura mirata dei documenti originali. Il parser non tronca; per lacune o ambiguità consultare solo i passaggi indispensabili. Preferire output strutturati brevi, `git diff --stat` e test mirati. Non omettere verifiche necessarie per rispettare un target.
+- Budget documentali indicativi di progetto: selezione 2k token, documentazione 5k, fix 8k, incremento 15k, architettura 30k. L'overhead runtime e gli strumenti non sono interamente controllabili.
+
+## Misurazione ripetibile
+
+Usare lo stesso task, dati, client, modello/effort, daemon, condizioni operative; nuove sessioni per misure indipendenti; almeno tre ripetizioni per variante quando sostenibile, mediana e range. Annotare /status, durata, skill, documenti, correttezza, consensi. Le cache possono differire; non tentare di forzarle. Per altri casi: fix CSS, CLI offline, piano release, rifiuto scrittura non autorizzata. Valutare qualità e gate oltre ai token. Per benchmark isolato non cambiare roadmap o interagire con WordPress.
+
+`usage.py` V2.1 resta invariato: `py -3 -B scripts/agent-tools/usage.py <log.jsonl> --turn 1`; `--format csv` e `--compare <altro-log.jsonl>` per analisi locali. Fonte primaria token_usage_record; token_count come riconciliazione/fallback; mai sommare entrambe. Cached sottoinsieme input, reasoning sottoinsieme output. Dati mancanti = null, conflitti = review_required. Effort da runtime se presente, altrimenti /status; non dedurre dall'autodescrizione.
+
+`benchmark.py` V2.2 automatizza ricerca esatta del log per ID, selezione del turno, verifica riconciliazione e modello/effort, registrazione e statistiche. Non avvia Codex, non esporta prompt/risposte, non seleziona il log più recente per supposizione. Esempio PowerShell dalla root (ID e durata osservati; usare review pass solo dopo verifica manuale di qualità e gate):
+
+```powershell
+$registry = 'D:\backup-xampp\agentops-benchmarks\runs.json'
+py -3 -B scripts/agent-tools/benchmark.py --registry $registry collect --session-id '<UUID>' --turn 1 --task roadmap --variant v22 --client 0.177.3 --daemon on --model gpt-6.1-terra --effort low --duration 10 --review pass
+py -3 -B scripts/agent-tools/benchmark.py --registry $registry summary
+py -3 -B scripts/agent-tools/benchmark.py --registry $registry summary --format csv
+py -3 -B scripts/agent-tools/benchmark.py --registry $registry compare --baseline v21 --candidate v22
+```
+
+La variante v21 deve essere stata raccolta nello stesso registro con task/client/daemon/modello/effort identici; altrimenti il confronto è rifiutato. Le statistiche includono solo run `pass`, ma contano separatamente `fail` e `pending`. Scegliere review dopo l'esecuzione; un turno già registrato non può essere duplicato. Nessun dato grezzo, UUID o percorso log viene esportato; chiave hash del turno e metadati minimi restano nel registro privato. Non aggiungere registro/log a Git/webroot. Il confronto non equivale a quota o costo. Conservare output privati, non cambiare gate o forzare un target.
+
+Riferimenti di metodo V2.1: https://developers.openai.com/blog/eval-skills ; https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra .

@@ -18,3 +18,9 @@ Roadmap unica: [docs/roadmap.md](../../docs/roadmap.md). Iniziare da [incremento
 | Staging, CI/CD, promozione selettiva | staging-ci-cd.md | docs/environments.md + docs/deployment.md |
 
 La fondazione T03 è implementata e verificata solo localmente/offline, con fixture HTTP obbligatorie; non è inclusa nella pubblicazione documentale. T03a e i comandi di scrittura restano distinti; gli helper privati D25/tema non sostituiscono la CLI. History/reference conservano gli originali, non governano il lavoro. Nessun playbook concede da solo autorizzazione a commit, push, deployment o scritture DB/live.
+
+<!-- CDM AGENTOPS V2.2 BEGIN -->
+## Routing V2.2
+
+Per assessment roadmap consultare in modo mirato i documenti originali, con task packet facoltativo in sola lettura e ritorno alle fonti nei casi indicati in AGENTS.md; per task espliciti usare la skill pertinente. Indice e riferimenti trasversali solo on demand. [Agent Operations](../../docs/agent-operations-v2.md), [routing](../../docs/model-routing.md), [baseline XAMPP](../../docs/xampp-migration-20261212.md). Gate invariati.
+<!-- CDM AGENTOPS V2.2 END -->
