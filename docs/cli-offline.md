@@ -14,7 +14,7 @@ python -m camalanca pages get 42 --config config/editorial.example.json --fixtur
 python -m unittest discover -s tests -p test_editorial_cli.py -v
 ```
 
-`pyproject.toml` definisce il package `src/camalanca` e l’entry point `camalanca`; non è stata eseguita un’installazione o build del package. I comandi sopra usano il modulo dal sorgente. Gli ID 41–43, i testi e il dominio `.example.test` sono interamente sintetici; non corrispondono alle demo WordPress. Le fixture sono lette da file, non da server; una risposta mancante fallisce senza fallback. Non trasferire configurazioni operative o credenziali in questo esempio.
+`pyproject.toml` definisce il package `src/camalanca` e l’entry point `camalanca`. I comandi sopra usano il modulo dal sorgente. Gli ID 41–43, i testi e il dominio `.example.test` sono interamente sintetici; non corrispondono alle demo WordPress. Le fixture sono lette da file, non da server; una risposta mancante fallisce senza fallback. Non trasferire configurazioni operative o credenziali in questo esempio.
 
 ## Contratti verificati
 
@@ -25,6 +25,20 @@ python -m unittest discover -s tests -p test_editorial_cli.py -v
 Timeout positivo e finito, massimo 60 secondi, passato al trasporto simulato; nessun retry automatico. Risposte redirect o URL diversi dalla richiesta vengono rifiutati. Errori auth/HTTP/timeout hanno uscita non zero senza stampare body remoti o dettagli delle eccezioni. Questi sono contratti del client: non certificano TLS, timeout di rete o autenticazione reali, che richiedono l’incremento T03a.
 
 ## Esito, file e seguito
+
+Il candidato aggiornato ha superato sei verifiche in una directory temporanea: costruzione e inventario della distribuzione sorgente, build offline della wheel da quell’archivio, confronto byte per byte dei quattro moduli e verifica di metadati ed entry point, installazione isolata, esecuzione dei tre comandi e dei due percorsi d’errore da fuori checkout, esecuzione dei 32 test contro il pacchetto installato. Python 3.13 ha eseguito il collaudo; il requisito dichiarato nel pacchetto è Python 3.11+.
+
+Ultima revisione T03. Configurazione limitata a 64.000 byte e fixture a 2.000.000 byte durante la lettura. Il JSON troppo annidato produce un errore CLI gestito. Gli URL di risposta nelle fixture e i namespace nell’indice REST devono essere stringhe. Suite dai sorgenti con 32 test superati.
+
+Per l’integrazione separata, i candidati di codice sono `pyproject.toml`, i quattro moduli in `src/camalanca/`, `config/editorial.example.json`, `tests/test_editorial_cli.py` e `tests/fixtures/editorial-http.json`. L’inventario Git locale ha confermato questi otto percorsi. Aggiungere solo i documenti T03 pertinenti dopo aver esaminato le modifiche preesistenti nei documenti condivisi.
+
+Verifica d’integrazione locale: (1) assemblata una copia temporanea dei quattro moduli e del manifest di build, (2) costruita la wheel con `pip wheel --no-index --no-deps --no-build-isolation`, (3) controllati inventario ed entry point della wheel, (4) installata la wheel in una directory temporanea con `pip install --no-index --no-deps --target`, (5) eseguiti i tre comandi installati con fixture sintetiche da fuori checkout, (6) verificati fixture obbligatoria e risposta mancante, poi rieseguiti i 31 test contro il pacchetto installato. Tutti i controlli superati. L’integrazione in Git resta separata.
+
+La revisione successiva ha verificato quattro controlli: URL senza delimitatori vuoti o separatori di percorso ripetuti, chiavi JSON univoche, elenco `responses` obbligatoriamente di tipo array e stato HTTP 200 per le letture con corpo JSON. La suite aggiornata passa 31 test con HTTP simulato.
+
+Tre incrementi di revisione locale verificati con 30 test HTTP simulati: rifiuto delle intestazioni di paginazione ambigue o eccessive, validazione del timeout anche per interi JSON molto grandi e verifica di `content.raw` in `pages get`. Una stringa vuota rappresenta una pagina senza contenuto e rimane valida.
+
+Revisione locale del 12/12/2026: il parser delle fixture controlla esplicitamente il tipo della route; la paginazione rifiuta header duplicati con diversa capitalizzazione e valori numerici troppo lunghi prima della conversione. La suite aggiornata comprende 29 test PASS con HTTP simulato. Il controllo della route rende esplicito un rifiuto già gestito; non costituisce una nuova funzionalità. Nessuna integrazione live o pubblicazione del codice è stata eseguita.
 
 27 test `unittest` PASS, con accesso socket vietato durante la suite. Eseguiti anche tutti e tre i comandi da shell con fixture. File predisposti: `pyproject.toml`, `src/camalanca/{__init__,__main__,client,cli}.py`, `config/editorial.example.json`, `tests/test_editorial_cli.py`, `tests/fixtures/editorial-http.json`. Nessun file del tema preesistente modificato.
 
