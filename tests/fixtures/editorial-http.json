@@ -1,0 +1,37 @@
+{
+  "responses": [
+    {
+      "path": "/",
+      "body": {
+        "url": "https://staging.example.test/museum",
+        "home": "https://staging.example.test/museum/",
+        "namespaces": ["wp/v2"]
+      }
+    },
+    {
+      "path": "/wp/v2/pages",
+      "query": {"context": "edit", "per_page": 2, "page": 1, "_fields": "id,slug,status,title,modified,link,template"},
+      "headers": {"X-WP-TotalPages": "2"},
+      "body": [
+        {"id": 41, "slug": "demo-a", "status": "draft", "title": {"raw": "Esempio sintetico A"}},
+        {"id": 42, "slug": "demo-b", "status": "draft", "title": {"raw": "Esempio sintetico B"}}
+      ]
+    },
+    {
+      "path": "/wp/v2/pages",
+      "query": {"context": "edit", "per_page": 2, "page": 2, "_fields": "id,slug,status,title,modified,link,template"},
+      "headers": {"x-wp-totalpages": "2"},
+      "body": [{"id": 43, "slug": "demo-c", "status": "draft", "title": {"raw": "Esempio sintetico C"}}]
+    },
+    {
+      "path": "/wp/v2/pages/42",
+      "query": {"context": "edit", "_fields": "id,slug,status,title,modified,link,template,content"},
+      "body": {
+        "id": 42, "slug": "demo-b", "status": "draft",
+        "title": {"raw": "Esempio sintetico B"},
+        "content": {"raw": "<!-- wp:paragraph --><p>Contenuto fittizio.</p><!-- /wp:paragraph -->"},
+        "template": ""
+      }
+    }
+  ]
+}
