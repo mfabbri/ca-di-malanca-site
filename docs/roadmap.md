@@ -28,6 +28,10 @@ Sono disponibili strumenti locali per il controllo dei media, l'anteprima Gutenb
 
 Priority: T01–T09 including T01a, T01b and T02a. All three are MVP gates. No production publishing until T07 gates verified. T10 optional; T11–T15 are deferred and must not block publishing. T02 approval remains limited to offline T03; code availability does not grant live integration, CI/CD implementation or production deployment authorization.
 
+## Preparazione locale del piano media
+
+Il comando offline `media plan` confronta un manifest con un'istantanea esplicita e propone creazione o riuso, bloccando mapping ambigui e conflitti su contenuto e metadati. I test sintetici coprono anche la modifica del manifest. Questa preparazione non carica media e non li collega alle bozze. Per l'integrazione locale restano da realizzare e verificare pubblicazione atomica senza sovrascritture, area privata, riconciliazione dopo interruzioni e collegamento alla bozza; i gate per staging restano invariati.
+
 ## Stato riconciliato e sequenza operativa — 13/12/2026
 
 | Incremento | Evidenza in main / storica | Residuo per uscita |
