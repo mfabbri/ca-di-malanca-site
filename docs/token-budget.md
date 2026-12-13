@@ -37,3 +37,18 @@ py -3 -B scripts/agent-tools/benchmark.py --registry $registry compare --baselin
 La variante v21 deve essere stata raccolta nello stesso registro con task/client/daemon/modello/effort identici; altrimenti il confronto è rifiutato. Le statistiche includono solo run `pass`, ma contano separatamente `fail` e `pending`. Scegliere review dopo l'esecuzione; un turno già registrato non può essere duplicato. Nessun dato grezzo, UUID o percorso log viene esportato; chiave hash del turno e metadati minimi restano nel registro privato. Non aggiungere registro/log a Git/webroot. Il confronto non equivale a quota o costo. Conservare output privati, non cambiare gate o forzare un target.
 
 Riferimenti di metodo V2.1: https://developers.openai.com/blog/eval-skills ; https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra .
+
+
+## V2.4 — Token Saver (storico, sostituito da V2.5)
+
+Terra Low single-agent di default, delega per work package solo quando giustificata. Packet `--compact` facoltativo: meno evidenze storiche, stesse regole globali e vincoli correnti, righe degli incrementi del work package. Aprire dettagli/gate necessari on demand. Il limite resta in caratteri, non token: 9.000 in modalità compatta, 16.000 in modalità completa, modificabile esplicitamente con --max-chars.
+
+Per assessment equivalente mantenere i target B03/V2.2 (40k totali, 8k uncached, 18k ultimo input), almeno tre prove comparabili con review della qualità. Per implementazione misurare token per risultato verificato, includendo worker, tentativi e regressioni. Nessuna promessa di risparmio o conversione in quota Plus.
+
+Aggregazione locale, esplicita e senza esportare log/ID: `py -3 -B scripts/agent-tools/work_package_usage.py --parent <log.jsonl> --worker <figlio.jsonl>` (ripetere `--worker` per ogni thread). Solo log completi e distinti di sessioni dedicate allo stesso work package; il tool non scopre automaticamente i figli e non certifica la completezza dell'elenco. Non sommare un contatore già aggregato lato runtime; verificare la semantica dei log. Rifiuta sessioni duplicate, marker mancanti o metriche non riconciliate. Output solo aggregati e conteggi. Conservare log/registri fuori Git/webroot; non incollare raw nella chat. Per confronti di singoli turni continua a usare `benchmark.py`.
+
+## V2.5 — Luna First (da misurare)
+
+Luna Low è il default; Terra Low è escalation intermedia read-only, Sol e Astra solo per necessità concreta. Mantiene packet compatto e aggregazione esplicita dei log. I benchmark B03/B05 sono storici, con qualità/cache non equivalenti: B05 ometteva backup. Prima di considerare Luna accettabile, verificare gli stessi gate, incluse evidenze di backup/ripristino quando applicabili, e lo stesso risultato funzionale. Un run con gate omesso è FAIL, anche se più economico. Nessuna stima garantita di risparmio o conversione in quota Plus.
+
+Confrontare almeno tre sessioni dedicate per variante, stesso task, client/daemon, criteri di uscita e qualità; separare modello/effort (V2.4 Terra vs V2.5 Luna), confrontare manualmente gli aggregati quando `benchmark.py` rifiuta gruppi con modelli diversi. Non cambiare il modello di un run per farlo entrare nel benchmark. Misurare totale/uncached/cached/output, worker, tentativi falliti, tempo, interventi e risultato. I target 40k/8k/18k sono sperimentali per assessment equivalenti, non soglie per work package implementativi né prova di quota. V2.5 non richiede un benchmark ad ogni sessione.

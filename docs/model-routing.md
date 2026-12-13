@@ -1,18 +1,23 @@
-# Routing modelli — V2.3 (12/12/2026)
+# Routing modelli — V2.5 Luna First (13/12/2026)
 
-Routing operativo mediante subagent Codex nativi; non una raccomandazione di cambio manuale. Terra Low resta il modello della sessione principale (`gpt-6.1-terra`, `low`). Per attività non banali, il coordinatore chiama lo strumento nativo di spawn con il nome esatto del ruolo (agent_type o campo equivalente esposto dal client), attende, valida e chiude il worker. Non simulare la delega in testo e non usare processi `codex exec` annidati.
+Default di progetto: `gpt-6-luna`, `low`. Luna coordina e implementa il lavoro ordinario; scelta per capacità e rischio, non per fase. Nessuna modifica delle autorizzazioni. Verificare modello/effort effettivi nei metadati runtime, /status o log; altrimenti non verificato.
 
 | Profilo | Esecutore | Modello / effort | Quando |
 |---|---|---|---|
 | deterministic | script | nessuno | inventario, hash, lint, test, versioni |
-| default | coordinatore | gpt-6.1-terra / low | priorità, integrazione, piccoli fix e decisioni ordinarie |
-| economy | cdm_economy | gpt-6-luna / low | lotto significativo di sintesi, inventario, classificazione, doc meccanica o esplorazione mirata |
-| implementation | cdm_implementation | gpt-6.2-sol / medium | modifica multi-file, PHP/Python/Gutenberg non banale, test e debug |
-| expert | cdm_expert | gpt-6.3-astra / high | architettura, auth, sicurezza, diagnosi difficile dopo tentativi ragionati; solo analisi/proposta |
+| default | coordinatore | gpt-6-luna / low | assessment, documentazione, fix e incrementi locali gestibili |
+| intermediate | cdm_economy | gpt-6.1-terra / low | ambiguità di requisiti, diagnosi circoscritta, analisi read-only oltre Luna |
+| implementation | cdm_implementation | gpt-6.2-sol / medium | implementazione complessa, regressione non risolta, integrazione trasversale |
+| expert | cdm_expert | gpt-6.3-astra / high | auth, isolamento, sicurezza, architettura critica o diagnosi difficile; sola analisi/proposta |
+
+Il nome storico `cdm_economy` è mantenuto per compatibilità con gli spawn nativi; non è più Luna e non è un writer.
 
 ## Decisione ed esecuzione
-- Lavoro banale più rapido in-process: niente agent per una singola lettura/comando. Per lotto semplice sostanziale usa cdm_economy (downgrade); per implementazione non banale usa cdm_implementation (upgrade); per problema trasversale/critico o diagnosi bloccata usa cdm_expert. Non limitarti a suggerire `/model`. Per ogni fase significativa valuta il profilo; dopo una delega ritorna al coordinatore e seleziona di nuovo il profilo successivo, anche verso il basso. Non usare Astra per semplice review finale o per superare una quota.
-- Handoff: obiettivo, file/simboli, vincoli e gate, criteri di verifica, formato risposta breve. Il coordinatore possiede il piano e integra/verifica; un solo writer alla volta, massimo due agenti contemporanei per lavori indipendenti, niente spawn ricorsivi. Nessun worker avvia servizi, accede alla rete/WordPress, modifica DB, effettua Git write o richiede ampliamento permessi. Nessun corpus privato o segreto nel handoff.
-- Se modello/effort non supportato: economy -> Terra; implementation -> Terra per lavoro gestibile, altrimenti diagnosi esperta se disponibile e utile; expert -> Sol per analisi gestibile o blocker motivato. Non riprovare indiscriminatamente né dichiarare un modello non verificato. Se multi-agent indisponibile, esegui il lavoro sicuro nel coordinatore e segnala degradazione; per lavoro che richiede capacità indisponibile, blocco circoscritto. Modello ed effort effettivi da metadati runtime, /status nel thread figlio o log del figlio; altrimenti segnare non verificato.
 
-La disponibilità dei modelli e degli effort va verificata nel runtime.
+- Zero worker di default. Una scelta per work package; riconsiderare solo se emerge un rischio/blocco nuovo. Non fare downgrade/upgrade per ogni fase, singola lettura, semplice test o review finale. Luna non deve delegare per principio; nessuna catena Luna → Terra → Sol → Astra. Scegli direttamente il worker adeguato. Se il lavoro è deterministico, usare strumenti senza delega.
+- Di norma massimo un worker cumulativo; secondo soltanto con motivazione concreta, massimo due thread configurati, un writer alla volta, no spawn ricorsivo. Handoff breve con obiettivo, file/simboli, gate, criteri e risposta breve; niente cronologia integrale, segreti o corpus privato. Spawn nativo se disponibile, attendere, validare diff/test ed esito, chiudere. Non simulare deleghe, non invocare `codex exec` annidato, non chiedere `/model` per task ordinari.
+- Il coordinatore verifica risultati e test deterministici, senza rifare analisi o implementazione. Review AI indipendente solo per rischio materiale o test insufficienti. Astra non è un revisore standard né rimedio alle quote. Dopo due tentativi ragionati sullo stesso blocco cambiare approccio, delegare se giustificato, o dichiarare blocker.
+- Worker: nessuna rete/WordPress, avvio servizi, DB, browser, credenziali, Git write, ampliamento permessi o alterazione di policy. I gate del coordinatore restano intatti. Backup, target, consenso, conflitti e audit non sono deducibili dall'autodescrizione del modello. Verificare evidenze pertinenti prima di ogni azione con effetti; in caso di dubbio fail closed. I test sintetici non attestano sicurezza live.
+- Fallback: Terra indisponibile -> Luna se sicuro, altrimenti Sol per analisi gestibile o blocker; Sol indisponibile -> Luna per lavoro gestibile, altrimenti diagnosi esperta utile o blocker; Astra indisponibile -> Sol solo per analisi gestibile, altrimenti blocker. Nessun retry indiscriminato. Se Luna non è disponibile all'avvio o il client non accetta il modello, l'operatore può avviare una nuova sessione Terra Low (non simulare switch in un thread esistente). Non dichiarare modelli/effort non verificati.
+
+Misurare work package conclusi, interventi umani e costo complessivo dei thread, inclusi tentativi falliti. Vedi `token-budget.md` per metodo e limiti.

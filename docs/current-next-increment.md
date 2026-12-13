@@ -1,24 +1,19 @@
 # Incremento corrente e prossimo passo
 
-Aggiornato al 13/12/2026 — baseline Git `961a919`. La [roadmap](roadmap.md) è l'unico piano autorevole; lo stato qui distingue codice integrato, esiti storici e collaudi ancora aperti.
+Aggiornato al 13/12/2026 — baseline Git `3df7bd1` (PR #20), aggiornamento operativo V2.5. La [roadmap](roadmap.md) è l'unico piano autorevole; lo stato qui distingue codice integrato, esiti storici e collaudi ancora aperti.
 
 ## Stato corrente
 
-- **T03:** CLI Python offline integrata in main (PR #9), fixture e test inclusi. `doctor`, `pages list/get` richiedono fixture; non sono comandi live.
-- **T03a:** candidato `verify_staging` in `src/camalanca/staging.py` con trasporto HTTPS GET, fallback `?rest_route=`, verifica identità/account/capability e test simulati. Non esposto dalla CLI; nessun collaudo live attestato. T01/T01a/T01b e consenso specifico restano gate.
-- **T04/T05:** PR #10, strumenti [editoriali locali](editorial-local.md): media check, preview Gutenberg/HTML, piano bozza dry-run, bridge WP-CLI snapshot/apply solo locale. Test Python/PHP presenti; non confondere il bridge locale con un writer staging. DriveHub resta candidato parziale; routing REST server e test audio/seek, accesso/revoca, cache/banda, editing e diritti aperti. [Trial e criteri](roadmap.md#t04--prova-di-fattibilità-google-drive).
-- **T06:** PR #11, sei template e test in Git; la versione dichiarata dal child Git è 1.1.0, la prova staging storica riguardava 1.1.1 (D41/D42). Confrontare manifest/baseline prima di un rilascio, senza presumere parità. Revisione visuale post-trasferimento, sei demo ed editing visuale aperti. Non ricreare proposte già esistenti.
-- **T02a/T07:** nessun workflow GitHub Actions nell'albero esaminato. CI/CD, audit/mapping per scritture remote, promozione selettiva e autorizzazioni distinte da completare. T08/T09 aperti; T10–T15 non bloccanti.
-- **Proposte private:** Home D25 approvata prima del trasferimento del child; proposte Home/Associazione/approfondimenti aggiornate l'8 dicembre. Riesame ultima revisione, accessi validatori, orari/periodo mostra, fonti e diritti pendenti. [Evidenze](assessment.md#revisione-privata-di-home-e-associazione).
-- **Agent Operations:** V2.3 e strumenti metriche integrati (PR #12–#16); non sono un prerequisito per ulteriori incrementi editoriali.
+- T03 integrato; T03a candidato HTTPS GET con fallback `?rest_route=`, non comando CLI live. Gate identità/isolamento/custodia/consenso aperti.
+- T04/T05: PR #10 e #20, `media check`, `media plan --dry-run` (create/reuse, snapshot, conflitti), preview e draft dry-run; bridge WP-CLI snapshot/apply solo locale. Media apply/riconciliazione e collegamento alla bozza non implementati. DriveHub trial parziale (routing server, audio/seek, accesso/revoca, cache/banda, editing, diritti). [Criteri](roadmap.md#t04--prova-di-fattibilità-google-drive).
+- T06: sei template in Git 1.1.0; trial staging 1.1.1 D41/D42, parità non dimostrata. Revisione visuale post-trasferimento, demo ed editing aperti; non ricreare proposte già esistenti. Home/Associazione/approfondimenti privati: ultima revisione, accessi validatori, orari/periodo, fonti e diritti pendenti. [Evidenze](assessment.md#revisione-privata-di-home-e-associazione).
+- T01/T01a/T01b, T02a (CI/CD e audit/mapping remoto), T07/T08/T09 aperti; T10–T15 non bloccanti. Agent Operations V2.5 (Luna First) non è un prerequisito editoriale.
 
 ## Prossimo work package
 
-**T04/T05 — verificare il flusso editoriale locale già implementato**, senza nuova generalizzazione della CLI. Usare un contenuto sintetico o approvato, controllare media, generare preview, costruire snapshot e dry-run; rieseguire i test mirati. Se e solo se autorizzato e con installazione locale isolata verificata, applicare la bozza, ripetere per verificare idempotenza, verificare conflitto/drift e audit. Altrimenti consegnare esiti offline e piano di apply. Non usare staging o produzione per questo work package.
+**T04/T05 — integrare e verificare il flusso editoriale locale.** Riutilizzare PR #20 e il planner bozze. Su campioni sintetici: media check → media plan → preview → snapshot → draft dry-run. Completare il collegamento media/bozza e i contratti locali mancanti (mapping, drift, recupero, idempotenza), con test mirati e senza nuovi planner indipendenti. Apply locale soltanto con consenso specifico e installazione isolata verificata; altrimenti consegnare verifiche offline e piano, senza WordPress/DB. Non usare staging/produzione. Non ripetere riscontri validi.
 
-Successivamente chiudere T01/T01a/T01b e collaudare T03a in sola lettura con consenso distinto; completare T02a e i gate audit/mapping prima di scritture remote. In parallelo l'operatore può revisionare le pagine private e il tema già trasferito. Completare T04 per i media del pilot e T06 per il template scelto, poi T07/T08/T09. Non ripetere upload, censimenti o creazioni già riusciti. Il task esplicito può selezionare un diverso perimetro autorizzato.
-
-Nessun test è stato rieseguito durante questa riconciliazione Git; non sono stati consultati WordPress, FTP, configurazioni reali o registri privati. La presenza dei test non equivale a un PASS corrente. Nessun nuovo consenso live deriva da questo documento.
+Poi chiudere T01/T01a/T01b e collaudare T03a GET con consenso dedicato; T02a e audit/mapping prima di scritture staging; T04/T06 per il pilot, T07/T08/T09. La revisione visuale dell'operatore può procedere in parallelo sulle proposte esistenti. Nessun nuovo consenso live deriva da questo stato.
 
 ## Fonti e custodia
 

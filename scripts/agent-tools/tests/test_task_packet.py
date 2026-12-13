@@ -81,6 +81,30 @@ class PacketTests(unittest.TestCase):
     def test_duplicate_heading(self):
         (self.root/t.ROADMAP).write_text(ROADMAP+'\n## T04 — ambiguous\n',encoding='utf-8')
         with self.assertRaises(ValueError): self.extract()
+    def test_work_package_heading_and_compact(self):
+        current = CURRENT.replace('## Prossimo passo', '## Prossimo work package').replace('Per la sessione media riprendere [T04](roadmap.md#t04); T06 resta distinto.', '**T04/T06 — work package**')
+        (self.root/t.CURRENT).write_text(current,encoding='utf-8')
+        full = self.extract()
+        self.assertEqual(full['selected_increment'], 'T04')
+        compact = self.extract(compact=True)
+        rendered = t.render(compact)
+        self.assertIn('| T06 | Template', rendered)
+        self.assertIn('backup sano', rendered)
+        self.assertIn('Nessuna scrittura senza consenso', rendered)
+        self.assertIn('Nessun deploy prima', rendered)
+        self.assertIn('consultare nel documento originale', rendered)
+        self.assertNotIn('Consultare il registro su richiesta.', rendered)
+        self.assertNotIn('Audio e cache', rendered)
+    def test_status_table_does_not_duplicate_authoritative_row(self):
+        (self.root/t.ROADMAP).write_text(ROADMAP+'\n## Stato riconciliato\n| T04 | Parziale | Stato |\n',encoding='utf-8')
+        self.assertEqual(self.extract()['selected_increment'], 'T04')
+        self.assertIn('backup, consenso',t.render(self.extract(compact=True)))
+    def test_duplicate_authoritative_row_still_fails(self):
+        (self.root/t.ROADMAP).write_text(ROADMAP.replace('| T06 | Template', '| T04 | Duplicate | test | — |\n| T06 | Template'),encoding='utf-8')
+        with self.assertRaises(ValueError): self.extract()
+    def test_both_next_headings_fail_closed(self):
+        (self.root/t.CURRENT).write_text(CURRENT+'\n## Prossimo work package\nT04\n',encoding='utf-8')
+        with self.assertRaises(ValueError): self.extract()
     def test_missing_next(self):
         (self.root/t.CURRENT).write_text(CURRENT.replace('## Prossimo passo','## Unknown'),encoding='utf-8')
         with self.assertRaises(ValueError): self.extract()

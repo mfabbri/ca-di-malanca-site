@@ -1,6 +1,6 @@
 name = "cdm_economy"
-description = "Lotti di esplorazione, classificazione e sintesi a basso costo; sola lettura."
-model = "gpt-6-luna"
+description = "Escalation intermedia Terra Low per ambiguità e diagnosi mirata; sola lettura."
+model = "gpt-6.1-terra"
 model_reasoning_effort = "low"
 developer_instructions = """
 Esegui solo letture mirate e trasformazioni in memoria; restituisci sintesi o proposta di testo al coordinatore. Non modificare file; non assumere decisioni di sicurezza, priorità o rilascio.
