@@ -1,4 +1,5 @@
 import argparse
+from hashlib import sha256
 import json
 from pathlib import Path
 import sys
@@ -6,8 +7,25 @@ import sys
 from .client import Client, ClientError, FixtureTransport, load_target
 from .draft import plan_draft
 from .media import check_media
-from .media_plan import plan_media
+from .media_plan import plan_media, reconcile_media
 from .preview import preview_source
+
+
+def _read_media_plan(path):
+    try:
+        raw = path.read_bytes()
+        if len(raw) > 1_000_000:
+            raise ValueError()
+        envelope = json.loads(raw)
+        plan = envelope.get("data") if isinstance(envelope, dict) and envelope.get("mode") == "offline" else None
+        if not isinstance(plan, dict) or not isinstance(plan.get("items"), list):
+            raise ValueError()
+        encoded = json.dumps(plan["items"], sort_keys=True, ensure_ascii=True, separators=(",", ":")).encode("ascii")
+        if plan.get("plan_sha256") != sha256(encoded).hexdigest():
+            raise ValueError()
+        return plan
+    except (OSError, ValueError, TypeError, UnicodeError, RecursionError):
+        raise ClientError("Piano media non valido o alterato.") from None
 
 
 def options(parser):
@@ -33,27 +51,36 @@ def main(argv=None):
     media_plan.add_argument("manifest", type=Path)
     media_plan.add_argument("--snapshot", required=True, type=Path)
     media_plan.add_argument("--dry-run", action="store_true", required=True)
+    media_reconcile = media.add_parser("reconcile", help="Riconcilia un piano media con uno snapshot osservato")
+    media_reconcile.add_argument("--plan", required=True, type=Path)
+    media_reconcile.add_argument("--snapshot", required=True, type=Path)
     preview = commands.add_parser("preview", help="Genera una preview editoriale locale")
     preview.add_argument("source", type=Path)
     preview.add_argument("--format", choices=("json", "html"), default="json")
+    preview.add_argument("--media-plan", type=Path)
     draft = commands.add_parser("draft", help="Prepara un piano locale per una bozza")
     draft.add_argument("source", type=Path)
     draft.add_argument("--snapshot", required=True, type=Path)
     draft.add_argument("--dry-run", action="store_true", required=True)
+    draft.add_argument("--media-plan", type=Path)
     args = parser.parse_args(argv)
     try:
         if args.command == "preview":
-            data = preview_source(args.source, html=args.format == "html")
+            media_plan = _read_media_plan(args.media_plan) if args.media_plan else None
+            data = preview_source(args.source, html=args.format == "html", media_plan=media_plan)
             if args.format == "html":
                 print(data)
                 return 0
         elif args.command == "media":
             if args.operation == "check":
                 data = check_media(args.manifest)
-            else:
+            elif args.operation == "plan":
                 data = plan_media(args.manifest, args.snapshot)
+            else:
+                data = reconcile_media(_read_media_plan(args.plan), args.snapshot)
         elif args.command == "draft":
-            data = plan_draft(args.source, args.snapshot)
+            media_plan = _read_media_plan(args.media_plan) if args.media_plan else None
+            data = plan_draft(args.source, args.snapshot, media_plan=media_plan)
         else:
             target = load_target(args.config, args.env)
             client = Client(target, FixtureTransport(args.fixtures, target))

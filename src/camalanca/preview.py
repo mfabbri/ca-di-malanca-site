@@ -22,8 +22,14 @@ def _read_source(path):
         source = read_json(path, 256 * 1024)
     except (OSError, ValueError, RecursionError):
         raise ClientError("Fonte editoriale non valida o illeggibile.") from None
-    if not isinstance(source, dict) or set(source) != _FIELDS:
+    if not isinstance(source, dict) or set(source) not in (_FIELDS, _FIELDS | {"media"}):
         raise ClientError("Campi della fonte editoriale mancanti o non supportati.")
+    if "media" in source:
+        media = source["media"]
+        if (not isinstance(media, list) or len(media) > 100
+                or any(not isinstance(item, str) or not re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,79}", item) for item in media)
+                or len(set(media)) != len(media)):
+            raise ClientError("Riferimenti media della fonte non validi o duplicati.")
     for field in ("source_id", "slug", "type"):
         pattern = r"[a-z0-9][a-z0-9._-]{0,79}" if field == "source_id" else r"[a-z0-9]+(?:-[a-z0-9]+)*"
         value = source[field]
@@ -109,10 +115,43 @@ def _blocks(markdown, gutenberg):
             paragraph.append(line.strip())
 
 
-def preview_source(path, *, html=False):
+def preview_source(path, *, html=False, media_plan=None):
     source = _read_source(path)
     blocks = [("paragraph", f"<p>{escape(source['summary'])}</p>"),
               *_blocks(source["markdown"], gutenberg=not html)]
+    references = source.get("media", [])
+    if references:
+        if media_plan is None or not isinstance(media_plan, dict):
+            raise ClientError("Riferimenti media presenti senza un piano media verificato.")
+        resolved = {}
+        for item in media_plan.get("items", []):
+            if not isinstance(item, dict):
+                continue
+            media = item.get("media", {})
+            if not isinstance(media, dict):
+                continue
+            url = media.get("url")
+            try:
+                parsed_url = urlsplit(url) if isinstance(url, str) else None
+                safe_url = (parsed_url is not None and parsed_url.scheme == "https"
+                            and bool(parsed_url.hostname) and parsed_url.username is None
+                            and parsed_url.password is None and parsed_url.netloc.isascii())
+            except ValueError:
+                safe_url = False
+            if (item.get("action") != "reuse" or type(item.get("attachment_id")) is not int
+                    or item["attachment_id"] < 1 or not safe_url
+                    or not isinstance(media.get("source_id"), str)
+                    or not re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,79}", media["source_id"])
+                    or not isinstance(media.get("alt"), str)):
+                continue
+            resolved[media.get("source_id")] = (item["attachment_id"], url, media.get("alt", ""))
+        if any(ref not in resolved for ref in references):
+            raise ClientError("Media non risolto a un allegato riusabile con URL HTTPS.")
+        for ref in references:
+            attachment_id, url, alt = resolved[ref]
+            markup = (f'<figure class="wp-block-image"><img src="{escape(url, quote=True)}" '
+                      f'alt="{escape(alt, quote=True)}" class="wp-image-{attachment_id}" /></figure>')
+            blocks.append((f'image {{"id":{attachment_id}}}', markup))
     if html:
         title = escape(source["title"])
         rendered = "\n".join(markup for _, markup in blocks)

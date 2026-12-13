@@ -80,6 +80,20 @@ class DraftPlanTest(unittest.TestCase):
                 with self.assertRaisesRegex(ClientError, "Istantanea"):
                     plan_draft(self.source, self.snapshot)
 
+    def test_media_reuse_is_included_in_draft_content_and_fingerprint(self):
+        source = json.loads(self.source.read_text(encoding="utf-8"))
+        source["media"] = ["photo.01"]
+        self.source.write_text(json.dumps(source), encoding="utf-8")
+        self.write_snapshot()
+        media_plan = {"items": [{
+            "action": "reuse", "attachment_id": 31,
+            "media": {"source_id": "photo.01", "url": "https://example.test/photo.jpg", "alt": "La sala"},
+        }]}
+        plan = plan_draft(self.source, self.snapshot, media_plan=media_plan)
+        self.assertIn('<!-- wp:image {"id":31} -->', plan["proposal"]["content"])
+        self.assertEqual(plan["proposal"]["content_sha256"],
+                         sha256(plan["proposal"]["content"].encode("utf-8")).hexdigest())
+
 
 if __name__ == "__main__":
     unittest.main()

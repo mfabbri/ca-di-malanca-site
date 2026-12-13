@@ -67,7 +67,7 @@ class PreviewTest(unittest.TestCase):
                 self.write_source(**updates)
                 status, stdout, error = self.run_cli()
                 self.assertEqual((status, stdout), (1, ""))
-                self.assertIn("fonte", error.lower())
+                self.assertTrue(any(term in error.lower() for term in ("fonte", "media")))
 
     def test_preview_rejects_duplicate_source_fields(self):
         self.path.write_bytes(b'{"source_id":"first","source_id":"second"}')
@@ -108,6 +108,21 @@ class PreviewTest(unittest.TestCase):
                 self.assertIn('<a href="https://example.test/a?x=1&amp;y=2">Fonte &amp; merito</a>', markup)
                 self.assertIn('<a href="#nota-1">Nota</a>', markup)
                 self.assertIn("[script](javascript:alert)", markup)
+
+    def test_preview_links_only_verified_reused_media(self):
+        from camalanca.client import ClientError
+        self.write_source(media=["photo.01"])
+        with self.assertRaisesRegex(ClientError, "senza un piano media"):
+            preview_source(self.path)
+        plan = {"items": [{
+            "action": "reuse", "attachment_id": 31,
+            "media": {"source_id": "photo.01", "url": "https://example.test/photo.jpg", "alt": "La sala"},
+        }]}
+        rendered = preview_source(self.path, media_plan=plan)
+        self.assertIn('<!-- wp:image {"id":31} -->', rendered["content"])
+        self.assertIn('src="https://example.test/photo.jpg"', rendered["content"])
+        with self.assertRaisesRegex(ClientError, "non risolto"):
+            preview_source(self.path, media_plan={"items": [{**plan["items"][0], "action": "create"}]})
 
 
 if __name__ == "__main__":

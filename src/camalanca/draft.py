@@ -51,8 +51,8 @@ def _read_snapshot(path):
         raise ClientError("Istantanea delle pagine non valida o ambigua.") from None
 
 
-def plan_draft(source, snapshot):
-    proposal = {"status": "draft", **preview_source(source)}
+def plan_draft(source, snapshot, *, media_plan=None):
+    proposal = {"status": "draft", **preview_source(source, media_plan=media_plan)}
     pages = _read_snapshot(snapshot)
     existing = next((page for page in pages if page["source_id"] == proposal["source_id"]), None)
     if existing is not None and existing["status"] != "draft":

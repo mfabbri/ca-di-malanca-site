@@ -3,11 +3,12 @@ from pathlib import Path
 import hashlib
 import json
 import re
+from urllib.parse import urlsplit
 
 from .client import ClientError, read_json, unique_object
 from .media import check_media
 
-_FIELDS = {"id", "source_id", "sha256", "mime", "alt", "caption", "rights", "source"}
+_FIELDS = {"id", "source_id", "sha256", "mime", "alt", "caption", "rights", "source", "url"}
 
 
 def _digest(value):
@@ -35,6 +36,12 @@ def _snapshot(path):
             if entry["mime"] not in ("image/jpeg", "image/png", "image/webp", "application/pdf"):
                 raise ValueError()
             if any(not isinstance(entry[k], str) or len(entry[k]) > 2000 for k in ("alt", "caption", "rights", "source")):
+                raise ValueError()
+            parsed_url = urlsplit(entry["url"]) if isinstance(entry["url"], str) else None
+            if (not isinstance(entry["url"], str) or len(entry["url"]) > 2048
+                    or not re.fullmatch(r"https://[^\s<>\"']+", entry["url"])
+                    or parsed_url is None or parsed_url.scheme != "https" or not parsed_url.hostname
+                    or parsed_url.username is not None or parsed_url.password is not None):
                 raise ValueError()
         if len({x["id"] for x in entries}) != len(entries) or len({x["source_id"] for x in entries}) != len(entries):
             raise ValueError()
@@ -69,10 +76,57 @@ def plan_media(manifest: Path, snapshot: Path):
         proposed.update({key: item[key] for key in ("mime", "sha256", "bytes")})
         current = by_source.get(item["source_id"])
         if current:
-            if any(current[key] != proposed[key] for key in _FIELDS - {"id"}):
+            if any(current[key] != proposed[key] for key in _FIELDS - {"id", "url"}):
                 raise ClientError("Media già associato con contenuto o metadati differenti.")
             action, attachment_id = "reuse", current["id"]
         else:
             action, attachment_id = "create", None
+        if current:
+            proposed["url"] = current["url"]
         result.append({"action": action, "attachment_id": attachment_id, "file": input_item["file"], "media": proposed})
     return {"snapshot_sha256": _digest(entries), "items": result, "plan_sha256": _digest(result)}
+
+
+def reconcile_media(plan, snapshot: Path):
+    """Compare a media plan with an explicit post-operation inventory; never writes."""
+    if (not isinstance(plan, dict) or not isinstance(plan.get("items"), list)
+            or not plan["items"] or len(plan["items"]) > 100):
+        raise ClientError("Piano media non valido o vuoto.")
+    if plan.get("plan_sha256") != _digest(plan["items"]):
+        raise ClientError("Piano media alterato; riconciliazione interrotta.")
+    current = _snapshot(snapshot)
+    by_source = {item["source_id"]: item for item in current}
+    outcomes = []
+    for planned in plan["items"]:
+        if (not isinstance(planned, dict) or planned.get("action") not in ("create", "reuse")
+                or not isinstance(planned.get("media"), dict)):
+            raise ClientError("Piano media non valido o ambiguo.")
+        media = planned["media"]
+        source_id = media.get("source_id")
+        if not isinstance(source_id, str) or source_id in {row["source_id"] for row in outcomes}:
+            raise ClientError("Piano media con identità mancanti o duplicate.")
+        found = by_source.get(source_id)
+        if found is None:
+            if planned["action"] == "reuse":
+                raise ClientError("Media riusabile scomparso dallo snapshot; nuovo piano richiesto.")
+            outcomes.append({"source_id": source_id, "state": "missing", "attachment_id": None})
+            continue
+        expected = ("source_id", "sha256", "mime", "alt", "caption", "rights", "source")
+        if any(found[key] != media.get(key) for key in expected):
+            raise ClientError("Media osservato in conflitto con il piano; revisione necessaria.")
+        if planned["action"] == "reuse" and found["id"] != planned.get("attachment_id"):
+            raise ClientError("Identità dell'allegato riusato cambiata; nuovo piano richiesto.")
+        outcomes.append({
+            "source_id": source_id,
+            "state": "reused" if planned["action"] == "reuse" else "recovered",
+            "attachment_id": found["id"],
+            "url": found["url"],
+        })
+    result = {
+        "plan_sha256": plan["plan_sha256"],
+        "snapshot_sha256": _digest(current),
+        "state": "complete" if all(item["state"] != "missing" for item in outcomes) else "incomplete",
+        "items": outcomes,
+    }
+    result["reconciliation_sha256"] = _digest(result)
+    return result
