@@ -3,6 +3,10 @@ Separate pipelines for code and editorial content. The repository's offline CI r
 
 Offline T03 development with mocked HTTP does not depend on completed CI/CD or staging. T03a read-only staging integration requires T01b and explicit live-test consent; T02a and durable audit/mapping remain gates before T04/T05 live writes. No change to production approval or publication gates.
 
+## Collaudo manuale dei gate environment (T02a)
+
+La PR #21 è stata unita a `main` il 13/12/2026 (`84cc66d`); `verify` sulla PR e la CI sul merge sono passati. Il workflow `Environment gate probe (no deployment)` è attivo ma il probe resta da eseguire. In GitHub: **Actions → Environment gate probe (no deployment) → Run workflow**, selezionare `main` e l’input `staging`, quindi avviare. Verificare che il job termini con successo. Ripetere con una run distinta scegliendo `production`: il job deve attendere l’approvazione environment obbligatoria di `mfabbri`; l’approvatore usa una sessione/credenziali separate da Codex. L’approvazione è volontariamente possibile anche all’unico manutentore (`prevent_self_review=false`), ma non è stata rimossa. Il workflow non fa checkout, non usa secrets o credenziali e non accede a WordPress, FTP o database: il successo prova solo che i gate GitHub funzionano, non un deployment o il sito. Il probe non è stato ancora avviato.
+
 Shared database (D17): operations and recovery must be scoped to verified staging tables and writable files. No whole-database restore, prefix-wide rename or staging refresh over production. Prefixes alone do not restrict SQL privileges: verify actual privilege boundaries and document residual shared access before authorizing a live operation. No test writes are authorized by this design revision.
 
 Code release: validate theme artifact and version on staging, approve same artifact for production, retain last known good version and documented restore procedure. Do not copy DB or site-wide settings automatically. Review database-held template changes separately.
