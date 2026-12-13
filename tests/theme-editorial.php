@@ -90,6 +90,12 @@ foreach ( cdm_child_editorial_pages() as $page ) {
 }
 // Optional real WordPress parser, loaded without bootstrapping WordPress or a DB.
 if ( isset( $argv[1] ) ) {
+	$includes = dirname( $argv[1] );
+	if ( is_file( $includes . '/class-wp-block-processor.php' ) && ! class_exists( 'WP_Block_Processor', false ) ) {
+		foreach ( array( 'html-api/class-wp-html-span.php', 'class-wp-block-processor.php', 'class-wp-block-parser-block.php', 'class-wp-block-parser-frame.php' ) as $dependency ) {
+			require_once $includes . '/' . $dependency;
+		}
+	}
 	require $argv[1];
 	$parser = new WP_Block_Parser();
 	foreach ( $patterns as $pattern ) {

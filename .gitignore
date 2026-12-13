@@ -87,3 +87,6 @@ secrets*.yml
 *.sqlite3-shm
 /backups/
 /.tmp-*/
+
+# Local JavaScript test dependencies
+node_modules/
