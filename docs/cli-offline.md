@@ -1,6 +1,6 @@
 # CLI editoriale — primo incremento T03
 
-T02 approvato dall’operatore il 06/12/2026 per la sola fondazione offline. Implementati localmente package Python e `doctor`, `pages list/get`; nessun trasporto di rete, caricamento di credenziali o scrittura WordPress. I file di codice, configurazione e fixture descritti sotto non sono inclusi nella PR documentale: la riproduzione richiede il checkout locale che li contiene. La [roadmap](roadmap.md) resta il piano.
+T02 approvato dall’operatore il 06/12/2026 per la sola fondazione offline. Il package Python e i comandi `doctor`, `pages list/get` sono integrati in `main` tramite PR #9. Questi comandi usano ancora fixture, senza trasporto di rete o credenziali reali. Il candidato T03a `src/camalanca/staging.py` è separato dalla CLI e richiede gate e collaudo live dedicati; il workflow locale media/preview/draft è documentato in [editorial-local.md](editorial-local.md). Stato verificato staticamente sul commit `961a919` del 13/12/2026, senza riesecuzione dei test. La [roadmap](roadmap.md) resta il piano.
 
 ## Riproduzione senza installazioni
 
@@ -24,15 +24,17 @@ python -m unittest discover -s tests -p test_editorial_cli.py -v
 
 Timeout positivo e finito, massimo 60 secondi, passato al trasporto simulato; nessun retry automatico. Risposte redirect o URL diversi dalla richiesta vengono rifiutati. Errori auth/HTTP/timeout hanno uscita non zero senza stampare body remoti o dettagli delle eccezioni. Questi sono contratti del client: non certificano TLS, timeout di rete o autenticazione reali, che richiedono l’incremento T03a.
 
-## Esito, file e seguito
+## Esiti storici, file e seguito
+
+Le verifiche sottostanti sono resoconti locali precedenti all'integrazione pubblica, non nuovi esiti. L'albero corrente contiene 32 metodi di test T03 e 10 metodi di test T03a; gli altri test editoriali sono separati.
 
 Il candidato aggiornato ha superato sei verifiche in una directory temporanea: costruzione e inventario della distribuzione sorgente, build offline della wheel da quell’archivio, confronto byte per byte dei quattro moduli e verifica di metadati ed entry point, installazione isolata, esecuzione dei tre comandi e dei due percorsi d’errore da fuori checkout, esecuzione dei 32 test contro il pacchetto installato. Python 3.13 ha eseguito il collaudo; il requisito dichiarato nel pacchetto è Python 3.11+.
 
 Ultima revisione T03. Configurazione limitata a 64.000 byte e fixture a 2.000.000 byte durante la lettura. Il JSON troppo annidato produce un errore CLI gestito. Gli URL di risposta nelle fixture e i namespace nell’indice REST devono essere stringhe. Suite dai sorgenti con 32 test superati.
 
-Per l’integrazione separata, i candidati di codice sono `pyproject.toml`, i quattro moduli in `src/camalanca/`, `config/editorial.example.json`, `tests/test_editorial_cli.py` e `tests/fixtures/editorial-http.json`. L’inventario Git locale ha confermato questi otto percorsi. Aggiungere solo i documenti T03 pertinenti dopo aver esaminato le modifiche preesistenti nei documenti condivisi.
+Prima dell’integrazione tramite PR #9, i candidati di codice erano `pyproject.toml`, i quattro moduli in `src/camalanca/`, `config/editorial.example.json`, `tests/test_editorial_cli.py` e `tests/fixtures/editorial-http.json`. L’inventario Git locale ha confermato questi otto percorsi. Aggiungere solo i documenti T03 pertinenti dopo aver esaminato le modifiche preesistenti nei documenti condivisi.
 
-Verifica d’integrazione locale: (1) assemblata una copia temporanea dei quattro moduli e del manifest di build, (2) costruita la wheel con `pip wheel --no-index --no-deps --no-build-isolation`, (3) controllati inventario ed entry point della wheel, (4) installata la wheel in una directory temporanea con `pip install --no-index --no-deps --target`, (5) eseguiti i tre comandi installati con fixture sintetiche da fuori checkout, (6) verificati fixture obbligatoria e risposta mancante, poi rieseguiti i 31 test contro il pacchetto installato. Tutti i controlli superati. L’integrazione in Git resta separata.
+Verifica d’integrazione locale: (1) assemblata una copia temporanea dei quattro moduli e del manifest di build, (2) costruita la wheel con `pip wheel --no-index --no-deps --no-build-isolation`, (3) controllati inventario ed entry point della wheel, (4) installata la wheel in una directory temporanea con `pip install --no-index --no-deps --target`, (5) eseguiti i tre comandi installati con fixture sintetiche da fuori checkout, (6) verificati fixture obbligatoria e risposta mancante, poi rieseguiti i 31 test contro il pacchetto installato. Tutti i controlli superati. L’integrazione in Git è poi avvenuta tramite PR #9.
 
 La revisione successiva ha verificato quattro controlli: URL senza delimitatori vuoti o separatori di percorso ripetuti, chiavi JSON univoche, elenco `responses` obbligatoriamente di tipo array e stato HTTP 200 per le letture con corpo JSON. La suite aggiornata passa 31 test con HTTP simulato.
 
@@ -42,4 +44,4 @@ Revisione locale del 12/12/2026: il parser delle fixture controlla esplicitament
 
 27 test `unittest` PASS, con accesso socket vietato durante la suite. Eseguiti anche tutti e tre i comandi da shell con fixture. File predisposti: `pyproject.toml`, `src/camalanca/{__init__,__main__,client,cli}.py`, `config/editorial.example.json`, `tests/test_editorial_cli.py`, `tests/fixtures/editorial-http.json`. Nessun file del tema preesistente modificato.
 
-Prossimo passo: revisione e integrazione separata del codice T03. Prima di T03a servono target/accesso idonei, trasporto HTTPS reale, autenticazione con custodia approvata e consenso ai test live. Non riusare automaticamente credenziali o helper diagnostici privati. T02a e audit/mapping restano gate prima delle scritture T04/T05; nessun comando di scrittura o pubblicazione è implementato. Per annullare questo incremento rivedere e rimuovere soltanto i file Python/config/fixture qui elencati, preservando test del tema e modifiche preesistenti; nessun rollback WordPress necessario.
+T03 è integrato in main. T03a dispone di un candidato HTTPS read-only con test simulati; prima del collaudo reale servono target/accesso idonei, autenticazione con custodia approvata e consenso ai test live. `verify_staging` non è un comando della CLI pubblica. Non riusare automaticamente credenziali o helper diagnostici privati. T02a e audit/mapping restano gate prima delle scritture T04/T05; nessun comando CLI di scrittura remota o pubblicazione è implementato; il bridge WP-CLI locale è distinto. Per un eventuale revert Git considerare le dipendenze introdotte dopo PR #9; non cancellare i file condivisi dal workflow editoriale successivo.
