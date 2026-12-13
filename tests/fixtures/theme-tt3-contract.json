@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "stylesheet": "ca-di-malanca-child",
+  "parent": {
+    "stylesheet": "twentytwentythree",
+    "reviewed_version": "1.6",
+    "version_policy": "exact_reviewed_version",
+    "blank_layout": "constrained"
+  },
+  "templates": {
+    "cdm-istituzionale": {
+      "layout": "istituzionale",
+      "page_slug": "cdm-associazione"
+    },
+    "cdm-storico": {
+      "layout": "storico",
+      "page_slug": "cdm-purocielo"
+    },
+    "cdm-eventi": {
+      "layout": "eventi",
+      "page_slug": "cdm-agenda"
+    },
+    "cdm-archivio": {
+      "layout": "archivio",
+      "page_slug": "cdm-archivio"
+    },
+    "cdm-visita": {
+      "layout": "visita",
+      "page_slug": "cdm-visita"
+    },
+    "cdm-persona": {
+      "layout": "persona",
+      "page_slug": "cdm-persone"
+    }
+  },
+  "allowed_theme_files": [
+    "assets/css/editorial.css",
+    "assets/css/inner.css",
+    "assets/fonts/OFL-DM-Sans.txt",
+    "assets/fonts/dm-sans-latin.woff2",
+    "functions.php",
+    "inc/editorial.php",
+    "index.php",
+    "patterns/site-footer.php",
+    "patterns/site-header.php",
+    "style.css",
+    "templates/cdm-archivio.html",
+    "templates/cdm-eventi.html",
+    "templates/cdm-istituzionale.html",
+    "templates/cdm-persona.html",
+    "templates/cdm-storico.html",
+    "templates/cdm-visita.html",
+    "theme.json"
+  ],
+  "baseline": {
+    "source": "Child theme historical baseline, Git 98d5ff6; normalized LF",
+    "index_sha256": "91381d865a121454a770a4f7a8945bc5f60ed46a523bd74a62fbd1e918f7a783",
+    "functions_prefix_bytes": 403,
+    "functions_prefix_sha256": "576fbe7edb0ee97e7ccd8a1ba86849ee10888ea56a5722a8d96ee9ae3b9eabea"
+  }
+}
