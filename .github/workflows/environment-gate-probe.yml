@@ -1,0 +1,33 @@
+name: Environment gate probe (no deployment)
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: GitHub environment to check
+        required: true
+        type: choice
+        options:
+          - staging
+          - production
+
+permissions: {}
+
+concurrency:
+  group: environment-gate-probe-${{ inputs.target }}
+  cancel-in-progress: false
+
+jobs:
+  gate-probe:
+    name: Gate probe (${{ inputs.target }})
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    environment:
+      name: ${{ inputs.target }}
+    env:
+      TARGET_ENVIRONMENT: ${{ inputs.target }}
+    steps:
+      - name: Confirm environment gate reached
+        run: |
+          printf 'Reached GitHub environment gate: %s\n' "$TARGET_ENVIRONMENT"
