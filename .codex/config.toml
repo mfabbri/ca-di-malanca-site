@@ -1,0 +1,7 @@
+# Agent Operations V2.1 — default del progetto; nessuna modifica alle autorizzazioni.
+model = "gpt-6.1-terra"
+model_reasoning_effort = "low"
+
+# CDM Agent Operations V2.3: native workers, no permission changes.
+[agents]
+max_threads = 2

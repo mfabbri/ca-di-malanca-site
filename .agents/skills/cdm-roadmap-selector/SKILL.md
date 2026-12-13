@@ -1,8 +1,8 @@
 ---
 name: cdm-roadmap-selector
-description: "Seleziona il prossimo incremento o prepara assessment di roadmap; non usare per task già esplicitamente delimitato."
+description: "Seleziona un obiettivo funzionale e i relativi incrementi di roadmap; non usare per task già delimitato."
 ---
 
 # cdm-roadmap-selector
 
-Assessment in sola lettura: consulta in modo mirato `docs/current-next-increment.md` e le sezioni pertinenti di `docs/roadmap.md`, unica roadmap autorevole. Puoi facoltativamente usare dalla root `py -3 -B scripts/agent-tools/task_packet.py --task roadmap` in una sola chiamata per raccogliere skill e fonti correnti. Se il packet supera il budget, restituisce `REVIEW_REQUIRED` o propone un incremento non coerente con le priorità documentate, torna alla lettura mirata dei documenti originali e fonda la scelta sulle priorità e sui gate lì indicati, senza supposizioni. Approfondisci solo le fonti necessarie anche per lacune o ambiguità; evita riletture di quanto già sufficiente. Il primo ID citato dal packet non prova una priorità fra track. Nessun preflight infrastrutturale o accesso live. Separa stato documentato, proposta e blocchi; esplicita vincoli di backup, autorizzazioni e gate pertinenti. Profilo Terra Low; modello/effort da runtime o /status, mai per deduzione. Non cambiare modello automaticamente. Rispetta AGENTS.md.
+Leggi `docs/current-next-increment.md` e le sezioni pertinenti di `docs/roadmap.md` (autorità della roadmap). Il task packet è facoltativo: se ambiguo, oltre budget, incompleto o non coerente con priorità esplicite, usa direttamente le fonti, senza ripetere il packet. Il primo ID non prova la priorità. Nessun preflight infrastrutturale o accesso live per assessment. Distingui stato, proposta, dipendenze, autorizzazioni e backup. Per richiesta di solo assessment termina con il report; per sviluppo quotidiano definisci un work package verificabile e procedi a tutte le attività locali autorizzate nello stesso obiettivo, non fermarti al piano o a un micro-task. Applica il routing operativo V2.3 (delega nativa se appropriata); non cambiare il modello del coordinatore. Gate invariati. Rispetta AGENTS.md.
