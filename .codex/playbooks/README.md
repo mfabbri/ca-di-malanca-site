@@ -4,6 +4,7 @@ Roadmap unica: [docs/roadmap.md](../../docs/roadmap.md). Iniziare da [incremento
 
 | Richiesta | Playbook | Approfondimento quando necessario |
 |---|---|---|
+| Diagnosi e recupero selettivo | [wordpress-troubleshooting-recupero.md](wordpress-troubleshooting-recupero.md) | [Strategia backup](../../docs/backup-ripristino.md) |
 | Inventario DB/filesystem, baseline | wordpress-sola-lettura.md | docs/assessment.md |
 | XAMPP, PHP, WP-CLI, percorsi locali | wordpress-ambiente-locale.md | Stato storico nello stesso file |
 | Codice Git, confronto e rilascio tema | wordpress-modifica-rilascio.md | docs/deployment.md |
