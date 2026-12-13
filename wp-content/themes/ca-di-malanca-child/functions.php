@@ -10,3 +10,6 @@ add_action( 'wp_enqueue_scripts', function() {
         wp_get_theme()->get( 'Version' )
     );
 });
+
+// Editorial templates are opt-in and do not replace the homepage.
+require_once __DIR__ . '/inc/editorial.php';

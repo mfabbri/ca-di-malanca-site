@@ -1,0 +1,47 @@
+{
+  "version": 2,
+  "customTemplates": [
+    {
+      "name": "cdm-istituzionale",
+      "title": "Ca’ di Malanca – Istituzionale",
+      "postTypes": [
+        "page"
+      ]
+    },
+    {
+      "name": "cdm-storico",
+      "title": "Ca’ di Malanca – Storico",
+      "postTypes": [
+        "page"
+      ]
+    },
+    {
+      "name": "cdm-eventi",
+      "title": "Ca’ di Malanca – Eventi",
+      "postTypes": [
+        "page"
+      ]
+    },
+    {
+      "name": "cdm-archivio",
+      "title": "Ca’ di Malanca – Archivio",
+      "postTypes": [
+        "page"
+      ]
+    },
+    {
+      "name": "cdm-visita",
+      "title": "Ca’ di Malanca – Visita",
+      "postTypes": [
+        "page"
+      ]
+    },
+    {
+      "name": "cdm-persona",
+      "title": "Ca’ di Malanca – Persona",
+      "postTypes": [
+        "page"
+      ]
+    }
+  ]
+}
