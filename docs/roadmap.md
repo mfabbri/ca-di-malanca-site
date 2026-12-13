@@ -1,5 +1,5 @@
 # Roadmap autorevole — piano dopo la revisione architetturale
-Aggiornamento: 08/12/2026. Home privata D25 approvata visivamente dall’operatore su desktop e telefono, senza correzioni segnalate; pubblicazione e diritti restano distinti. T02 approvato per il solo perimetro offline, primo incremento T03 implementato e verificato localmente con HTTP simulato. Consolidamento documentale verso `main` tramite PR separata dal codice. T06 resta parziale: candidato TT3 riconciliato trasferito e verificato via FTP su autorizzazione eccezionale D41; restano revisione visiva post-trasferimento, demo e collaudo editoriale. Obiettivo: accelerare il lavoro editoriale mantenendo WordPress, senza dipendere dal rilascio del tema per sviluppare la CLI offline.
+Aggiornamento: 13/12/2026 — riconciliazione documentale sul commit `961a919` di `main`. Le PR #9, #10 e #11 hanno integrato codice CLI, workflow editoriale locale e template del child; #12–#16 hanno consolidato agent operations, strumenti di test/metriche e documentazione. L'inventario statico del repository non certifica esecuzione dei test, installazione, ambiente remoto o autorizzazioni. Obiettivo: arrivare a una prima pagina editoriale reale revisionata su staging e promossa in modo selettivo, senza riscrivere componenti già disponibili.
 
 | ID | Increment | Acceptance / exit criteria | Depends on |
 |---|---|---|---|
@@ -9,11 +9,11 @@ Aggiornamento: 08/12/2026. Home privata D25 approvata visivamente dall’operato
 | T01b | Environment access | Verify REST authentication, distinct least-privilege accounts and target isolation; document capability matrix. If credentials are missing, prepare only with specific approval and defined custody/revocation | T01a |
 | T02 | Repository governance — offline scope approved | Roadmap, architecture, workflow and secrets rules accepted only for T03 offline; broader operational/CI/CD gates remain open | — |
 | T02a | CI/CD foundation | GitHub Actions CI and trusted-ref staging workflow, separate environment secrets, manual production approval gate verified against plan, deployment method validated | T01b,T02 |
-| T03 | Offline CLI foundation | Python package, doctor, pages list/get, nonsecret configuration, target validation, timeouts, pagination; synthetic fixtures and mocked HTTP only, no live access or credentials | T02 (scoped approval) |
-| T03a | Read-only staging integration | Validate T03 against verified staging identity/authentication/capabilities with minimal fields and explicit live-test consent; no writes, no rendering certification | T03,T01b |
-| T04 | Media management | Explicit upload, MIME/size validation, alt text, captions, deduplication by tracked identity, mock tests; live writes only with scoped approval and durable audit/mapping | T03a,T02a |
-| T05 | Draft management | Render and create/update draft by stable identity, dry run, conflict detection, no published overwrites, idempotency tests | T03,T04 |
-| T06 | Editorial templates | Exhibition, biography, place, event/news; native Gutenberg-compatible blocks, responsive and accessible rendering verified on staging | T05 |
+| T03 | Offline CLI foundation — integrata in main | Python package, doctor, pages list/get, nonsecret configuration, target validation, timeouts, pagination; synthetic fixtures and mocked HTTP only, no live access or credentials | T02 (scoped approval) |
+| T03a | Read-only staging integration — candidato integrato, live non validato | Validate T03 against verified staging identity/authentication/capabilities with minimal fields and explicit live-test consent; no writes, no rendering certification | T03,T01b |
+| T04 | Media management — controlli locali e trial Drive parziali | Explicit upload, MIME/size validation, alt text, captions, deduplication by tracked identity, mock tests; live writes only with scoped approval and durable audit/mapping | T03a,T02a |
+| T05 | Draft management — planner e bridge locale integrati | Render and create/update draft by stable identity, dry run, conflict detection, no published overwrites, idempotency tests | T03,T04 |
+| T06 | Editorial templates — codice integrato, collaudo staging parziale | Exhibition, biography, place, event/news; native Gutenberg-compatible blocks, responsive and accessible rendering verified on staging | T05 |
 | T07 | Selective promotion | Protected mobile staging preview; immutable approved package, media/parent mapping, production draft verification, explicit revision-bound publish, conflict detection, audit and recovery; end-to-end staging test | T05,T06,T02a |
 | T08 | Pilot exhibition | Purocielo exhibition page with reviewed texts, media permissions, sources, mobile check and human publication approval | T07 |
 | T09 | AI editorial workflow | Repeatable Codex workflow, examples and measured editorial time versus manual baseline | T08 |
@@ -26,13 +26,34 @@ Aggiornamento: 08/12/2026. Home privata D25 approvata visivamente dall’operato
 
 Sono disponibili strumenti locali per il controllo dei media, l'anteprima Gutenberg e la pianificazione delle bozze. Le modalità d'uso e i limiti sono nella [guida editoriale](editorial-local.md). I gate di integrazione, revisione e promozione restano applicabili.
 
-Priority: T01–T09 including T01a, T01b and T02a. All three are MVP gates. No production publishing until T07 gates verified. T10 optional; T11–T15 are deferred and must not block publishing. T02 approval is limited to offline T03; no live integration, CI/CD implementation or production deployment is authorized by this roadmap.
+Priority: T01–T09 including T01a, T01b and T02a. All three are MVP gates. No production publishing until T07 gates verified. T10 optional; T11–T15 are deferred and must not block publishing. T02 approval remains limited to offline T03; code availability does not grant live integration, CI/CD implementation or production deployment authorization.
 
-## T03 — primo incremento offline verificato
+## Stato riconciliato e sequenza operativa — 13/12/2026
+
+| Incremento | Evidenza in main / storica | Residuo per uscita |
+|---|---|---|
+| T00 | PR #1 unita; repository consolidato | Governance operativa T02 distinta |
+| T01/T01a/T01b | Accessi e prove staging storicamente documentati | Chiudere assessment, isolamento effettivo, account e capability; non ripetere riscontri validi |
+| T02/T02a | Governance offline approvata; Agent Operations V2.3 disponibile | Nessun workflow `.github/workflows/` nell'albero esaminato; CI, metodo di deploy, audit/mapping e gate produzione da validare |
+| T03 | PR #9, package e CLI offline, fixture e 32 metodi di test in `tests/test_editorial_cli.py` | Fondazione implementata/integrata; esiti storici nel documento CLI, nessun nuovo run o certificazione del checkout locale |
+| T03a | `src/camalanca/staging.py`, `verify_staging`, 10 metodi di test simulati; usa `?rest_route=` | Non esposto come comando live della CLI; target, isolamento, custodia, capability e collaudo HTTPS reale con consenso specifico ancora da verificare |
+| T04 | `media check`, `media.py`, 5 metodi di test; trial DriveHub storico | Nessun upload remoto nella CLI; mapping/audit, diritti, scelta backend per tipologia, test Drive residui e gate T02a/T03a |
+| T05 | PR #10; `preview`, `draft --dry-run`, bridge `scripts/editorial/local-draft.php` snapshot/apply solo locale, test Python e PHP | Verifica end-to-end locale non attestata da questo audit; scrittura staging non disponibile/approvata; mapping media e gate T04/T02a |
+| T06 | PR #11; sei template e test PHP/JS; trial storico FTP 1.1.1 | `style.css` in Git dichiara 1.1.0: non equiparare al pacchetto staging; confronto offline di manifest/baseline prima di release, revisione visuale post-trasferimento, sei demo e editing con dati reali |
+| T07–T09 | Contratti di promozione, guida recovery e metriche agenti disponibili | Nessun flusso di promozione/pubblicazione end-to-end attestato; T08/T09 aperti |
+| T10–T15 | Pianificati (T10 opzionale) | Non bloccano MVP editoriale |
+
+**Priorità proposta per il prossimo work package:** completare il flusso locale T04/T05 con un contenuto sintetico o approvato (media check → preview Gutenberg → snapshot → dry-run → eventuale apply esclusivamente locale, con consenso specifico e isolamento verificato). Rieseguire test mirati e verificare creazione/riapplicazione senza duplicati, drift, contenuto e audit; nessun accesso WordPress implicito. Se l'apply non è autorizzato, completare i controlli offline e preparare il piano senza eseguirlo. Non riscrivere CLI o template già integrati.
+
+**Percorso critico successivo:** chiudere T01/T01a/T01b e collaudare T03a con consenso dedicato, completare T02a e audit/mapping prima di nuove scritture staging; verificare T04 per i media realmente necessari e T06 per il template scelto (la revisione visuale dell'operatore può procedere in parallelo sulle proposte esistenti). Poi T07 (promozione selettiva a bozza, revisione e autorizzazione distinta alla pubblicazione), T08 (mostra Purocielo), T09 (misurazione del tempo editoriale). Nessuna attività MCP/3D o ulteriore tuning agenti è prerequisito. Il routing REST server resta aperto per DriveHub; il fallback del candidato T03a non lo risolve.
+
+Le sezioni successive conservano evidenze e criteri storici; in caso di divergenza lo stato riconciliato sopra prevale per lo stato Git e la scelta del prossimo work package. I gate e i consensi circoscritti restano invariati.
+
+## T03 — primo incremento offline verificato (evidenze storiche)
 
 Su richiesta dell’operatore, predisposti localmente package Python 3.11+, `doctor`, `pages list/get`, configurazione di esempio senza segreti e trasporto HTTP esclusivamente simulato. Verificati 27 test: target/identità, HTTPS/origine, redirect rifiutati, errori auth/HTTP, timeout senza retry, paginazione limitata e consistente, ID duplicati, contenuto Gutenberg e comandi CLI. Eseguiti anche i tre comandi con fixture sintetiche. Nessun accesso di rete o credenziale reale; il timeout è un contratto verificato sul mock, non un collaudo di socket/TLS reali.
 
-Codice e test restano locali e non fanno parte della PR documentale: [riproduzione e limiti](cli-offline.md). Prossimo incremento di codice: revisione e integrazione separata della fondazione T03. T03a, T02a e gate di scrittura/pubblicazione restano aperti. Il blocco del tema T06 non impedisce questo percorso.
+All'epoca codice e test erano esclusi dalla PR documentale; ora sono integrati tramite PR #9. [Riproduzione e limiti](cli-offline.md). T03a, T02a e gate di scrittura/pubblicazione restano aperti. Il blocco del tema T06 non impedisce il percorso offline.
 
 ## T04 — prova di fattibilità Google Drive
 
@@ -105,7 +126,7 @@ Su richiesta successiva dell’operatore, predisposte due proposte in WordPress 
 
 Prossimo incremento: revisione dell’ultima versione su desktop/mobile e accesso effettivo con gli account dei validatori. Includere le correzioni e le due nuove proposte private dell’8 dicembre: completare le informazioni di visita con l’operatore e sottoporre i contenuti storici a revisione umana. Usare il mapping privato corrente e i link di anteprima che preservano il percorso dopo login. Per ulteriori correzioni confrontare prima gli hash e conservare snapshot/audit. L’apertura della Home già confermata non approva automaticamente le revisioni successive. Promozione e pubblicazione produzione restano separate; T03/T06/T07 non sono completati da questa prova.
 
-## Sequenza dopo la revisione — 05/12/2026
+## Sequenza storica dopo la revisione — 05/12/2026 (superata per stato Git e priorità)
 
 1. Verificare capacità e diagnostica con gli accessi operatore, senza ripetere riscontri acquisiti. Provider solo per limiti del pannello/documentazione, configurazioni riservate all’hosting o errori persistenti non diagnosticabili.
 2. Chiudere T01 con evidenze e limiti assegnati; verificare lo staging esistente in T01a, poi identità/capability in T01b. Eventuali modifiche o nuove credenziali richiedono autorizzazione dedicata.
@@ -114,7 +135,7 @@ Prossimo incremento: revisione dell’ultima versione su desktop/mobile e access
 
 La roadmap definisce piano e dipendenze, non concede nuove autorizzazioni operative. Valgono i consensi circoscritti nel [decision log](decision-log.md): T03 offline approvato in D35 e prova tema conclusa in D41/D42 non autorizzano ulteriori test live, provisioning, credenziali, commit o push.
 
-## Stato T00 — 05/12/2026
+## Stato storico T00 — 05/12/2026
 
 Documentazione consolidata nel branch della PR #1 su autorizzazione del 05/12/2026; PR #1 unita con merge e7088de; approvazione governance ancora pendente. Base del consolidamento `main`/`origin/main`: `98d5ff6`; fonte PR #1: `2dfe7b8`. Fetch riuscito con `git -c http.sslBackend=schannel fetch origin`, verifica TLS attiva; il backend OpenSSL predefinito non riconosce la CA locale. Nessuna configurazione Git persistente cambiata.
 
@@ -138,7 +159,7 @@ Fonte integrale: [roadmap storica](wordpress-git/roadmap.md); originali locali i
 
 Leggere [current-next-increment](current-next-increment.md), poi solo sezioni necessarie e [indice playbook](../.codex/playbooks/README.md). Architettura per CLI/rendering; environments per isolamento; deployment per CI/CD/promozione; assessment per evidenze T01; decision-log solo per decisioni pertinenti. Questi documenti dettagliano contratti, non introducono roadmap parallele.
 
-## Avanzamento T01 — 05/12/2026
+## Avanzamento storico T01 — 05/12/2026
 
 **Parziale.** Perimetri pubblicabili in [assessment](assessment.md); evidenze dell’ambiente e rapporti operativi nel registro locale privato. Revisione del piano adottata: accessi operatore prima del provider, vincolo DB condiviso D17, sviluppo T03 offline separato da T03a. Restano applicabili governance e gate descritti sopra.
 
