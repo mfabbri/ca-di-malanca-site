@@ -1,0 +1,7 @@
+{
+  "name": "ca-di-malanca-offline-tests",
+  "private": true,
+  "description": "Offline DOM dependency only; Gutenberg comes from the explicit WordPress installation.",
+  "engines": { "node": "^20.19.0 || ^22.13.0 || >=24.0.0" },
+  "devDependencies": { "jsdom": "29.1.1" }
+}
