@@ -6,6 +6,7 @@ import sys
 from .client import Client, ClientError, FixtureTransport, load_target
 from .draft import plan_draft
 from .media import check_media
+from .media_plan import plan_media
 from .preview import preview_source
 
 
@@ -28,6 +29,10 @@ def main(argv=None):
     media = commands.add_parser("media").add_subparsers(dest="operation", required=True)
     check = media.add_parser("check", help="Controlla un lotto di media locali")
     check.add_argument("manifest", type=Path)
+    media_plan = media.add_parser("plan", help="Pianifica un lotto di media locali senza scritture")
+    media_plan.add_argument("manifest", type=Path)
+    media_plan.add_argument("--snapshot", required=True, type=Path)
+    media_plan.add_argument("--dry-run", action="store_true", required=True)
     preview = commands.add_parser("preview", help="Genera una preview editoriale locale")
     preview.add_argument("source", type=Path)
     preview.add_argument("--format", choices=("json", "html"), default="json")
@@ -43,7 +48,10 @@ def main(argv=None):
                 print(data)
                 return 0
         elif args.command == "media":
-            data = check_media(args.manifest)
+            if args.operation == "check":
+                data = check_media(args.manifest)
+            else:
+                data = plan_media(args.manifest, args.snapshot)
         elif args.command == "draft":
             data = plan_draft(args.source, args.snapshot)
         else:
