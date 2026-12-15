@@ -17,11 +17,12 @@ Roadmap unica: [docs/roadmap.md](../../docs/roadmap.md). Iniziare da [incremento
 | Media Drive/DriveHub, OAuth limitato, JSON/REST, PDF pubblico/privato e misura plugin/cache | [wordpress-media-drivehub.md](wordpress-media-drivehub.md) | [Roadmap T04](../../docs/roadmap.md#t04--prova-di-fattibilità-google-drive), assessment e registro privato |
 | CLI editoriale Python, REST, bozze | cli-editoriale.md | docs/architecture.md |
 | Staging, CI/CD, promozione selettiva | staging-ci-cd.md | docs/environments.md + docs/deployment.md |
+| Isolamento logico staging/produzione con database condiviso | [staging-isolation-verification.md](staging-isolation-verification.md) | Evidenze correnti nella voce privata indicizzata dall'operazione |
 
 La fondazione T03 è implementata e verificata solo localmente/offline, con fixture HTTP obbligatorie; non è inclusa nella pubblicazione documentale. T03a e i comandi di scrittura restano distinti; gli helper privati D25/tema non sostituiscono la CLI. History/reference conservano gli originali, non governano il lavoro. Nessun playbook concede da solo autorizzazione a commit, push, deployment o scritture DB/live.
 
 <!-- CDM AGENTOPS V2.5 BEGIN -->
 ## Routing V2.5 — Luna First
 
-Per assessment roadmap consultare in modo mirato i documenti originali, con task packet `--compact` facoltativo in sola lettura e ritorno alle fonti nei casi indicati in AGENTS.md; per task espliciti usare la skill pertinente. Indice e riferimenti trasversali solo on demand. [Agent Operations](../../docs/agent-operations-v2.md), [routing](../../docs/model-routing.md), [baseline XAMPP](../../docs/xampp-migration-20261212.md). Gate invariati.
+Per assessment roadmap consultare in modo mirato i documenti originali, con task packet `--compact` facoltativo in sola lettura e ritorno alle fonti nei casi indicati in AGENTS.md; per task espliciti usare la skill pertinente. Indice e riferimenti trasversali solo on demand. [Agent Operations](../../docs/agent-operations-v2.md), [routing](../../docs/model-routing.md), [ambiente XAMPP](wordpress-ambiente-locale.md). Gate invariati.
 <!-- CDM AGENTOPS V2.5 END -->

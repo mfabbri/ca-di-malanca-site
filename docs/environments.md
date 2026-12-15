@@ -8,6 +8,8 @@ The operator chooses one database for staging and production with distinct table
 
 Required logical separation: effective staging user/usermeta tables, WordPress identities/application credentials and writable media storage. Verify routing, shared-table overrides, file sharing/symlinks and actual SQL privilege boundaries before accepting isolation for an operation that depends on it. Record evidence and residual shared access privately. Unknown privileges or empty metadata views must not be interpreted as read-only access. If a necessary control is unmet, keep the dependent operation blocked pending a concrete plan and scoped approval.
 
+For the repeatable read-only check, evidence criteria, record custody and stop conditions, follow the [staging isolation verification playbook](../.codex/playbooks/staging-isolation-verification.md). A successful REST identity check or a distinct table prefix alone does not close this gate.
+
 ## Read access and custody
 
 D18/D19 credential handling and diagnostic connection, D20 inventory and D21 page analysis are completed work packages within their scoped authorizations; detailed outcomes remain private. Reuse the indexed credential and reports rather than repeating setup. Follow [read-only REST playbook](../.codex/playbooks/wordpress-rest-sola-lettura.md) for target/identity validation, Windows DPAPI custody, bounded GET requests, pagination and block analysis. Application passwords inherit account permissions; GET restriction belongs to the client.
