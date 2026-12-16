@@ -1,6 +1,6 @@
 # Incremento corrente e prossimo passo
 
-Aggiornato al 15/12/2026 - baseline Git `84cc66d`; stato codice e gate redatti. La [roadmap](roadmap.md) resta il piano autorevole; lo stato distingue codice integrato, risultati verificati e controlli ancora aperti.
+Aggiornato al 16/12/2026 - baseline Git `84cc66d`; stato codice e gate redatti. La [roadmap](roadmap.md) resta il piano autorevole; lo stato distingue codice integrato, risultati verificati e controlli ancora aperti.
 
 ## Stato corrente
 
@@ -9,7 +9,8 @@ Aggiornato al 15/12/2026 - baseline Git `84cc66d`; stato codice e gate redatti. 
 - Avanzamento T04/T05 (13/12): il flusso CLI end-to-end passa su fixture sintetiche. `media reconcile` marca creazioni persistite come recuperate, elenca elementi mancanti e fallisce su drift o riuso scomparso. WP-CLI locale ha verificato una nuova bozza e il suo aggiornamento senza duplicazione, con mapping, fingerprint e due audit persistiti; il piano successivo non applicato risulta `unchanged`. Nessun accesso o write staging/produzione; dettagli identificativi e snapshot restano locali.
 - Verifiche offline 15/12: 78 test Python superati per CLI, media, bozze, anteprima e staging simulato. Contratto TT3 PHP, parser locale e lint superati. Il test JavaScript Gutenberg non è stato rieseguito perché manca la copia locale di jsdom 29.1.1 richiesta dal playbook. Resta valido l'esito storico documentato, senza attestare una nuova verifica.
 - T06: sei template in Git 1.1.0; trial staging 1.1.1 D41/D42, parità non dimostrata. Revisione visuale post-trasferimento, demo ed editing aperti; non ricreare proposte già esistenti. Home/Associazione/approfondimenti privati: ultima revisione, accessi validatori, orari/periodo, fonti e diritti pendenti. [Evidenze](assessment.md#revisione-privata-di-home-e-associazione).
-- Isolamento staging/produzione con database condiviso: seguire il [playbook di verifica](../.codex/playbooks/staging-isolation-verification.md) prima delle operazioni che dipendono da questo controllo. Dati e risultati operativi restano nel registro privato.
+- Decisione D69: niente upgrade del controllo accessi staging; i revisori accedono con i propri account e consultano manualmente una pagina alla volta dalla console WordPress. Modalità accettata. La diagnosi dei preview frontend resta nel registro privato e non blocca questo flusso. [Dettagli e limiti](environments.md).
+- Per le modifiche editoriali ordinarie usare REST con controlli circoscritti, backup recuperabile, rilettura e audit. Non richiedere accessi DB diretti o nuove verifiche grants per ogni modifica. Il controllo SQL resta distinto per attività che richiedono una verifica di isolamento.
 - T01/T01a/T01b/T03a restano parziali e richiedono le prove pertinenti prima di integrazione live. La base CI T02a e integrata; metodo di deployment, gestione separata dei segreti e verifica dei gate restano controlli distinti. T07/T08/T09 sono aperti; T10-T15 non bloccanti.
 
 ## Prossimo work package

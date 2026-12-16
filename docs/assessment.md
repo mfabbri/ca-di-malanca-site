@@ -118,3 +118,11 @@ Su autorizzazione specifica è stata svolta una ricognizione REST autenticata ri
 Snapshot DPAPI e audit sono stati salvati e verificati tramite hash e rilettura; il registro privato `editorial_email_replacement` conserva i riferimenti. L’audit registra le richieste GET riuscite e segnala anche lacune di dettaglio per due tentativi di collector fermati da errori locali. Non è stato inviato alcun metodo REST di scrittura.
 
 L’applicazione è stata bloccata perché l’identità REST staging non dimostra l’isolamento dal database condiviso. Restano da verificare routing effettivo delle tabelle, override di tabelle condivise e privilegi pertinenti; i prefissi distinti non bastano. Nessuna query DB, modifica produzione, account, autenticazione o SMTP. Alla ripresa, riusare gli artefatti privati, verificare conflitti sui soli record censiti e rileggere dopo l’eventuale applicazione. `wp_global_styles` e configurazioni di moduli non rientravano nel perimetro editoriale censito.
+
+## Aggiornamento recapito e accesso alle revisioni — 16/12/2026
+
+La sostituzione editoriale autorizzata è stata completata tramite REST, con confronto dello stato corrente, backup puntuale e verifica dopo la scrittura. Nessuna scrittura DB o richiesta a produzione. Mapping, contenuti, backup e audit restano nel registro privato.
+
+Per le normali modifiche editoriali si usa REST senza connessioni DB dirette o nuove verifiche dei grants a ogni intervento; l’isolamento SQL resta un tema infrastrutturale distinto. Per la revisione è stato scelto l’accesso autenticato alla console e la navigazione manuale delle pagine, una alla volta.
+
+La revisione visuale resta manuale e limitata al flusso concordato. Nessuna protezione, ruolo, permalink o stato pagina è stato modificato. I dettagli diagnostici per singolo account restano privati.
