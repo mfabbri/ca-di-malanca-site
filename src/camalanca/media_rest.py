@@ -12,6 +12,7 @@ from urllib.parse import urlencode, urlsplit
 from uuid import uuid4
 
 from .client import ClientError, Target, unique_object
+from .media_metadata import media_description
 
 
 _MAX_RESPONSE = 1_000_000
@@ -125,10 +126,10 @@ class WordPressMediaUploader:
         fields = {
             "alt_text": metadata.get("alt", ""),
             "caption": metadata.get("caption", ""),
-            "description": metadata.get("rights", ""),
+            "description": media_description(metadata) if "source_id" in metadata else metadata.get("rights", ""),
         }
         for key, value in fields.items():
-            if not isinstance(value, str) or len(value) > 2000 or any(c in value for c in "\r\n\x00"):
+            if not isinstance(value, str) or len(value) > (2200 if key == "description" else 2000) or any(c in value for c in "\r\n\x00"):
                 raise ClientError("Metadati media non validi.")
         self._verify_account()
 

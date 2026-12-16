@@ -7,6 +7,7 @@ from unittest.mock import Mock
 from camalanca.client import Target
 from camalanca.media_apply import apply_media_plan
 from camalanca.media_plan import plan_media
+from camalanca.media_metadata import attachment_snapshot, media_description
 from camalanca.media_rest import WordPressMediaUploader
 
 
@@ -67,6 +68,14 @@ class WordPressMediaApplyIntegrationTest(unittest.TestCase):
             self.assertIn(payload, upload_request.kwargs["body"])
 
             persisted = json.loads(ledger.read_text(encoding="utf-8"))
+            mapping = persisted["mappings"][0]
+            self.assertIn(media_description(mapping).encode("utf-8"), upload_request.kwargs["body"])
+            observed = {"id": 71, "source_url": mapping["url"], "mime_type": mapping["mime"],
+                        "description": {"raw": media_description(mapping)},
+                        "caption": {"raw": mapping["caption"]}, "alt_text": mapping["alt"]}
+            reconstructed = attachment_snapshot([observed], [mapping], origin="https://staging.example.test")
+            snapshot.write_text(json.dumps(reconstructed), encoding="utf-8")
+            self.assertEqual(plan_media(manifest, snapshot)["items"][0]["action"], "reuse")
             self.assertEqual((persisted["mappings"][0]["id"],
                               persisted["mappings"][0]["source_id"],
                               persisted["audit"][0]["state"]),

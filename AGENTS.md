@@ -11,6 +11,18 @@ WordPress resta autorità dei contenuti pubblicati. CLI prima, MCP opzionale; AP
 Test mirati con HTTP simulato per codice CLI; nessun test live senza autorizzazione. Dichiarare controlli realmente eseguiti, file cambiati, blocchi e prossimo passo; non segnare completamenti sulla base di sole proposte.
 
 
+## Riferimento privato per la verifica staging
+
+Per la verifica dell'isolamento SQL e le sostituzioni editoriali staging, riusare il rapporto di riferimento custodito nel registro privato locale dell'operatore. Risolvere il riferimento da quel registro senza pubblicarne il percorso.
+
+Prima di riprendere queste attività, leggere il rapporto privato e riusare i riscontri ancora pertinenti. Aggiornare lo stesso file dopo ogni verifica con data, query, esito, limiti e prossimo passo. Conservare i dettagli operativi solo in sede privata. Se il file non è disponibile, segnalare il riferimento mancante senza ricostruire risultati presunti. Non aggiungere il rapporto o altri audit a Git.
+
+## Operazioni editoriali tramite API
+
+Per le normali modifiche editoriali usare le API REST dello staging documentato, con eventuale supporto MCP futuro. Il database condiviso e il limite sugli utenti SQL sono vincoli di hosting. Non richiedere connessioni dirette al database o nuove verifiche dei grant per ogni modifica editoriale.
+
+Riutilizzare le evidenze di accesso REST disponibili nel registro privato. Per ciascuna scrittura applicare i controlli circoscritti al target e alle pagine autorizzate, backup recuperabile, confronto delle revisioni e audit. Fermarsi su conflitti o identità del target non coerente. L'isolamento SQL resta una questione infrastrutturale separata, non attestata dal prefisso.
+
 <!-- CDM AGENTOPS V2.5 BEGIN -->
 ## Agent Operations V2.5 — Luna First
 
