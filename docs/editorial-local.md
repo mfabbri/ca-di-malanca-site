@@ -13,3 +13,9 @@ Conservare piani, snapshot, mapping, audit e rapporti con dati reali in sede pri
 `draft fonte.json --snapshot stato.json --dry-run` produce un piano per una bozza sulla base di un'istantanea esplicita. Lo snapshot contiene `pages`, con `id`, `source_id`, `slug`, `title`, `status` e `content_sha256`. La completezza e l'attualità dell'istantanea sono necessarie per interpretare il piano.
 
 Il bridge WP-CLI `scripts/editorial/local-draft.php` accetta `snapshot` o `apply` seguito dal percorso del piano. È limitato a installazioni locali con controlli di isolamento e persistenza; non pubblica pagine. Conservare snapshot e piani fuori dal repository quando contengono dati reali.
+
+## Riconciliazione dei metadati WordPress T04
+
+`camalanca.media_metadata.media_description` genera il marcatore CDM1 nella descrizione dell'allegato, associando identità, hash dichiarato e metadati editoriali. La fonte resta nel manifest privato. L'uploader lo usa quando riceve l'identità dal piano.
+
+`attachment_snapshot` converte record REST autenticati in formato snapshot usando i metadati attesi dal manifest privato. Richiede descrizione e didascalia raw, alt, MIME e URL HTTPS della stessa origine. Rifiuta duplicati e divergenze. Il marcatore verifica la coerenza dei metadati dichiarati e non prova l'hash dei byte sul server. L'inventario completo, la conservazione dei metadati da WordPress e la custodia del ledger richiedono verifica sul backend autorizzato. Nessun comando live è esposto.

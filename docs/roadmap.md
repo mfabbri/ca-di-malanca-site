@@ -170,3 +170,7 @@ Leggere [current-next-increment](current-next-increment.md), poi solo sezioni ne
 D18/D19 collegamento diagnostico e gestione circoscritta della credenziale conclusi; D20 inventario editoriale e D21 analisi della pagina principale con proposta privata conclusi. Nessun contenuto modificato, bozza WordPress creata o gate di scrittura superato. Dettagli di routing, account, hosting, DB, inventario e pagina non vengono pubblicati come stato operativo.
 
 Prossimo passo: revisione della proposta privata e conferma delle informazioni pratiche e della scelta immagine/diritti. Un’eventuale bozza separata richiede autorizzazione e gate pertinenti; nessun overwrite del pubblicato o automatismo di promozione. Non ripetere predisposizione degli accessi o censimenti già disponibili; riusare indice privato e [playbook REST](../.codex/playbooks/wordpress-rest-sola-lettura.md). Il commit/push documentale autorizzato non approva governance T02 né scritture sul sito.
+
+## T04 - riconciliazione metadati offline
+
+Il contratto CDM1 associa l'identità al digest dei metadati nella descrizione REST. Il convertitore locale ricostruisce lo snapshot da record simulati e metadati attesi, rifiutando divergenze e duplicati. Il test di integrazione verifica upload simulato e successivo riuso. Non è una verifica dei byte remoti o della persistenza effettiva dei campi WordPress. Restano aperti i gate operativi indicati nel percorso critico.
