@@ -2,6 +2,16 @@
 
 DEV: local XAMPP with disposable fixtures, separate from the Git checkout. STAGING: protected remote WordPress for authenticated browser/mobile review and REST integration, HTTPS and noindex in addition to access control. PROD: published-content authority. Concrete targets, account/configuration details, environment evidence and operational reports belong in the private session register outside checkout/webroot; use [current increment](current-next-increment.md) and [assessment scope](assessment.md) to resume. Never infer a live WordPress path from the checkout or a staging target from a proposed hostname.
 
+## Staging implementation — operator-confirmed 16/12/2026
+
+The operator confirms that staging is a plugin-managed WordPress clone, not a provider-native staging environment. Concrete product versions and access configuration remain in the private register.
+
+For review, the operator chooses authenticated access to the WordPress console and manual navigation, one page at a time. No product upgrade or public frontend access is part of this workflow. Account-specific preview diagnostics remain private; do not change global permalinks, access controls or page status without a verified cause and scoped authorization.
+
+## Accepted review workflow — 16/12/2026
+
+The operator declines a staging access-control upgrade. Reviewers will sign in with their existing staging users through the WordPress console and navigate to each review page manually, one page at a time. This is accepted as the review workflow. It does not authorize public frontend access, disabling the staging gate, role elevation, permalink changes, or content edits/publication. The frontend preview limitation remains documented separately and does not block this manual workflow.
+
 ## Shared-database decision D17
 
 The operator chooses one database for staging and production with distinct table sets/prefixes. This replaces the earlier separate-database requirement, not isolation gates. A second database or provider confirmation of its availability is no longer a prerequisite. Prefixes alone do not restrict SQL privileges or isolate database failures and whole-DB recovery.
