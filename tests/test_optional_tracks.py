@@ -12,6 +12,18 @@ from camalanca.metrics import compare_editorial_times
 
 
 class OptionalTracksTest(unittest.TestCase):
+    def test_paired_timing_requires_matching_unique_samples(self):
+        manual = [{"sample_id": "a", "seconds": 100, "quality_reviewed": True},
+                  {"sample_id": "b", "seconds": 200, "quality_reviewed": True}]
+        assisted = [{"sample_id": "b", "seconds": 120, "quality_reviewed": True},
+                    {"sample_id": "a", "seconds": 80, "quality_reviewed": True}]
+        data = {"task_id": "fixture", "manual": manual, "assisted": assisted}
+        self.assertEqual(compare_editorial_times(data)["paired"], {"count": 2, "median_saved_seconds": 50})
+        for rows in ([assisted[0]], [assisted[0], assisted[0]],
+                     [assisted[0], {"seconds": 80, "quality_reviewed": True}]):
+            with self.assertRaises(ClientError):
+                compare_editorial_times(dict(data, assisted=rows))
+
     def test_timing_comparison_requires_reviewed_measurements(self):
         data = {"task_id": "fixture", "manual": [{"seconds": 100, "quality_reviewed": True}],
                 "assisted": [{"seconds": 60, "quality_reviewed": True}]}

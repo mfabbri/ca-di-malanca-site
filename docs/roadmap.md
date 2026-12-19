@@ -61,6 +61,10 @@ All'epoca codice e test erano esclusi dalla PR documentale; ora sono integrati t
 
 ## T04 — prova di fattibilità Google Drive
 
+Decisione dell’operatore — proseguire con DriveHub per i flussi già verificati di foto e della singola copia PDF condivisa nel collaudo. La miniatura video resta aperta. Il video è visibile nel lightbox. Questa decisione consente di proseguire il lavoro offline dipendente dai media verificati, con gli altri gate della roadmap invariati. T04 resta parziale. Audio, ricerca temporale, revoca, cache/banda, revisione diritti e promozione richiedono le rispettive verifiche.
+
+Il candidato offline per il routing REST DriveHub è descritto in [adattamento REST](drivehub-rest-offline.md). Restano aperti verifica dell’installazione effettiva, consenso e collaudo staging.
+
 Stato all’08/12/2026: **Google Drive con DriveHub gratuito 1.11.10 è un candidato parzialmente collaudato sullo staging, non ancora approvato per la produzione o per tutta la libreria media.** L’operatore ha scelto di iniziare da Drive; pCloud e altri vendor non sono stati provati. Esiti e limiti storici nell’[assessment](assessment.md#prova-media-google-drive-e-drivehub--08122026); procedura nel [playbook media](../.codex/playbooks/wordpress-media-drivehub.md). Consensi distinti in [D52–D56](decision-log.md).
 
 | Prova | Risultato acquisito | Limite |

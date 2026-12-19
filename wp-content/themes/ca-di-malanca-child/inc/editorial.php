@@ -57,15 +57,20 @@ add_filter( 'body_class', function ( $classes ) {
 
 /** Resolve only explicitly marked native links, also after Site Editor saves. */
 add_filter( 'render_block_data', function ( $block ) {
-	if ( 'core/navigation-link' !== $block['blockName'] ) {
+	if ( 'core/navigation-link' !== ( $block['blockName'] ?? '' ) ) {
 		return $block;
 	}
 	$classes = explode( ' ', $block['attrs']['className'] ?? '' );
+	$destinations = array();
 	foreach ( array_merge( array( 'home' ), array_keys( cdm_child_editorial_pages() ) ) as $slug ) {
 		if ( in_array( 'cdm-destination-' . $slug, $classes, true ) ) {
-			$block['attrs']['url'] = cdm_child_editorial_url( $slug );
-			break;
+			$destinations[] = $slug;
 		}
+	}
+	if ( count( $destinations ) === 1 ) {
+		$block['attrs']['url'] = cdm_child_editorial_url( $destinations[0] );
+	} elseif ( count( $destinations ) > 1 ) {
+		$block['attrs']['url'] = home_url( '/' );
 	}
 	return $block;
 } );

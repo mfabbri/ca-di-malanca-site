@@ -141,17 +141,22 @@ def preview_source(path, *, html=False, media_plan=None):
                 safe_url = False
             if (item.get("action") != "reuse" or type(item.get("attachment_id")) is not int
                     or item["attachment_id"] < 1 or not safe_url
+                    or media.get("mime") not in ("image/jpeg", "image/png", "image/webp", "application/pdf")
                     or not isinstance(media.get("source_id"), str)
                     or not re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,79}", media["source_id"])
                     or not isinstance(media.get("alt"), str)):
                 continue
             if media["source_id"] in resolved or any(value[0] == item["attachment_id"] for value in resolved.values()):
                 raise ClientError("Mapping media duplicato nell’anteprima.")
-            resolved[media["source_id"]] = (item["attachment_id"], url, media.get("alt", ""))
+            resolved[media["source_id"]] = (item["attachment_id"], url, media["alt"], media["mime"])
         if any(ref not in resolved for ref in references):
             raise ClientError("Media non risolto a un allegato riusabile con URL HTTPS.")
         for ref in references:
-            attachment_id, url, alt = resolved[ref]
+            attachment_id, url, alt, mime = resolved[ref]
+            if mime == "application/pdf":
+                label = escape(alt.strip() or "Apri il documento PDF")
+                blocks.append(("paragraph", f'<p><a href="{escape(url, quote=True)}">{label}</a></p>'))
+                continue
             markup = (f'<figure class="wp-block-image"><img src="{escape(url, quote=True)}" '
                       f'alt="{escape(alt, quote=True)}" class="wp-image-{attachment_id}" /></figure>')
             blocks.append((f'image {{"id":{attachment_id}}}', markup))

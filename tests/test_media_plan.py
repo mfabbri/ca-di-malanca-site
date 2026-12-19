@@ -162,10 +162,21 @@ class MediaPlanTest(unittest.TestCase):
         plan_path.write_text(json.dumps({"mode": "offline", "data": plan}), encoding="utf-8")
         preview = invoke("preview", str(source), "--media-plan", str(plan_path))
         draft = invoke("draft", str(source), "--snapshot", str(pages), "--dry-run", "--media-plan", str(plan_path))
-        self.assertIn('<!-- wp:image {"id":9} -->', draft["proposal"]["content"])
+        self.assertIn('<a href="https://example.test/media.pdf">Apri il documento PDF</a>', draft["proposal"]["content"])
+        self.assertNotIn("<!-- wp:image ", draft["proposal"]["content"])
         self.assertEqual(draft["proposal"]["content"], preview["content"])
         reconciled = invoke("media", "reconcile", "--plan", str(plan_path), "--snapshot", str(self.snapshot))
         self.assertEqual((reconciled["state"], reconciled["items"][0]["state"]), ("complete", "reused"))
+
+
+    def test_cli_media_plan_rejects_duplicate_keys_and_oversize(self):
+        from camalanca.cli import _read_media_plan
+        from camalanca.client import ClientError
+        path = self.root / "plan.json"
+        for raw in (b'{"mode":"online","mode":"offline","data":{}}', b" " * 1_000_001):
+            path.write_bytes(raw)
+            with self.assertRaisesRegex(ClientError, "Piano media"):
+                _read_media_plan(path)
 
 
 if __name__ == "__main__":

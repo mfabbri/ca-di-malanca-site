@@ -1,4 +1,12 @@
 # CI/CD and editorial promotion — proposed
+
+## Stato della strategia editoriale
+
+La [strategia T07](architecture.md#strategia-di-promozione-confermata) è stata
+riesaminata in sola lettura. Il codice disponibile verifica manifest, piano,
+riscrittura supportata e approvazione della pubblicazione su dati locali.
+L’esecuzione operativa e il collaudo completo restano aperti. Il piano non
+concede consenso a scritture, promozione o pubblicazione.
 Separate pipelines for code and editorial content. The repository's offline CI runs on pull requests and `main`; the active `Protect main` ruleset requires a PR and the strict `verify` check, with no explicit bypass actors. All changes to `main` must use a pull request. CI passing does not authorize deployment. Staging deployment must use a trusted ref, explicit scoped authorization, concurrency control and environment-specific secrets; never run untrusted PR code with deployment secrets. T01 must confirm GitHub plan/repository visibility and available deployment methods; resolve and validate the selected protocol before T02a deployment. Contact the provider only for capabilities or persistent faults outside available operator access; do not assume SSH/SFTP or native environment reviewers. Both GitHub environments allow only `main` and no tags, with administrator bypass disabled. `staging` has no required reviewer; `production` requires `mfabbri` and permits self-review by intentional operator decision. Production approval remains mandatory, with approval credentials kept separate from Codex credentials. The manual gate probe in `.github/workflows/environment-gate-probe.yml` tests environment access only and does not deploy. Production workflows require trusted immutable refs and least privilege. If environment approval is unavailable, use a separate operator-controlled execution with production credentials withheld from automated staging. No staging/production deployment workflow or validated environment-secret separation is established.
 
 Offline T03 development with mocked HTTP does not depend on completed CI/CD or staging. T03a read-only staging integration requires T01b and explicit live-test consent; T02a and durable audit/mapping remain gates before T04/T05 live writes. No change to production approval or publication gates.

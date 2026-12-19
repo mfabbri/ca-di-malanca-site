@@ -1,0 +1,11 @@
+{
+  "task_id": "synthetic-exhibition-draft",
+  "manual": [
+    {"sample_id": "a", "seconds": 100, "quality_reviewed": true},
+    {"sample_id": "b", "seconds": 200, "quality_reviewed": true}
+  ],
+  "assisted": [
+    {"sample_id": "a", "seconds": 80, "quality_reviewed": true},
+    {"sample_id": "b", "seconds": 120, "quality_reviewed": true}
+  ]
+}

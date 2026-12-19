@@ -90,7 +90,7 @@ class DraftInventoryTest(unittest.TestCase):
         first.write_text(json.dumps(source), encoding="utf-8")
         second.write_text(json.dumps(dict(source, source_id="second", slug="second")), encoding="utf-8")
         media = {"items": [{"action": "reuse", "attachment_id": 7,
-                            "media": {"source_id": "photo", "url": "https://example.test/photo.jpg", "alt": "Sala"}}]}
+                            "media": {"source_id": "photo", "url": "https://example.test/photo.jpg", "alt": "Sala", "mime": "image/jpeg"}}]}
         batch = plan_draft_batch([first, second], baseline, media_plan=media)
         self.assertTrue(all('<!-- wp:image {"id":7} -->' in p["proposal"]["content"] for p in batch["plans"]))
         current = self.root / "current.json"
@@ -130,7 +130,7 @@ class DraftInventoryTest(unittest.TestCase):
                                        "type": "mostra", "summary": "Summary", "markdown": "Testo.",
                                        "media": ["photo"]})
         items = [{"action": "reuse", "attachment_id": 7,
-                  "media": {"source_id": "photo", "url": "https://example.test/photo.jpg", "alt": "Sala"}}]
+                  "media": {"source_id": "photo", "url": "https://example.test/photo.jpg", "alt": "Sala", "mime": "image/jpeg"}}]
         media = write("media.json", {"mode": "offline", "data": {"items": items, "plan_sha256": _digest(items)}})
         output = io.StringIO()
         with contextlib.redirect_stdout(output):

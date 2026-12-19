@@ -7,7 +7,7 @@ import re
 from urllib.parse import unquote, urlsplit
 
 from .client import ClientError, checked_url, origin
-from .release import plan_promotion, release_manifest
+from .release import digest, plan_promotion, release_manifest
 
 _IMAGE = re.compile(
     r'<!-- wp:image \{"id":([1-9][0-9]*)\} -->\n'
@@ -66,11 +66,13 @@ def _staging_reference(url, target):
     try:
         parts, base = urlsplit(url.strip()), urlsplit(target)
         if not parts.netloc:
-            return False
-        if (parts.scheme or "https").lower() != base.scheme or parts.hostname != base.hostname:
-            return False
-        if (parts.port or 443) != (base.port or 443):
-            return False
+            if not parts.path.startswith("/") or not base.path.rstrip("/"):
+                return False
+        else:
+            if (parts.scheme or "https").lower() != base.scheme or parts.hostname != base.hostname:
+                return False
+            if (parts.port or 443) != (base.port or 443):
+                return False
         path = parts.path
         for _ in range(5):
             decoded = unquote(path)
@@ -151,6 +153,42 @@ def rewrite_release(manifest, staging, production, approval, content, links):
     parser.close()
     return {"content": result, "content_sha256": sha256(result.encode("utf-8")).hexdigest(),
             "manifest_sha256": plan["manifest_sha256"], "plan_sha256": plan["plan_sha256"]}
+
+
+def reconcile_promotion(manifest, staging, baseline, current, approval, content, links, draft):
+    """Classify a proposed production draft using explicit snapshots. Never write."""
+    rewritten = rewrite_release(manifest, staging, baseline, approval, content, links)
+    m = release_manifest(manifest)["manifest"]
+    try:
+        if not isinstance(current, dict) or set(current) != {"target", "pages", "media"}:
+            raise ValueError()
+        if current["target"] != m["production_target"] or not isinstance(current["pages"], list):
+            raise ValueError()
+        remaining = list(current["pages"])
+        if draft is None:
+            state = "not_applied"
+        else:
+            if (not isinstance(draft, dict)
+                    or set(draft) != {"target", "source_id", "id", "status", "revision", "content_sha256"}
+                    or draft["target"] != m["production_target"] or draft["source_id"] != m["source_id"]
+                    or type(draft["id"]) is not int or not 1 <= draft["id"] <= 2**63 - 1
+                    or draft["status"] != "draft" or draft["content_sha256"] != rewritten["content_sha256"]
+                    or not isinstance(draft["revision"], str) or not draft["revision"].strip()
+                    or len(draft["revision"]) > 200 or any(c in draft["revision"] for c in "\r\n\x00")
+                    or any(row["id"] == draft["id"] for group in ("pages", "media") for row in baseline[group])):
+                raise ValueError()
+            expected = {"source_id": m["source_id"], "id": draft["id"], "slug": m["slug"], "status": "draft"}
+            matches = [row for row in remaining if row == expected]
+            if len(matches) != 1:
+                raise ValueError()
+            remaining.remove(expected)
+            state = "recovered"
+        if digest(dict(current, pages=remaining)) != digest(baseline):
+            raise ValueError()
+    except (ValueError, KeyError, TypeError, RecursionError):
+        raise ClientError("Promozione non riconciliabile con gli inventari forniti.") from None
+    return {"state": state, "source_id": m["source_id"], "draft_id": draft["id"] if draft else None,
+            "manifest_sha256": rewritten["manifest_sha256"], "content_sha256": rewritten["content_sha256"]}
 
 
 def publication_check(manifest, staging, production, promotion_approval, content, links, draft, approval):

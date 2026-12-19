@@ -136,7 +136,7 @@ class DraftPlanTest(unittest.TestCase):
         self.write_snapshot()
         media_plan = {"items": [{
             "action": "reuse", "attachment_id": 31,
-            "media": {"source_id": "photo.01", "url": "https://example.test/photo.jpg", "alt": "La sala"},
+            "media": {"source_id": "photo.01", "url": "https://example.test/photo.jpg", "alt": "La sala", "mime": "image/jpeg"},
         }]}
         plan = plan_draft(self.source, self.snapshot, media_plan=media_plan)
         self.assertIn('<!-- wp:image {"id":31} -->', plan["proposal"]["content"])
