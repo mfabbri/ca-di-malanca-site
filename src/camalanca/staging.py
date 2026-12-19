@@ -3,6 +3,8 @@ from base64 import b64encode
 from http.client import HTTPException, HTTPSConnection
 import json
 import re
+import socket
+import ssl
 from urllib.parse import parse_qsl, urlencode, urlsplit
 
 from .client import Client, ClientError, Response, Target, bounded_int, unique_object
@@ -71,6 +73,7 @@ class _StagingTransport:
         self.authorization = authorization
 
     def _request(self, url, route, params, timeout, authorization=None):
+        phase = "index" if route == "/" else "account" if route == "/wp/v2/users/me" else "pages"
         path = self.parts.path + "/?" + urlencode({**params, "rest_route": route})
         headers = {"Accept": "application/json"}
         if authorization is not None:
@@ -107,9 +110,21 @@ class _StagingTransport:
             return Response(status, result_headers, json.loads(
                 body.decode("utf-8"), object_pairs_hook=unique_object), url)
         except TimeoutError:
-            raise ClientError("Timeout HTTPS staging; nessun tentativo automatico.") from None
-        except (OSError, HTTPException, ValueError, RecursionError):
-            raise ClientError("Trasporto HTTPS o JSON staging non valido.") from None
+            raise ClientError(f"Timeout HTTPS staging ({phase}); nessun tentativo automatico.") from None
+        except ssl.SSLError:
+            raise ClientError(f"Trasporto HTTPS staging non valido ({phase}, TLS).") from None
+        except socket.gaierror:
+            raise ClientError(f"Trasporto HTTPS staging non valido ({phase}, DNS).") from None
+        except HTTPException:
+            raise ClientError(f"Trasporto HTTPS staging non valido ({phase}, HTTP).") from None
+        except UnicodeDecodeError:
+            raise ClientError(f"JSON staging non valido ({phase}, UTF-8).") from None
+        except (ValueError, RecursionError):
+            raise ClientError(f"JSON staging non valido ({phase}, formato).") from None
+        except OSError as error:
+            code = getattr(error, "winerror", None) or error.errno
+            detail = f", codice {code}" if type(code) is int else ""
+            raise ClientError(f"Trasporto HTTPS staging non valido ({phase}, I/O{detail}).") from None
         finally:
             if connection is not None:
                 try:
@@ -166,6 +181,17 @@ def verify_staging(target, page_id, credentials, *, connect=HTTPSConnection):
             raise ClientError("Risposta elenco pagine non valida.")
         bounded_int(sample[0].get("id"), "page_id", 2**63 - 1)
 
+    _verify_page(client, page_id)
+    return {
+        "identity": "matched",
+        "authentication": "matched",
+        "edit_pages": True,
+        "pages_list_count": len(sample),
+        "page_read": "verified",
+    }
+
+
+def _verify_page(client, page_id):
     page = client._get(f"/wp/v2/pages/{page_id}", {
         "context": "edit", "_fields": "id,content.raw",
     }).body
@@ -174,10 +200,11 @@ def verify_staging(target, page_id, credentials, *, connect=HTTPSConnection):
     content = page.get("content")
     if not isinstance(content, dict) or not isinstance(content.get("raw"), str):
         raise ClientError("Contenuto Gutenberg raw mancante o non valido.")
-    return {
-        "identity": "matched",
-        "authentication": "matched",
-        "edit_pages": True,
-        "pages_list_count": len(sample),
-        "page_read": "verified",
-    }
+
+
+def verify_staging_page(target, page_id, credentials, *, connect=HTTPSConnection):
+    """Verify only the explicitly selected page, without listing other pages."""
+    bounded_int(page_id, "page_id", 2**63 - 1)
+    client = _verified_staging(target, credentials, connect)
+    _verify_page(client, page_id)
+    return {"identity": "matched", "authentication": "matched", "edit_pages": True, "page_read": "verified"}

@@ -116,6 +116,8 @@ def reconcile_media(plan, snapshot: Path):
             raise ClientError("Media osservato in conflitto con il piano; revisione necessaria.")
         if planned["action"] == "reuse" and found["id"] != planned.get("attachment_id"):
             raise ClientError("Identità dell'allegato riusato cambiata; nuovo piano richiesto.")
+        if planned["action"] == "reuse" and found["url"] != media.get("url"):
+            raise ClientError("URL dell'allegato riusato cambiato; nuovo piano richiesto.")
         outcomes.append({
             "source_id": source_id,
             "state": "reused" if planned["action"] == "reuse" else "recovered",

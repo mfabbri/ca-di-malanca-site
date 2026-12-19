@@ -62,6 +62,16 @@ class ReferenceTest(unittest.TestCase):
             with self.assertRaises(ClientError):
                 self.render(links=links)
 
+    def test_rejects_distinct_identities_with_same_destination_url(self):
+        manifest = dict(self.manifest, links=["visit", "other"])
+        approval = dict(self.approval, manifest_sha256=release_manifest(manifest)["manifest_sha256"])
+        production = dict(self.production, pages=self.production["pages"] + [
+            {"source_id": "other", "id": 13, "slug": "other", "status": "publish"}])
+        links = self.links + [dict(self.links[0], source_id="other", production_id=13,
+                                   staging_url="https://stage.example.test/other")]
+        with self.assertRaisesRegex(ClientError, "Mapping URL"):
+            rewrite_release(manifest, self.staging, production, approval, self.content, links)
+
     def test_rejects_residual_staging_query_and_alt_drift(self):
         for content in (self.content + '<a href="https://stage.example.test/private?x=1">x</a>',
                         self.content + "<a href='https://stage.example.test/a%20b'>x</a>",

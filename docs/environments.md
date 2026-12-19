@@ -66,3 +66,25 @@ e runtime. Non è accertato quale livello imponga la restrizione.
 Il vincolo SQL condiviso D17 resta separato dalla raggiungibilità REST.
 Per le verifiche di isolamento riusare il rapporto privato indicizzato tramite
 `CDM_SESSION_INDEX`. Un accesso REST riuscito non dimostra isolamento SQL.
+
+### Incidente Desktop del 19 dicembre 2026
+
+Evidenze riportate dall’operatore. Le vecchie sessioni ChatGPT Desktop
+presentavano `CODEX_SANDBOX_NETWORK_DISABLED=1` e fallivano DNS e HTTPS.
+Codex CLI standalone funzionava senza modifiche alla configurazione. Una nuova
+sessione Codex Desktop ha ripristinato HTTPS con `workspace-write` e policy
+`auto_review`. La stessa sessione, riaperta in modalità ChatGPT, ha mantenuto
+connettività e policy. Una nuova sessione creata direttamente in ChatGPT
+Desktop ha funzionato con `workspace-write` e policy `granular`.
+Non sono state necessarie modifiche al sandbox, a `config.toml` o alle
+variabili d’ambiente.
+
+Ipotesi e limiti. La causa originaria non è stata dimostrata. Gli esiti
+descrivono le sessioni osservate e non dimostrano un effetto generale del
+cambio di modalità.
+
+Workaround in caso di ricorrenza. Creare una nuova sessione locale e verificare
+working directory, sandbox, approval policy e connettività HTTPS. Se serve,
+inizializzare la sessione dalla modalità Codex. Usare Codex CLI come fallback.
+Evitare modifiche non giustificate alla configurazione di sicurezza. Per la
+distinzione tra trasporto e autenticazione seguire la diagnosi sopra.

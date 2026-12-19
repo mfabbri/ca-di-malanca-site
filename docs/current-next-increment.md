@@ -1,5 +1,42 @@
 # Incremento corrente e prossimo passo
 
+## Gate operativi — verifica aggiornata
+
+- T02a: verifica GitHub in sola lettura completata. Ruleset attivo, check obbligatorio e strict, nessun bypass rilevato. Entrambi gli ambienti limitati a main, bypass amministrativo disabilitato. Production richiede un revisore e consente la self-review prevista dalla decisione operativa.
+- Il probe senza deploy è riuscito per staging. Il run production è stato avviato e risulta ancora pending, senza job o approvazioni pendenti esposti dall’API all’ultima lettura. Non è stato approvato dall’agente. Verificare l’esito dalla sessione dell’operatore.
+- Nessun segreto risulta configurato negli ambienti o nel repository. Metodo di deploy, custodia separata delle credenziali e backend operativo di audit/mapping restano da definire e verificare. Nessun deploy eseguito.
+- T01b: la documentazione e le sessioni precedenti confermano l’accesso REST e il vincolo del database condiviso. Le evidenze reperite lasciano aperti routing effettivo e privilegi SQL. Non è stato reperito un rapporto successivo che attesti la chiusura. Nessuna nuova query SQL eseguita. Per la normale editoria REST non ripetere i grant a ogni modifica.
+
+Il gate complessivo resta aperto. Per le operazioni che dipendono dall’isolamento occorre l’evidenza privata pertinente. Le scritture richiedono i controlli circoscritti e il consenso già previsti.
+
+## Collaudo T03a della pagina autorizzata
+
+La lettura HTTPS della sola pagina principale di prova staging è riuscita con Python 3.13 nel contesto autorizzato esterno alla sandbox. Il mapping privato è stato confrontato con il target indipendente e la fonte attesa. Identità, account, capability `edit_pages` e contenuto raw della pagina sono stati verificati. Il comando restituisce solo esiti redatti.
+
+Non sono state elencate altre pagine né effettuate scritture editoriali. Il controllo non certifica rendering, isolamento SQL o permessi di pubblicazione. Restano aperti i gate T02a e T01b pertinenti alle operazioni successive.
+
+## Ultimo ciclo locale T05–T07
+
+1. T05 — il journal rifiuta prima dell’intento un ID già associato a un’altra fonte. Test sintetico senza modifica del journal in conflitto.
+2. T06 — contratto TT3 rieseguito sul candidato e sulla copia locale documentata del parent. Parser, sei template, isolamento Home, blank ereditato e 18 casi negativi superati. Nessun file del tema modificato.
+3. T07 — la riscrittura rifiuta due identità di pagina con lo stesso URL di destinazione. Test sintetico del conflitto.
+
+127 test Python superati su 3.11 e 3.13, lint PHP e `git diff --check` superati. Restano aperti i gate live, la revisione visuale e le autorizzazioni distinte per promozione e pubblicazione. Nessuna scrittura WordPress o deployment.
+
+## Ciclo locale precedente
+
+1. T03a — aggiunto `staging-page-check` per una sola pagina identificata, con target indipendente e consenso live esplicito. Test su HTTP simulato. La lettura live resta da autorizzare.
+2. T02a — rafforzati i test statici del probe per destinazioni, concorrenza e assenza di deployment. Nessuna run GitHub avviata. Gate remoti e metodo di deploy restano da verificare.
+3. T04 — la riconciliazione rifiuta anche un URL cambiato per un allegato riusato. Test su snapshot sintetici. Nessun upload eseguito.
+
+I tre interventi sono preparazioni locali. Restano aperti i criteri operativi dei rispettivi pacchetti.
+
+## Ripresa del controllo staging
+
+Il riferimento locale è risolvibile tramite `CDM_SESSION_INDEX` nel processo. Verificarne l’esistenza senza esporre il percorso. La CLI lo usa come alternativa a `--session-index`. Il target richiede ancora verifica indipendente tramite il vincolo dell’helper privato. Vedi il [playbook CLI](../.codex/playbooks/cli-editoriale.md).
+
+Il controllo autorizzato `staging-check` è riuscito con Python 3.13 nel contesto esterno alla sandbox. Nella sandbox il processo Python ha restituito I/O codice 13 durante la richiesta iniziale; PowerShell ha verificato sito e account anche nel contesto iniziale. Il controllo Python esterno ha verificato sito, account e `edit_pages`. Nessuna pagina letta o scritta. Resta distinto il collaudo T03a della lettura di una pagina autorizzata.
+
 ## Ripresa corrente — 19/12/2026
 
 La roadmap resta autorevole. Il checkout Git contiene modifiche locali e file non tracciati da preservare. Verificare la root con `git rev-parse --show-toplevel` e lo stato con `git status --short --branch`. Il checkout e l’installazione WordPress XAMPP sono distinti. Non usare la root Git come `wp --path`.
@@ -7,20 +44,20 @@ La roadmap resta autorevole. Il checkout Git contiene modifiche locali e file no
 | Area | Stato utile alla ripresa |
 |---|---|
 | REST | Il controllo PowerShell ha verificato sito e account. L’indice anonimo può rispondere `401 rest_not_logged_in`. La password applicazione custodita è stata importata localmente. Non ripetere creazione, rotazione o login senza una lacuna concreta. |
-| CLI | `staging-check` è disponibile nel codice locale. Richiede `--session-index`, `--expected-site` indipendente e `--live`. Verifica sito, account e `edit_pages` con GET. L’importazione DPAPI Windows è riuscita localmente. Il comando live Python non è stato collaudato. `doctor` e `pages list/get` restano su fixture. |
-| T02a | Test locali dei contratti CI/probe presenti. Le verifiche GitHub storiche non attestano configurazione corrente, metodo di deploy o separazione effettiva dei segreti. Nessun deploy attivato. |
+| CLI | `staging-check` verifica sito, account e `edit_pages` con GET. Il collaudo live dell’identità è riuscito nel contesto autorizzato esterno alla sandbox. `doctor` e `pages list/get` restano su fixture. |
+| T02a | Configurazione GitHub verificata, probe staging riuscito e production pending all’ultima lettura. Metodo di deploy e custodia restano aperti. |
 | T04/T05 | Ledger media vincolato al target e journal bozze con intenti e riconciliazione locali. Backend operativo, custodia, diritti e autorizzazioni di scrittura restano aperti. Nessuna scrittura staging eseguita in questa sessione. |
 | T06–T11 | Preparazioni locali per template, rilascio, pilota, misure, MCP e GLB. Restano revisione visuale/editoriale, promozione/pubblicazione, misure reali, interoperabilità MCP e modello verificato. T10 è opzionale e T11 segue un percorso separato. |
 
 ### Prossimo passo
 
-1. Riusare le evidenze private pertinenti. Se autorizzato uno specifico test live, eseguire `staging-check` con la base staging verificata indipendentemente dall’indice. Seguire il [playbook CLI](../.codex/playbooks/cli-editoriale.md).
-2. Verificare soltanto i gate T02a ancora necessari, incluso metodo di deployment e custodia dei segreti. Il probe non esegue deploy. T01b e isolamento SQL conservano evidenze e limiti distinti.
+1. Riusare il controllo di identità e della pagina di prova già riuscito. Per eventuali nuove verifiche autorizzate seguire la [diagnosi del contesto Python](../.codex/playbooks/cli-editoriale.md#diagnosi-del-diniego-io-python-su-windows). Ogni altra pagina richiede un perimetro separato.
+2. Verificare dalla sessione operatore l’esito del probe production. Restano da validare metodo di deployment e custodia dei segreti. Il probe non esegue deploy. T01b e isolamento SQL conservano evidenze e limiti distinti.
 3. Prima di scritture T04/T05 verificare backup recuperabile, mapping/audit persistenti, target e conflitti. Le scritture richiedono consenso circoscritto. Promozione e pubblicazione restano autorizzazioni distinte.
 
 Per REST usare il [playbook](../.codex/playbooks/wordpress-rest-sola-lettura.md). Per le prove locali usare HTTP simulato. Il registro privato indicizzato contiene credenziale, target e riferimenti operativi. Non copiarne percorsi, account, URL, ID, hash o contenuti in Git. Consultare solo le voci pertinenti e riusare i risultati ancora validi.
 
-### Verifiche dell’ultimo ciclo
+### Verifiche del ciclo storico
 
 117 test Python superati con Python 3.11 e 3.13, 4 controlli PowerShell simulati e `git diff --check` riuscito. L’importazione DPAPI è stata verificata senza esporre il segreto. Nessun nuovo accesso live Python, deploy o modifica WordPress. I risultati storici sotto sono conservati come contesto.
 

@@ -22,3 +22,15 @@ class WorkflowContractTest(unittest.TestCase):
         self.assertIn("permissions: {}", text)
         self.assertNotRegex(text, r"\bsecrets\s*\.|(?m:^\s+uses:)")
         self.assertEqual(len(re.findall(r"(?m)^\s+run:", text)), 1)
+
+    def test_probe_targets_only_declared_environments_without_deployment(self):
+        text = (_ROOT / ".github/workflows/environment-gate-probe.yml").read_text(encoding="utf-8")
+        options = re.search(r"(?m)^        options:\n((?:          - [^\n]+\n)+)", text)
+        self.assertIsNotNone(options)
+        self.assertEqual(re.findall(r"- (\w+)", options.group(1)), ["staging", "production"])
+        self.assertRegex(text, r"environment:\s*\n\s+name: \$\{\{ inputs.target \}\}")
+        self.assertIn("cancel-in-progress: false", text)
+        self.assertIn("group: environment-gate-probe-" + "$" + "{{ inputs.target }}", text)
+        self.assertIn("timeout-minutes: 2", text)
+        script = text.split("        run: |\n", 1)[1].strip()
+        self.assertEqual(script, "printf 'Reached GitHub environment gate: %s\\n' \"$TARGET_ENVIRONMENT\"")

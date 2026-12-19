@@ -84,6 +84,9 @@ def record_intent(path, target, plan, snapshot, actor):
         mapped = data["mappings"].get(source)
         if mapped is not None and mapped != plan["page_id"]:
             raise ClientError("Mapping bozza in conflitto con il piano.")
+        if plan["page_id"] is not None and any(
+                key != source and value == plan["page_id"] for key, value in data["mappings"].items()):
+            raise ClientError("ID bozza già associato a un'altra identità.")
         operation = uuid4().hex
         data["audit"].append({"operation": operation, "source_id": source, "plan_sha256": _digest(plan),
                               "actor": actor, "state": "pending", "timestamp": _time()})

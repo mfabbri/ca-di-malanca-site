@@ -1,10 +1,12 @@
 import json
+import socket
+import ssl
 import unittest
 from unittest.mock import Mock, patch
 from urllib.parse import parse_qs, urlsplit
 
 from camalanca.client import ClientError, Target
-from camalanca.staging import verify_staging
+from camalanca.staging import verify_staging, verify_staging_page
 
 
 class StagingTest(unittest.TestCase):
@@ -204,6 +206,42 @@ class StagingTest(unittest.TestCase):
         with self.assertRaisesRegex(ClientError, "Redirect"):
             self.verify()
         self.credentials.assert_not_called()
+
+    def test_selected_page_check_never_lists_other_pages(self):
+        connections = self.respond(self.success(self.identity), self.success(self.account),
+                                   self.success({"id": 7, "content": {"raw": "fixture"}}))
+        result = verify_staging_page(self.target, 7, self.credentials, connect=self.connect)
+        self.assertEqual(result["page_read"], "verified")
+        routes = [parse_qs(urlsplit(c.request.call_args.args[1]).query)["rest_route"][0]
+                  for c in connections]
+        self.assertEqual(routes, ["/", "/wp/v2/users/me", "/wp/v2/pages/7"])
+
+    def test_selected_page_check_rejects_invalid_id_before_network(self):
+        for page_id in (0, -1, True, 2**63):
+            with self.assertRaises(ClientError):
+                verify_staging_page(self.target, page_id, self.credentials, connect=self.connect)
+        self.connect.assert_not_called()
+        self.credentials.assert_not_called()
+
+    def test_transport_errors_identify_phase_without_private_details(self):
+        failures = ((ssl.SSLError("private detail"), "TLS"),
+                    (socket.gaierror("private detail"), "DNS"),
+                    (OSError("private detail"), "I/O"),
+                    (b'\xff', "UTF-8"), (b'{broken', "formato"))
+        for preceding, phase in (([], "index"), ([self.success(self.identity)], "account")):
+            for failure, category in failures:
+                with self.subTest(phase=phase, category=category):
+                    self.connect.reset_mock()
+                    if isinstance(failure, Exception):
+                        self.connect.side_effect = [*self.respond(*preceding), failure]
+                    else:
+                        self.respond(*preceding, (200, [("Content-Type", "application/json")], failure))
+                    with self.assertRaises(ClientError) as caught:
+                        self.verify()
+                    self.assertIn(phase, str(caught.exception))
+                    self.assertIn(category, str(caught.exception))
+                    self.assertNotIn("private detail", str(caught.exception))
+                    self.assertEqual(self.connect.call_count, len(preceding) + 1)
 
 
 if __name__ == "__main__":

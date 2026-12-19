@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -66,3 +67,30 @@ class StagingSessionTest(unittest.TestCase):
     def test_cli_requires_explicit_live_flag(self):
         with self.assertRaises(SystemExit), patch("sys.stderr"):
             main(["staging-check", "--session-index", str(self.index), "--expected-site", self.site])
+
+    def test_cli_resolves_index_from_environment_with_explicit_override(self):
+        args = ["staging-check", "--expected-site", self.site, "--live"]
+        with patch.dict(os.environ, {"CDM_SESSION_INDEX": str(self.index)}), \
+                patch("camalanca.cli.load_staging_session", return_value=("target", "credentials")) as load, \
+                patch("camalanca.cli.verify_staging_identity", return_value={}), patch("builtins.print"):
+            self.assertEqual(main(args), 0)
+            load.assert_called_with(self.index, self.site)
+            self.assertEqual(main(args + ["--session-index", str(self.root / "other.json")]), 0)
+            load.assert_called_with(self.root / "other.json", self.site)
+
+    def test_cli_missing_index_stops_before_network(self):
+        with patch.dict(os.environ, {"CDM_SESSION_INDEX": ""}), \
+                patch("camalanca.cli.verify_staging_identity") as verify, patch("sys.stderr"):
+            self.assertEqual(main(["staging-check", "--expected-site", self.site, "--live"]), 1)
+            verify.assert_not_called()
+
+    def test_page_cli_requires_explicit_scope_and_live_flag(self):
+        args = ["staging-page-check", "--expected-site", self.site, "--page-id", "7"]
+        with patch("sys.stderr"), self.assertRaises(SystemExit):
+            main(args)
+        with patch.dict(os.environ, {"CDM_SESSION_INDEX": str(self.index)}), \
+                patch("camalanca.cli.load_staging_session", return_value=("target", "credentials")), \
+                patch("camalanca.cli.verify_staging_page", return_value={"page_read": "verified"}) as verify, \
+                patch("builtins.print"):
+            self.assertEqual(main(args + ["--live"]), 0)
+            verify.assert_called_once_with("target", 7, "credentials")
