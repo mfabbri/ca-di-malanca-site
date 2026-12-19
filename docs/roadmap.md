@@ -174,3 +174,35 @@ Prossimo passo: revisione della proposta privata e conferma delle informazioni p
 ## T04 - riconciliazione metadati offline
 
 Il contratto CDM1 associa l'identità al digest dei metadati nella descrizione REST. Il convertitore locale ricostruisce lo snapshot da record simulati e metadati attesi, rifiutando divergenze e duplicati. Il test di integrazione verifica upload simulato e successivo riuso. Non è una verifica dei byte remoti o della persistenza effettiva dei campi WordPress. Restano aperti i gate operativi indicati nel percorso critico.
+
+## T04 - inventario REST importato offline
+
+La CLI converte export espliciti in snapshot dopo controlli su paginazione, identità e metadati. I test sintetici verificano il percorso e i conflitti. La completezza dell'export e la persistenza dei metadati sul backend richiedono prove autorizzate separate. Nessun accesso live o scrittura WordPress. Procedura nella [guida editoriale](editorial-local.md).
+
+## T05/T07 - riconciliazione e pianificazione offline
+
+La CLI riconcilia bozze da snapshot e valida manifest e piani di promozione
+con riferimenti espliciti. Test sintetici per drift, conflitti e mapping.
+Nessuna promozione o pubblicazione eseguita. Procedura nella
+[guida editoriale](editorial-local.md).
+
+## T07 - riscrittura e controllo pubblicazione offline
+
+Il renderer riscrive i riferimenti supportati usando il piano validato.
+Il controllo separato della pubblicazione verifica la revisione della bozza
+e l'hash proposto. Test sintetici per drift e riferimenti residui.
+Nessuna scrittura live. Procedura nella [guida](editorial-local.md).
+
+## Riconciliazione dopo la revisione architetturale
+
+T04 blocca il recupero di intenti ambigui con hash differente e conflitti
+di mapping prima dell'apply. T07 blocca collisioni di ID, target non canonici
+e riferimenti staging residui negli attributi HTML verificati.
+I test sono sintetici. Nessuna verifica live eseguita.
+
+Il percorso critico resta T01/T01a/T01b/T03a e T02a, seguito da T04/T05/T06
+per il perimetro necessario a T07. La presenza dei workflow locali conferma
+la configurazione nel checkout, mentre l'effettiva applicazione dei gate
+GitHub, il metodo di deployment e la custodia richiedono evidenze operative.
+Riusare i riscontri privati pertinenti prima di pianificare nuove verifiche.
+Nessuna autorizzazione a operazioni live deriva dai test offline.

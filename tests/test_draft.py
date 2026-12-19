@@ -8,7 +8,7 @@ import unittest
 
 from camalanca.cli import main
 from camalanca.client import ClientError
-from camalanca.draft import plan_draft
+from camalanca.draft import plan_draft, reconcile_draft
 from camalanca.preview import preview_source
 
 
@@ -31,6 +31,48 @@ class DraftPlanTest(unittest.TestCase):
 
     def write_snapshot(self, *pages):
         self.snapshot.write_text(json.dumps({"pages": pages}), encoding="utf-8")
+
+    def test_reconcile_create_update_and_conflicts(self):
+        self.write_snapshot()
+        create = plan_draft(self.source, self.snapshot)
+        self.assertEqual(reconcile_draft(create, self.snapshot)["state"], "not_applied")
+        self.write_snapshot(self.page)
+        self.assertEqual(reconcile_draft(create, self.snapshot)["state"], "recovered")
+        self.assertEqual(reconcile_draft(plan_draft(self.source, self.snapshot), self.snapshot)["state"], "unchanged")
+        self.write_snapshot({**self.page, "title": "Old title"})
+        update = plan_draft(self.source, self.snapshot)
+        self.assertEqual(reconcile_draft(update, self.snapshot)["state"], "not_applied")
+        self.write_snapshot(self.page)
+        self.assertEqual(reconcile_draft(update, self.snapshot)["state"], "recovered")
+        for page in ({**self.page, "status": "publish"}, {**self.page, "id": 13},
+                     {**self.page, "title": "Unexpected"}):
+            self.write_snapshot(page)
+            with self.assertRaises(ClientError):
+                reconcile_draft(update, self.snapshot)
+        with self.assertRaises(ClientError):
+            reconcile_draft({**update, "proposal_sha256": "0" * 64}, self.snapshot)
+
+    def test_reconcile_cli(self):
+        self.write_snapshot()
+        plan = plan_draft(self.source, self.snapshot)
+        path = self.snapshot.parent / "plan.json"
+        path.write_text(json.dumps({"mode": "offline", "data": plan}), encoding="utf-8")
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            self.assertEqual(main(["draft-reconcile", "--plan", str(path),
+                                   "--snapshot", str(self.snapshot)]), 0)
+        self.assertEqual(json.loads(output.getvalue())["data"]["state"], "not_applied")
+
+    def test_reconcile_rejects_malformed_proposals_even_with_matching_digest(self):
+        self.write_snapshot()
+        plan = plan_draft(self.source, self.snapshot)
+        for changes in ({"type": "../invalid"}, {"title": "bad\nname"}, {"extra": "field"}):
+            proposal = {**plan["proposal"], **changes}
+            encoded = json.dumps(proposal, sort_keys=True, ensure_ascii=True,
+                                 separators=(",", ":")).encode("ascii")
+            altered = {**plan, "proposal": proposal, "proposal_sha256": sha256(encoded).hexdigest()}
+            with self.subTest(changes=changes), self.assertRaises(ClientError):
+                reconcile_draft(altered, self.snapshot)
 
     def test_cli_builds_create_plan_without_changing_inputs(self):
         self.write_snapshot()

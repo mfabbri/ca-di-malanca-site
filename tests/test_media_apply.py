@@ -2,8 +2,9 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
-from camalanca.client import ClientError
+from camalanca.client import ClientError, Target
 from camalanca.media_apply import apply_media_plan
 from camalanca.media_plan import plan_media
 
@@ -28,6 +29,42 @@ class MediaApplyTest(unittest.TestCase):
 
     def write_snapshot(self, media):
         self.snapshot.write_text(json.dumps({"media": media}), encoding="utf-8")
+
+    def test_target_bound_ledger_rejects_another_installation(self):
+        site = "https://example.test/staging"
+        uploader = lambda *_: {"id": 71, "url": "https://example.test/staging/uploads/doc.pdf"}
+        uploader.target = Target(site, site, site + "/wp-json", "https://example.test")
+        plan = plan_media(self.manifest, self.snapshot)
+        apply_media_plan(plan, self.manifest, self.snapshot, self.ledger, uploader=uploader)
+        self.assertEqual(json.loads(self.ledger.read_text())["version"], 2)
+        uploader.target = Target("https://example.test/other", "https://example.test/other",
+                                 "https://example.test/other/wp-json", "https://example.test")
+        with self.assertRaisesRegex(ClientError, "target diverso"):
+            apply_media_plan(plan, self.manifest, self.snapshot, self.ledger, uploader=uploader)
+
+    def test_storage_probe_failure_blocks_upload_and_cleans_up(self):
+        plan = plan_media(self.manifest, self.snapshot)
+        with patch("camalanca.media_apply.os.replace", side_effect=OSError("fixture failure")):
+            with self.assertRaisesRegex(ClientError, "Persistenza atomica"):
+                apply_media_plan(plan, self.manifest, self.snapshot, self.ledger,
+                                 uploader=lambda *_: self.fail("Upload after failed probe"))
+        self.assertEqual(list(self.ledger.parent.iterdir()), [])
+
+    def test_ambiguous_intent_cannot_recover_different_bytes(self):
+        plan = plan_media(self.manifest, self.snapshot)
+        def interrupted(*_):
+            raise TimeoutError()
+        with self.assertRaises(ClientError):
+            apply_media_plan(plan, self.manifest, self.snapshot, self.ledger, uploader=interrupted)
+        original = self.ledger.read_bytes()
+        (self.root / "sample.pdf").write_bytes(b"%PDF-1.7\nDifferent fixture\n")
+        changed = plan_media(self.manifest, self.snapshot)["items"][0]["media"]
+        self.write_snapshot([{k: changed[k] for k in ("source_id", "sha256", "mime", "alt", "caption", "rights", "source")}
+                             | {"id": 72, "url": "https://media.example.test/other.pdf"}])
+        with self.assertRaisesRegex(ClientError, "Hash dell'intento"):
+            apply_media_plan(plan_media(self.manifest, self.snapshot), self.manifest, self.snapshot,
+                             self.ledger, uploader=lambda *_: self.fail("Unexpected upload"))
+        self.assertEqual(self.ledger.read_bytes(), original)
 
     def test_create_persists_mapping_and_audit_and_replay_never_uploads_twice(self):
         plan = plan_media(self.manifest, self.snapshot)

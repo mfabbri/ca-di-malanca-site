@@ -86,6 +86,38 @@ class StagingTest(unittest.TestCase):
         self.assertNotIn("private detail", str(caught.exception))
         self.connect.assert_called_once()
 
+    def test_protected_index_uses_scoped_authentication(self):
+        denied = (401, [("Content-Type", "application/json")],
+                  b'{"code":"rest_not_logged_in"}')
+        connections = self.respond(
+            denied, self.success(self.identity), self.success(self.account),
+            self.success([{"id": 7}]), self.success({"id": 7, "content": {"raw": "fixture"}}),
+        )
+        self.assertEqual(self.verify()["authentication"], "matched")
+        self.assertNotIn("Authorization", connections[0].request.call_args.kwargs["headers"])
+        for connection in connections[1:]:
+            self.assertIn("Authorization", connection.request.call_args.kwargs["headers"])
+        self.assertEqual(self.credentials.call_count, 1)
+
+    def test_protected_index_mismatch_stops_before_account(self):
+        denied = (401, [("Content-Type", "application/json")],
+                  b'{"code":"rest_not_logged_in"}')
+        self.respond(denied, self.success({**self.identity, "home": "https://other.example.test"}))
+        with self.assertRaisesRegex(ClientError, "Identità WordPress"):
+            self.verify()
+        self.assertEqual(self.connect.call_count, 2)
+
+    def test_other_unauthorized_responses_never_load_credentials(self):
+        for headers, body in (([("Content-Type", "text/html")], b"<html>"),
+                              ([("Content-Type", "application/json")], b'{"code":"other"}')):
+            with self.subTest(headers=headers):
+                self.connect.reset_mock()
+                self.respond((401, headers, body))
+                with self.assertRaises(ClientError):
+                    self.verify()
+                self.credentials.assert_not_called()
+                self.connect.assert_called_once()
+
     def test_invalid_credential_pair_stops_before_authentication(self):
         for pair in ("ab", {"a": "b", "c": "d"}, ("a",), ("a", 7)):
             with self.subTest(pair=pair):

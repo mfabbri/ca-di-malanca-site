@@ -1,0 +1,55 @@
+from hashlib import sha256
+import json
+from pathlib import Path
+import struct
+import tempfile
+import unittest
+
+from camalanca.client import ClientError
+from camalanca.digital_twin import check_twin
+from camalanca.mcp import PreviewAdapter
+from camalanca.metrics import compare_editorial_times
+
+
+class OptionalTracksTest(unittest.TestCase):
+    def test_timing_comparison_requires_reviewed_measurements(self):
+        data = {"task_id": "fixture", "manual": [{"seconds": 100, "quality_reviewed": True}],
+                "assisted": [{"seconds": 60, "quality_reviewed": True}]}
+        self.assertEqual(compare_editorial_times(data)["time_saved_percent"], 40)
+        data["assisted"][0]["quality_reviewed"] = False
+        with self.assertRaises(ClientError):
+            compare_editorial_times(data)
+
+    def test_mcp_only_reads_approved_root(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "source.json").write_text(json.dumps({
+                "source_id": "fixture", "slug": "fixture", "title": "Fixture", "type": "mostra",
+                "summary": "Summary", "markdown": "Testo di prova."}), encoding="utf-8")
+            adapter = PreviewAdapter(root)
+            def call(source):
+                return adapter.dispatch({"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                                         "params": {"name": "editorial_preview", "arguments": {"source": source}}})
+            self.assertFalse(call("source.json")["result"]["isError"])
+            self.assertTrue(call("../source.json")["result"]["isError"])
+            self.assertEqual(adapter.dispatch({"jsonrpc": "2.0", "id": 2, "method": "write"})["error"]["code"], -32601)
+
+    def test_glb_checks_hash_size_and_supplied_scale(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "fixture.glb"
+            chunk = json.dumps({"asset": {"version": "2.0"}, "meshes": [{}]}).encode()
+            chunk += b" " * (-len(chunk) % 4)
+            raw = struct.pack("<4sII", b"glTF", 2, 20 + len(chunk)) + struct.pack("<II", len(chunk), 0x4E4F534A) + chunk
+            path.write_bytes(raw)
+            evidence = {"sha256": sha256(raw).hexdigest(), "measured_cm": [224, 137], "tolerance_cm": 1,
+                        "scale_reference": "fixture-scale", "rights_reference": "fixture-rights",
+                        "max_bytes": 1000, "performance_reference": "fixture-budget"}
+            self.assertEqual(check_twin(path, evidence)["visual_validation"], "required")
+            for change in ({"sha256": "0" * 64}, {"measured_cm": [200, 137]}, {"max_bytes": 12},
+                           {"rights_reference": ""}):
+                with self.subTest(change=change), self.assertRaises(ClientError):
+                    check_twin(path, dict(evidence, **change))
+
+
+if __name__ == "__main__":
+    unittest.main()

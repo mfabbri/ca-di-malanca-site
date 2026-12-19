@@ -14,12 +14,12 @@
 - WP-CLI: `D:\tools\wp-cli\wp-cli.phar`
 - WordPress: `D:\xampp\htdocs\ca-di-malanca`
 
-## Checkout e installazione: confini verificati in T00
+## Checkout e installazione
 
-- Checkout Git: `D:\xampp\htdocs\ca-di-malanca-site`; `wp-includes/version.php` assente.
+- Checkout Git corrente: ricavare la root con `git rev-parse --show-toplevel`. La precedente copia `D:\xampp\htdocs\ca-di-malanca-site` non risultava un repository Git nel controllo della sessione corrente.
 - Installazione locale documentata: `D:\xampp\htdocs\ca-di-malanca`; `wp-includes/version.php` presente al controllo del 05/12/2026.
 - Non dedurre sincronizzazione o collegamenti del child theme fra le due cartelle. Non copiare file o usare symlink senza un piano richiesto. `git` opera nel checkout; WP-CLI usa `--path` dell'installazione, mai la root Git per supposizione.
-- Questi controlli di esistenza non dimostrano raggiungibilità DB, versione attuale o stato operativo. Nessun avvio servizio o comando WordPress eseguito in T00. PHP/WP-CLI sotto sono strumenti storicamente rilevati; futura CLI REST descritta in `cli-editoriale.md`.
+- Questi controlli di esistenza non dimostrano raggiungibilità DB, versione attuale o stato operativo. PHP/WP-CLI sotto sono strumenti storicamente rilevati. La CLI REST del progetto è descritta in `cli-editoriale.md`.
 
 ## Avvio manuale quando serve lavorare sul sito
 

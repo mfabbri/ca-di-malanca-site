@@ -4,7 +4,6 @@ This module does not perform I/O at import time and is not wired to the CLI.
 Constructing the uploader is inert; the first call verifies the configured
 WordPress identity and the authenticated account's ``upload_files`` capability.
 """
-from base64 import b64encode
 from http.client import HTTPException, HTTPSConnection
 import json
 import re
@@ -13,6 +12,7 @@ from uuid import uuid4
 
 from .client import ClientError, Target, unique_object
 from .media_metadata import media_description
+from .staging import _basic_authorization, _ProtectedIndex
 
 
 _MAX_RESPONSE = 1_000_000
@@ -61,6 +61,12 @@ class WordPressMediaUploader:
             raw = response.read(_MAX_RESPONSE + 1)
             if len(raw) > _MAX_RESPONSE:
                 raise ClientError("Risposta REST oltre il limite.")
+            if status == 401 and method == "GET" and route == "/" and not self._authorization:
+                types = [v for k, v in response.getheaders() if k.lower() == "content-type"]
+                if len(types) == 1 and types[0].partition(";")[0].strip().lower() == "application/json":
+                    error = json.loads(raw.decode("utf-8"), object_pairs_hook=unique_object)
+                    if isinstance(error, dict) and error.get("code") == "rest_not_logged_in":
+                        raise _ProtectedIndex("Indice REST richiede autenticazione.")
             if status < 200 or status >= 300:
                 raise ClientError(f"Errore REST HTTP {status}.")
             content_type_header = [v for k, v in response.getheaders()
@@ -83,7 +89,30 @@ class WordPressMediaUploader:
     def _verify_account(self):
         if self._verified:
             return
-        index = self._request("GET", "/")
+        try:
+            self._verify_account_impl()
+        finally:
+            if not self._verified:
+                self._authorization = None
+
+    def _load_authorization(self):
+        try:
+            pair = self.credentials()
+        except Exception:
+            raise ClientError("Lettura della credenziale media non riuscita.") from None
+        if type(pair) not in (tuple, list) or len(pair) != 2:
+            raise ClientError("Credenziale media non valida.")
+        username, password = pair
+        self._authorization = _basic_authorization(username, password)
+        return username
+
+    def _verify_account_impl(self):
+        username = None
+        try:
+            index = self._request("GET", "/")
+        except _ProtectedIndex:
+            username = self._load_authorization()
+            index = self._request("GET", "/")
         try:
             if (not isinstance(index, dict) or index.get("url", "").rstrip("/") != self.target.wordpress_url
                     or index.get("home", "").rstrip("/") != self.target.home_url
@@ -91,19 +120,8 @@ class WordPressMediaUploader:
                 raise ValueError()
         except (AttributeError, TypeError, ValueError):
             raise ClientError("Identità WordPress media non verificata.") from None
-        try:
-            pair = self.credentials()
-        except Exception:
-            raise ClientError("Lettura della credenziale media non riuscita.") from None
-        if (type(pair) not in (tuple, list) or len(pair) != 2
-                or not isinstance(pair[0], str) or not pair[0] or ":" in pair[0]
-                or not isinstance(pair[1], str)):
-            raise ClientError("Credenziale media non valida.")
-        username, password = pair
-        password = password.replace(" ", "")
-        if not password or not password.isascii() or not password.isalnum():
-            raise ClientError("Password applicazione media non valida.")
-        self._authorization = "Basic " + b64encode(f"{username}:{password}".encode("utf-8")).decode("ascii")
+        if username is None:
+            username = self._load_authorization()
         account = self._request("GET", "/wp/v2/users/me", query={
             "context": "edit", "_fields": "username,capabilities",
         })
