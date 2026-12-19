@@ -107,10 +107,12 @@ function cdm_draft_read_plan($path) {
     $plan = $envelope['data'] ?? null;
     $proposal = $plan['proposal'] ?? null;
     if (($envelope['mode'] ?? null) !== 'offline' || !is_array($plan) || !is_array($proposal)
+        || count($plan) !== 5
         || count($proposal) !== 7
         || !in_array($plan['action'] ?? null, array('create', 'update', 'unchanged'), true)
         || !array_key_exists('page_id', $plan)
         || ($plan['page_id'] !== null && (!is_int($plan['page_id']) || $plan['page_id'] < 1))
+        || (($plan['action'] === 'create') !== ($plan['page_id'] === null))
         || ($proposal['status'] ?? null) !== 'draft'
         || !is_string($proposal['source_id'] ?? null)
         || !preg_match('/\A[a-z0-9][a-z0-9._-]{0,79}\z/', $proposal['source_id'])
@@ -119,6 +121,7 @@ function cdm_draft_read_plan($path) {
         || !is_string($proposal['type'] ?? null) || strlen($proposal['type']) > 80
         || !preg_match('/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/', $proposal['type'])
         || !is_string($proposal['title'] ?? null) || trim($proposal['title']) === ''
+        || !preg_match('/\A[^\r\n\x00]{1,200}\z/u', $proposal['title'])
         || !is_string($proposal['content'] ?? null) || trim($proposal['content']) === ''
         || !is_string($plan['snapshot_sha256'] ?? null)
         || !preg_match('/\A[0-9a-f]{64}\z/', $plan['snapshot_sha256'])

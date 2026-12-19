@@ -47,6 +47,7 @@ def _load(path, target):
                 raise ValueError()
             ids.add(page)
         operations = set()
+        unresolved = set()
         for item in data["audit"]:
             if (not isinstance(item, dict) or set(item) != {"operation", "source_id", "plan_sha256", "actor", "state", "timestamp"}
                     or not re.fullmatch(r"[0-9a-f]{32}", item["operation"]) or item["operation"] in operations
@@ -57,6 +58,13 @@ def _load(path, target):
                     or not isinstance(item["timestamp"], str)):
                 raise ValueError()
             operations.add(item["operation"])
+            source = item["source_id"]
+            if item["state"] in ("pending", "ambiguous"):
+                if source in unresolved:
+                    raise ValueError()
+                unresolved.add(source)
+            if item["state"] == "recovered" and source not in data["mappings"]:
+                raise ValueError()
         return data
     except (OSError, ValueError, TypeError, KeyError, RecursionError):
         raise ClientError("Journal bozze non valido o associato a un altro target.") from None

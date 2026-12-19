@@ -71,7 +71,15 @@ def _staging_reference(url, target):
             return False
         if (parts.port or 443) != (base.port or 443):
             return False
-        path = posixpath.normpath("/" + unquote(parts.path).lstrip("/"))
+        path = parts.path
+        for _ in range(5):
+            decoded = unquote(path)
+            if decoded == path:
+                break
+            path = decoded
+        else:
+            raise ClientError("URL nel contenuto non valido.")
+        path = posixpath.normpath("/" + path.replace("\\", "/").lstrip("/"))
         root = posixpath.normpath("/" + unquote(base.path).lstrip("/")).rstrip("/")
         return path == root or path.startswith(root + "/")
     except (ValueError, TypeError):

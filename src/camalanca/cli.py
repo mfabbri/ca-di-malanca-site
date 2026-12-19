@@ -6,7 +6,8 @@ from pathlib import Path
 import sys
 
 from .client import Client, ClientError, FixtureTransport, load_target, read_json
-from .draft import plan_draft, reconcile_draft
+from .draft import diff_draft, plan_draft, plan_draft_batch, reconcile_draft, reconcile_draft_batch
+from .draft_inventory import load_draft_inventory
 from .digital_twin import check_twin
 from .metrics import compare_editorial_times
 from .media import check_media
@@ -86,9 +87,22 @@ def main(argv=None):
     draft.add_argument("--snapshot", required=True, type=Path)
     draft.add_argument("--dry-run", action="store_true", required=True)
     draft.add_argument("--media-plan", type=Path)
-    draft_reconcile = commands.add_parser("draft-reconcile", help="Riconcilia una bozza offline")
-    draft_reconcile.add_argument("--plan", required=True, type=Path)
-    draft_reconcile.add_argument("--snapshot", required=True, type=Path)
+    for name in ("draft-reconcile", "draft-diff"):
+        command = commands.add_parser(name, help="Confronta un piano bozza offline")
+        command.add_argument("--plan", required=True, type=Path)
+        command.add_argument("--snapshot", required=True, type=Path)
+    batch = commands.add_parser("draft-batch", help="Pianifica più bozze senza scritture")
+    batch.add_argument("--source", action="append", required=True, type=Path)
+    batch.add_argument("--snapshot", required=True, type=Path)
+    batch.add_argument("--dry-run", action="store_true", required=True)
+    batch.add_argument("--media-plan", type=Path)
+    batch_check = commands.add_parser("draft-batch-reconcile", help="Riconcilia un lotto offline")
+    for field in ("plan", "baseline", "snapshot"):
+        batch_check.add_argument("--" + field, required=True, type=Path)
+    draft_inventory = commands.add_parser("draft-inventory", help="Converte un export REST di pagine offline")
+    draft_inventory.add_argument("--export", required=True, type=Path)
+    draft_inventory.add_argument("--identities", required=True, type=Path)
+    draft_inventory.add_argument("--target", required=True)
     release = commands.add_parser("release-check", help="Valida un manifest di rilascio offline")
     release.add_argument("manifest", type=Path)
     pilot = commands.add_parser("pilot-check", help="Verifica riferimenti di revisione del pilota offline")
@@ -186,14 +200,30 @@ def main(argv=None):
             except (OSError, ValueError, UnicodeError, RecursionError):
                 raise ClientError("Evidenze di promozione non leggibili.") from None
             data = plan_promotion(release["manifest"], staging, production, approval)
-        elif args.command == "draft-reconcile":
+        elif args.command == "draft-inventory":
+            data = load_draft_inventory(args.export, args.identities, target=args.target)
+            print(json.dumps(data, ensure_ascii=True, indent=2))
+            return 0
+        elif args.command == "draft-batch":
+            media_plan = _read_media_plan(args.media_plan) if args.media_plan else None
+            data = plan_draft_batch(args.source, args.snapshot, media_plan=media_plan)
+        elif args.command == "draft-batch-reconcile":
+            try:
+                envelope = read_json(args.plan, 10_000_000)
+                if not isinstance(envelope, dict) or envelope.get("mode") != "offline":
+                    raise ValueError()
+            except (OSError, ValueError, UnicodeError, RecursionError):
+                raise ClientError("Lotto bozze non leggibile.") from None
+            data = reconcile_draft_batch(envelope.get("data"), args.baseline, args.snapshot)
+        elif args.command in ("draft-reconcile", "draft-diff"):
             try:
                 envelope = read_json(args.plan, 1_000_000)
                 if not isinstance(envelope, dict) or envelope.get("mode") != "offline":
                     raise ValueError()
             except (OSError, ValueError, UnicodeError, RecursionError):
                 raise ClientError("Piano bozza non leggibile.") from None
-            data = reconcile_draft(envelope.get("data"), args.snapshot)
+            compare = diff_draft if args.command == "draft-diff" else reconcile_draft
+            data = compare(envelope.get("data"), args.snapshot)
         elif args.command == "draft":
             media_plan = _read_media_plan(args.media_plan) if args.media_plan else None
             data = plan_draft(args.source, args.snapshot, media_plan=media_plan)
