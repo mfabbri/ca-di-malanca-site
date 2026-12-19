@@ -4,11 +4,19 @@ import json
 from pathlib import Path
 import sys
 
-from .client import Client, ClientError, FixtureTransport, load_target
-from .draft import plan_draft
+from .client import Client, ClientError, FixtureTransport, load_target, read_json
+from .draft import plan_draft, reconcile_draft
+from .digital_twin import check_twin
+from .metrics import compare_editorial_times
 from .media import check_media
+from .media_inventory import load_inventory
 from .media_plan import plan_media, reconcile_media
 from .preview import preview_source
+from .pilot import pilot_readiness
+from .release import load_release, plan_promotion
+from .references import publication_check, rewrite_release
+from .staging import verify_staging_identity
+from .staging_session import load_staging_session
 
 
 def _read_media_plan(path):
@@ -44,6 +52,10 @@ def main(argv=None):
     get = pages.add_parser("get")
     get.add_argument("id", type=int)
     options(get)
+    staging_check = commands.add_parser("staging-check", help="Verifica sito e account staging con GET esplicite")
+    staging_check.add_argument("--session-index", required=True, type=Path)
+    staging_check.add_argument("--expected-site", required=True, help="Base HTTPS staging verificata indipendentemente")
+    staging_check.add_argument("--live", required=True, action="store_true", help="Autorizza il controllo HTTPS di sola lettura")
     media = commands.add_parser("media").add_subparsers(dest="operation", required=True)
     check = media.add_parser("check", help="Controlla un lotto di media locali")
     check.add_argument("manifest", type=Path)
@@ -54,6 +66,10 @@ def main(argv=None):
     media_reconcile = media.add_parser("reconcile", help="Riconcilia un piano media con uno snapshot osservato")
     media_reconcile.add_argument("--plan", required=True, type=Path)
     media_reconcile.add_argument("--snapshot", required=True, type=Path)
+    inventory = media.add_parser("inventory", help="Converte un export REST completo in snapshot locale")
+    inventory.add_argument("--export", required=True, type=Path)
+    inventory.add_argument("--expected", required=True, type=Path)
+    inventory.add_argument("--origin", required=True)
     preview = commands.add_parser("preview", help="Genera una preview editoriale locale")
     preview.add_argument("source", type=Path)
     preview.add_argument("--format", choices=("json", "html"), default="json")
@@ -63,21 +79,108 @@ def main(argv=None):
     draft.add_argument("--snapshot", required=True, type=Path)
     draft.add_argument("--dry-run", action="store_true", required=True)
     draft.add_argument("--media-plan", type=Path)
+    draft_reconcile = commands.add_parser("draft-reconcile", help="Riconcilia una bozza offline")
+    draft_reconcile.add_argument("--plan", required=True, type=Path)
+    draft_reconcile.add_argument("--snapshot", required=True, type=Path)
+    release = commands.add_parser("release-check", help="Valida un manifest di rilascio offline")
+    release.add_argument("manifest", type=Path)
+    pilot = commands.add_parser("pilot-check", help="Verifica riferimenti di revisione del pilota offline")
+    pilot.add_argument("manifest", type=Path)
+    pilot.add_argument("--review", required=True, type=Path)
+    timing = commands.add_parser("timing-compare", help="Confronta misure editoriali fornite offline")
+    timing.add_argument("observations", type=Path)
+    twin = commands.add_parser("twin-check", help="Controlla un modello GLB e le evidenze fornite")
+    twin.add_argument("model", type=Path)
+    twin.add_argument("--evidence", required=True, type=Path)
+    promote = commands.add_parser("promote-plan", help="Pianifica una promozione senza scritture")
+    promote.add_argument("manifest", type=Path)
+    promote.add_argument("--staging", required=True, type=Path)
+    promote.add_argument("--production", required=True, type=Path)
+    promote.add_argument("--approval", required=True, type=Path)
+    promote.add_argument("--dry-run", action="store_true", required=True)
+    for name in ("release-render", "publish-check"):
+        command = commands.add_parser(name, help="Verifica rilascio offline senza scritture")
+        command.add_argument("manifest", type=Path)
+        for field in ("staging", "production", "approval", "content", "links"):
+            command.add_argument("--" + field, required=True, type=Path)
+        if name == "publish-check":
+            command.add_argument("--draft", required=True, type=Path)
+            command.add_argument("--publication-approval", required=True, type=Path)
     args = parser.parse_args(argv)
     try:
-        if args.command == "preview":
+        if args.command == "staging-check":
+            target, credentials = load_staging_session(args.session_index, args.expected_site)
+            data = verify_staging_identity(target, credentials)
+        elif args.command == "preview":
             media_plan = _read_media_plan(args.media_plan) if args.media_plan else None
             data = preview_source(args.source, html=args.format == "html", media_plan=media_plan)
             if args.format == "html":
                 print(data)
                 return 0
         elif args.command == "media":
-            if args.operation == "check":
+            if args.operation == "inventory":
+                data = load_inventory(args.export, args.expected, origin=args.origin)
+                print(json.dumps(data, ensure_ascii=True, indent=2))
+                return 0
+            elif args.operation == "check":
                 data = check_media(args.manifest)
             elif args.operation == "plan":
                 data = plan_media(args.manifest, args.snapshot)
             else:
                 data = reconcile_media(_read_media_plan(args.plan), args.snapshot)
+        elif args.command in ("release-render", "publish-check"):
+            manifest = load_release(args.manifest)["manifest"]
+            try:
+                staging = read_json(args.staging, 1_000_000)
+                production = read_json(args.production, 2_000_000)
+                approval = read_json(args.approval, 64_000)
+                links = read_json(args.links, 1_000_000)
+                with args.content.open("rb") as stream:
+                    raw = stream.read(1_000_001)
+                if len(raw) > 1_000_000:
+                    raise ValueError()
+                content = raw.decode("utf-8")
+                if args.command == "publish-check":
+                    draft = read_json(args.draft, 64_000)
+                    publication = read_json(args.publication_approval, 64_000)
+            except (OSError, ValueError, UnicodeError, RecursionError):
+                raise ClientError("Evidenze di rilascio non leggibili.") from None
+            if args.command == "publish-check":
+                data = publication_check(manifest, staging, production, approval, content, links, draft, publication)
+            else:
+                data = rewrite_release(manifest, staging, production, approval, content, links)
+        elif args.command == "release-check":
+            data = load_release(args.manifest)
+        elif args.command == "pilot-check":
+            try:
+                review = read_json(args.review, 64_000)
+            except (OSError, ValueError, UnicodeError, RecursionError):
+                raise ClientError("Revisioni del pilota non leggibili.") from None
+            data = pilot_readiness(load_release(args.manifest)["manifest"], review)
+        elif args.command in ("timing-compare", "twin-check"):
+            try:
+                path = args.observations if args.command == "timing-compare" else args.evidence
+                evidence = read_json(path, 64_000)
+            except (OSError, ValueError, UnicodeError, RecursionError):
+                raise ClientError("Evidenze locali non leggibili.") from None
+            data = compare_editorial_times(evidence) if args.command == "timing-compare" else check_twin(args.model, evidence)
+        elif args.command == "promote-plan":
+            release = load_release(args.manifest)
+            try:
+                staging = read_json(args.staging, 1_000_000)
+                production = read_json(args.production, 2_000_000)
+                approval = read_json(args.approval, 64_000)
+            except (OSError, ValueError, UnicodeError, RecursionError):
+                raise ClientError("Evidenze di promozione non leggibili.") from None
+            data = plan_promotion(release["manifest"], staging, production, approval)
+        elif args.command == "draft-reconcile":
+            try:
+                envelope = read_json(args.plan, 1_000_000)
+                if not isinstance(envelope, dict) or envelope.get("mode") != "offline":
+                    raise ValueError()
+            except (OSError, ValueError, UnicodeError, RecursionError):
+                raise ClientError("Piano bozza non leggibile.") from None
+            data = reconcile_draft(envelope.get("data"), args.snapshot)
         elif args.command == "draft":
             media_plan = _read_media_plan(args.media_plan) if args.media_plan else None
             data = plan_draft(args.source, args.snapshot, media_plan=media_plan)
@@ -90,7 +193,8 @@ def main(argv=None):
                 data = client.pages_list()
             else:
                 data = client.pages_get(args.id)
-        print(json.dumps({"mode": "offline", "data": data}, ensure_ascii=True, indent=2))
+        mode = "live_read_only" if args.command == "staging-check" else "offline"
+        print(json.dumps({"mode": mode, "data": data}, ensure_ascii=True, indent=2))
         return 0
     except ClientError as error:
         print(f"camalanca: {error}", file=sys.stderr)

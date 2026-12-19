@@ -11,12 +11,31 @@ from .client import Client, ClientError, Response, Target, bounded_int, unique_o
 _MAX_JSON_BYTES = 2_000_000
 
 
+class _ProtectedIndex(ClientError):
+    """WordPress richiede autenticazione per la discovery staging."""
+
+
+def _basic_authorization(username, password):
+    if (not isinstance(username, str) or not username or re.search(r"[:\r\n]", username)
+            or not isinstance(password, str)):
+        raise ClientError("Credenziale staging non valida.")
+    password = re.sub(r"\s", "", password)
+    if not password or not password.isascii() or not password.isalnum():
+        raise ClientError("Password applicazione staging non valida.")
+    try:
+        encoded = b64encode(f"{username}:{password}".encode("utf-8")).decode("ascii")
+    except UnicodeError:
+        raise ClientError("Credenziale staging non valida.") from None
+    return f"Basic {encoded}"
+
+
 class _StagingTransport:
     def __init__(self, target, connect):
         self.target = target
         self.parts = urlsplit(target.wordpress_url)
         self.connect = connect
         self.authorization = None
+        self.index_authorization = None
 
     def get(self, url, *, timeout):
         root = self.target.rest_url
@@ -24,23 +43,19 @@ class _StagingTransport:
             raise ClientError("Destinazione fuori dal target staging.")
         route, _, query = url[len(root):].partition("?")
         if route == "/" and not query:
-            return self._request(url, route, {"_fields": "url,home,namespaces"}, timeout)
+            response = self._request(url, route, {"_fields": "url,home,namespaces"}, timeout,
+                                     self.index_authorization)
+            if (self.index_authorization is None and response.status == 401
+                    and isinstance(response.body, dict)
+                    and response.body.get("code") == "rest_not_logged_in"):
+                raise _ProtectedIndex("Indice REST richiede autenticazione.")
+            return response
         if self.authorization is None or not re.fullmatch(r"/wp/v2/pages(?:/[1-9][0-9]*)?", route):
             raise ClientError("Lettura fuori perimetro o account staging non verificato.")
         return self._request(url, route, dict(parse_qsl(query)), timeout, self.authorization)
 
     def verify_account(self, username, password):
-        if (not isinstance(username, str) or not username or ":" in username
-                or not isinstance(password, str)):
-            raise ClientError("Credenziale staging non valida.")
-        password = password.replace(" ", "")
-        if not password or not password.isascii() or not password.isalnum():
-            raise ClientError("Password applicazione staging non valida.")
-        try:
-            encoded = b64encode(f"{username}:{password}".encode("utf-8")).decode("ascii")
-        except UnicodeError:
-            raise ClientError("Credenziale staging non valida.") from None
-        authorization = f"Basic {encoded}"
+        authorization = _basic_authorization(username, password)
         route = "/wp/v2/users/me"
         result = self._request(
             self.target.rest_url + route, route,
@@ -68,7 +83,7 @@ class _StagingTransport:
             status = response.status
             if 300 <= status < 400:
                 raise ClientError("Redirect staging rifiutato.")
-            if status != 200:
+            if status != 200 and not (status == 401 and route == "/" and authorization is None):
                 return Response(status, {}, None, url)
             result_headers = {}
             for key, value in response.getheaders():
@@ -79,6 +94,8 @@ class _StagingTransport:
                     raise ClientError("Header HTTP duplicati o ambigui.")
                 result_headers[key] = value
             if result_headers.get("content-type", "").partition(";")[0].strip().lower() != "application/json":
+                if status == 401:
+                    return Response(status, {}, None, url)
                 raise ClientError("Risposta staging non JSON.")
             body = response.read(_MAX_JSON_BYTES + 1)
             if len(body) > _MAX_JSON_BYTES:
@@ -102,18 +119,16 @@ class _StagingTransport:
                     pass
 
 
-def verify_staging(target, page_id, credentials, *, connect=HTTPSConnection):
-    """Verifica il target staging autorizzato e restituisce soli esiti redatti.
-
-    Il chiamante seleziona il Target da configurazione fidata, verifica i gate
-    esterni e fornisce una funzione che legge la credenziale dalla custodia.
-    """
+def _verified_staging(target, credentials, connect):
     if not isinstance(target, Target):
         raise ClientError("Configurazione del target staging non valida.")
-    bounded_int(page_id, "page_id", 2**63 - 1)
     transport = _StagingTransport(target, connect)
     client = Client(target, transport)
-    client.doctor()
+    protected_index = False
+    try:
+        client.doctor()
+    except _ProtectedIndex:
+        protected_index = True
     try:
         pair = credentials()
     except Exception:
@@ -121,7 +136,26 @@ def verify_staging(target, page_id, credentials, *, connect=HTTPSConnection):
     if type(pair) not in (tuple, list) or len(pair) != 2:
         raise ClientError("Credenziale staging non valida.")
     username, password = pair
+    if protected_index:
+        # Target valida origine e percorso prima di qualsiasi invio. L'indice
+        # autenticato deve ancora confermare url/home prima delle letture seguenti.
+        transport.index_authorization = _basic_authorization(username, password)
+        client.doctor()
+        transport.index_authorization = None
     transport.verify_account(username, password)
+    return client
+
+
+def verify_staging_identity(target, credentials, *, connect=HTTPSConnection):
+    """Verifica sito e capability senza leggere contenuti editoriali."""
+    _verified_staging(target, credentials, connect)
+    return {"identity": "matched", "authentication": "matched", "edit_pages": True}
+
+
+def verify_staging(target, page_id, credentials, *, connect=HTTPSConnection):
+    """Verifica anche una pagina esplicitamente autorizzata, in sola lettura."""
+    bounded_int(page_id, "page_id", 2**63 - 1)
+    client = _verified_staging(target, credentials, connect)
     sample = client._get("/wp/v2/pages", {
         "context": "edit", "per_page": 1, "page": 1, "_fields": "id",
     }).body

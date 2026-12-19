@@ -33,3 +33,36 @@ Verify theme/plugin/runtime parity, protected mobile preview, REST access, effec
 Never push staging DB to production or restore the whole shared DB as a routine staging rollback. Refresh/recovery must be scoped to verified staging data/files and preserve work in review. New accounts, rotations, cloning, migrations, purchases or configuration changes require specific authorization; a documentation or GET request grants none of them. Provider only for a concrete missing capability or fault outside available operator access.
 
 T03 offline uses synthetic fixtures and mocked HTTP; T03a requires T01b and live-test consent. T02a and durable audit/mapping remain gates before writes. Publication/promotions require their own revision-bound approvals. See [deployment contract](deployment.md) and the authoritative [roadmap](roadmap.md).
+
+## Diagnosi del trasporto Codex e Work
+
+Le impostazioni di rete dipendono dall'ambiente che esegue il comando.
+`sandbox_workspace_write.network_access` in `config.toml` configura il
+profilo locale Codex. L'accesso alla rete di Work ha controlli separati in
+Impostazioni > Controlli dati. Le policy effettive possono imporre ulteriori
+limiti. Una preferenza abilitata non dimostra che il singolo processo abbia
+accesso alla rete. Vedere la [documentazione OpenAI](https://learn.chatgpt.com/docs/sandboxing).
+
+In caso di errore verificare una sola volta il flag di processo
+`CODEX_SANDBOX_NETWORK_DISABLED` e distinguere risoluzione DNS, HTTPS,
+identità REST e autenticazione. Il flag è un indizio del contesto di esecuzione.
+Non modificarlo per tentare di superare le restrizioni. Un sito visibile dal
+telefono conferma la raggiungibilità dal telefono, senza attestare l'accesso
+REST dal runtime.
+
+Se Work mostra la rete abilitata e il processo resta limitato, registrare il
+disallineamento senza ripetere richieste identiche. Terminata l'esecuzione,
+provare una nuova sessione sullo stesso progetto. In alternativa usare Codex
+CLI locale con il profilo autorizzato. Verificare la destinazione HTTPS esatta
+contro il target staging registrato e l'assenza di redirect. Se la discovery
+anonima risponde `401 rest_not_logged_in`, seguire il controllo autenticato
+circoscritto nel [playbook REST](../.codex/playbooks/wordpress-rest-sola-lettura.md).
+Il controllo verifica `url`/`home` e `users/me`. Riutilizzare la credenziale
+custodita entro il consenso vigente. Non stampare credenziali, percorsi privati
+o risposte integrali.
+Se persiste il limite, segnalare al supporto la discrepanza fra impostazione
+e runtime. Non è accertato quale livello imponga la restrizione.
+
+Il vincolo SQL condiviso D17 resta separato dalla raggiungibilità REST.
+Per le verifiche di isolamento riusare il rapporto privato indicizzato tramite
+`CDM_SESSION_INDEX`. Un accesso REST riuscito non dimostra isolamento SQL.

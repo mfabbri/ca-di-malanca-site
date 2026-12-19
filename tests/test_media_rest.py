@@ -69,6 +69,27 @@ class WordPressMediaUploaderTest(unittest.TestCase):
             self.uploader(b"data", {"filename": "doc.pdf", "mime": "application/pdf"})
         self.assertEqual(self.connect.call_count, 1)
 
+    def test_protected_index_requires_identity_before_any_upload(self):
+        connections = self.respond(
+            (401, {"code": "rest_not_logged_in"}, "application/json"),
+            (200, self.identity, "application/json"), (200, self.account, "application/json"),
+            (201, {"id": 71, "source_url": "https://staging.example.test/uploads/doc.pdf"},
+             "application/json"),
+        )
+        self.uploader(b"data", {"filename": "doc.pdf", "mime": "application/pdf"})
+        requests = [connection.request.call_args for connection in connections]
+        self.assertNotIn("Authorization", requests[0].kwargs["headers"])
+        self.assertTrue(all("Authorization" in request.kwargs["headers"] for request in requests[1:]))
+        self.assertEqual([request.args[0] for request in requests], ["GET", "GET", "GET", "POST"])
+
+    def test_protected_index_mismatch_clears_credentials_and_never_posts(self):
+        self.respond((401, {"code": "rest_not_logged_in"}, "application/json"),
+                     (200, {**self.identity, "home": "https://other.example.test"}, "application/json"))
+        with self.assertRaisesRegex(ClientError, "Identità WordPress"):
+            self.uploader(b"data", {"filename": "doc.pdf", "mime": "application/pdf"})
+        self.assertEqual(self.connect.call_count, 2)
+        self.assertIsNone(self.uploader._authorization)
+
     def test_missing_upload_capability_stops_before_post(self):
         self.respond((200, self.identity, "application/json"),
                      (200, {"username": "reviewer", "capabilities": {"upload_files": 1}},

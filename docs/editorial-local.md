@@ -8,6 +8,12 @@ La CLI accetta `preview fonte.json` per generare blocchi Gutenberg oppure HTML c
 
 Il servizio `camalanca.media_apply.apply_media_plan` consuma il piano esistente e richiede un uploader esplicito iniettato dal chiamante; non contiene trasporto HTTP o credenziali e non è esposto dalla CLI. Prima dell'upload riapre e ricontrolla i byte, poi persiste mapping e audit JSON atomici in un percorso privato fuori dal checkout. Una risposta incerta resta marcata come ambigua e blocca retry automatici; un piano successivo basato su uno snapshot aggiornato può chiudere l'intent come recuperato soltanto quando identità, hash e metadati corrispondono. I test usano soltanto uploader sintetici. Nessuna scrittura live è stata eseguita; il percorso ledger va scelto e protetto dall'operatore prima di un'integrazione reale.
 
+Prima dell'apply il servizio verifica nella directory del ledger scrittura,
+sincronizzazione, sostituzione atomica e rilettura di un file temporaneo.
+Un errore blocca l'upload. La prova non certifica ACL, backup o recuperabilità
+del supporto. Su Windows la custodia effettiva richiede verifica separata
+dei permessi della directory da parte dell'operatore.
+
 Conservare piani, snapshot, mapping, audit e rapporti con dati reali in sede privata.
 
 `draft fonte.json --snapshot stato.json --dry-run` produce un piano per una bozza sulla base di un'istantanea esplicita. Lo snapshot contiene `pages`, con `id`, `source_id`, `slug`, `title`, `status` e `content_sha256`. La completezza e l'attualità dell'istantanea sono necessarie per interpretare il piano.
@@ -19,3 +25,74 @@ Il bridge WP-CLI `scripts/editorial/local-draft.php` accetta `snapshot` o `apply
 `camalanca.media_metadata.media_description` genera il marcatore CDM1 nella descrizione dell'allegato, associando identità, hash dichiarato e metadati editoriali. La fonte resta nel manifest privato. L'uploader lo usa quando riceve l'identità dal piano.
 
 `attachment_snapshot` converte record REST autenticati in formato snapshot usando i metadati attesi dal manifest privato. Richiede descrizione e didascalia raw, alt, MIME e URL HTTPS della stessa origine. Rifiuta duplicati e divergenze. Il marcatore verifica la coerenza dei metadati dichiarati e non prova l'hash dei byte sul server. L'inventario completo, la conservazione dei metadati da WordPress e la custodia del ledger richiedono verifica sul backend autorizzato. Nessun comando live è esposto.
+
+## Importazione offline dell'inventario T04
+
+`media inventory --export export.json --expected expected.json --origin https://staging.example.test`
+produce su standard output lo snapshot utilizzabile da `media plan` e `media reconcile`.
+L'export contiene `origin`, `per_page` e `pages`. Ogni pagina contiene
+`page`, `total`, `total_pages` e `records`. I totali provengono dagli header
+WordPress e i record dalla risposta REST con `context=edit`. Per una raccolta
+vuota si conserva la prima risposta con `total_pages=0`. L'elenco atteso
+contiene oggetti con `source_id`, `sha256`, `mime`, `alt`, `caption`,
+`rights` e `source`.
+
+Il controllo richiede pagine consecutive, totali coerenti e ID univoci.
+Verifica origine e metadati degli allegati gestiti. La completezza rispetto
+agli allegati visibili dipende dai totali e dai permessi dell'export fornito.
+Il comando non contatta WordPress e non certifica l'identità della sessione
+o i byte remoti. Conservare export, metadati e output reali fuori dal checkout.
+
+## Riconciliazione bozze T05
+
+`draft-reconcile --plan piano.json --snapshot dopo.json` confronta il piano
+offline con un nuovo inventario. Restituisce `not_applied` se lo snapshot è
+invariato, `recovered` se la bozza corrisponde alla proposta o `unchanged`
+per una proposta già identica. Identità, slug, stato o contenuto in conflitto
+richiedono revisione. Il risultato non autorizza un retry.
+
+## Manifest e piano di promozione T07
+
+`release-check manifest.json` valida e normalizza il manifest e restituisce
+il digest canonico. I campi richiesti sono `source_id`, `slug`,
+`staging_target`, `production_target`, `revision`, `content_sha256`,
+`source_commit`, `renderer_version`, `theme_version`, `media`, `parent`
+e `links`. Ogni media contiene `source_id`, `sha256`, `staging_id`,
+`alt`, `caption`, `rights` e `source`. Il genitore può essere null.
+
+`promote-plan manifest.json --staging staging.json --production production.json --approval approval.json --dry-run`
+confronta osservazioni fornite dal chiamante. Lo staging contiene `target`,
+`source_id`, `revision`, `content_sha256`. L'approvazione contiene
+`manifest_sha256`, `revision`, `target`, `approver`. La produzione
+contiene `target`, `pages` e `media`. Le pagine hanno `source_id`,
+`id`, `slug`, `status`, i media hanno `source_id`, `id`, `sha256`, `url`.
+I riferimenti di pagina devono essere pubblicati e i media già disponibili
+con hash corrispondente. Una pagina esistente blocca il piano.
+
+Il piano propone una nuova bozza e restituisce i mapping per la futura
+riscrittura dei riferimenti. Il digest verifica coerenza dei dati forniti,
+senza autenticare il revisore o certificare la freschezza degli inventari.
+Acquisizione delle evidenze, riscrittura effettiva dei blocchi, audit durevole,
+verifica del rendering e pubblicazione restano gate separati.
+
+## Riscrittura e verifica pubblicazione T07
+
+`release-render` riceve manifest e i file `--staging`, `--production`,
+`--approval`, `--content` (testo Gutenberg UTF-8) e `--links` (lista JSON).
+Ogni collegamento contiene `source_id`, `production_id`, `staging_url` e
+`production_url`. Gli URL devono appartenere ai rispettivi target.
+Il comando verifica l'hash del contenuto, riscrive i blocchi immagine nel
+formato del renderer e i collegamenti dichiarati. Blocca riferimenti staging
+residui e formati immagine non riconosciuti. Restituisce contenuto e hash
+proposti senza scrivere su WordPress.
+
+`publish-check` accetta gli stessi argomenti e richiede `--draft` e
+`--publication-approval`. La bozza osservata contiene `target`, `source_id`,
+`id`, `status`, `revision`, `content_sha256`. L'approvazione contiene gli
+stessi campi escluso `status`, più `manifest_sha256` e `approver`.
+Il controllo richiede una bozza con hash del contenuto riscritto e una
+approvazione separata della revisione. Restituisce un esito di verifica.
+L'autenticità del revisore, la provenienza e la freschezza delle osservazioni
+richiedono controlli operativi esterni prima di qualsiasi pubblicazione.
+Il file di inventario produzione usato nel rendering è quello precedente
+alla creazione della bozza. Conservare dati reali e approvazioni in sede privata.

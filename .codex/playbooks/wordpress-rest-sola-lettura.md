@@ -31,11 +31,33 @@ Se l’elenco mostra una voce ma il segreto non è stato acquisito, la password 
 
 ## Letture REST e paginazione
 
-1. Importare privatamente il PSCredential. GET anonima minima dell’indice alternativo: verificare url/home contro base HTTPS staging attesa, includendo percorso, host e porta. Non accettare identità produzione o URL con userinfo/query/fragment inattesi.
-2. Solo dopo la validazione costruire Authorization in memoria e leggere `users/me` con campi minimi per confrontare l’identità con il login salvato. Nessun inventario utenti o log dei ruoli/account.
+1. Recuperare dall’indice privato il target staging e il riferimento al PSCredential. Per la CLI fornire `--expected-site` da una fonte staging indipendente verificata. Per l’helper PowerShell usare la destinazione ammessa dall’helper. Validare percorso esatto, host e porta prima di costruire Authorization. Usare HTTPS, TLS ordinario e nessun redirect, cookie o credenziale di sistema. Non accettare URL con userinfo/query/fragment inattesi.
+2. Tentare la discovery anonima minima. Se restituisce JSON `401 rest_not_logged_in`, usare il controllo autenticato circoscritto descritto sotto, con consenso live. Verificare `url` e `home` nell’indice e poi `users/me` contro il login custodito. Per altri errori fermarsi e classificare la risposta. Nessun inventario utenti o log dei ruoli/account.
 3. Leggere soltanto collezioni e campi autorizzati. Per inventario pagine/articoli bastano ID, titolo/slug, stato, modifica, parent/ordine/template o tassonomie e featured_media; raw/rendered richiedono il perimetro di analisi del contenuto. `status=any` esclude auto-draft e cestino; censire il cestino separatamente se pertinente, non presentarlo come inventario di revisioni o di ogni tipo aggiuntivo.
 4. Conservare array JSON anche quando vuoti o di un solo elemento. Controllare X-WP-Total/X-WP-TotalPages, conteggio per pagina, ID unici e totale finale; imporre limiti a pagine/richieste. Totali cambiati, duplicati o pagine tronche rendono lo snapshot non completo. Verificare con HTTP simulato prima di nuovi raccoglitori.
 5. Attenzione alle risposte indicizzate per chiave, come types: un filtro `_fields` pensato per una collezione può produrre un insieme vuoto. Verificare la forma JSON; se necessario acquisire le sole definizioni e selezionare i campi localmente. Non contare le proprietà .NET di un array come tipi WordPress. Non leggere automaticamente i record dei tipi scoperti, soprattutto quelli non editoriali.
+
+### Indice protetto da autenticazione REST
+
+Se la GET anonima restituisce JSON `401 rest_not_logged_in`, il controllo può usare `scripts/agent-tools/check-staging-rest.ps1` per la sola verifica autenticata autorizzata. Il comando usa il target staging già registrato, validato contro la destinazione ammessa dall’helper, con TLS ordinario e redirect disabilitati. Verifica `url` e `home` nell’indice autenticato prima di confrontare `users/me` con il login custodito. Il risultato non certifica isolamento SQL o permessi di scrittura. Fermarsi su mismatch o diniego. Non estendere questo percorso ad altri target o a scritture.
+
+Il controllo usa GET su `?rest_route=/` e `?rest_route=/wp/v2/users/me`, con campi minimi. Il client costruisce Basic Authorization in memoria da login e password applicazione DPAPI, rimuovendo gli spazi di raggruppamento. La prova verifica identità del sito e dell’account. Per il controllo live servono consenso specifico e riferimento all’indice privato tramite `-SessionIndex`. La prova simulata si esegue con `./tests/check-staging-rest.Tests.ps1`.
+
+Con `CDM_SESSION_INDEX` già impostato al riferimento privato autorizzato, dalla root del checkout eseguire il comando seguente solo se serve una nuova verifica live.
+
+```powershell
+./scripts/agent-tools/check-staging-rest.ps1 -SessionIndex $env:CDM_SESSION_INDEX
+```
+
+L’esito `passed` conferma entrambe le identità. `stopped` restituisce una fase o un codice redatto. Il comando non legge contenuti editoriali. Riutilizzare l’esito valido già registrato privatamente quando il lavoro non richiede una nuova verifica.
+
+## Troubleshooting REST
+
+- `401` JSON con `rest_not_logged_in` sull’indice anonimo indica che quella richiesta richiede autenticazione. L’helper precedente si fermava prima di inviare Authorization. Non dedurre che la password sia errata. Il controllo autenticato circoscritto risolve questa dipendenza quando il target registrato è verificato.
+- Distinguere fase, status, tipo di risposta, codice JSON WordPress, presenza di redirect e soli nomi degli schemi `WWW-Authenticate`. Non registrare header, segreti o corpi integrali. Un 401 può avere origine diversa secondo la fase.
+- `404` HTML sul percorso pretty richiede di verificare il routing `rest_route` documentato. Non cambiare permalink o protezioni per deduzione. Su 401 autenticato verificare login, credenziale applicazione e regole di autenticazione con evidenze circoscritte.
+- L’accesso interattivo a wp-admin non collauda la password applicazione. Voci omonime nel profilo non consentono di recuperare o associare il segreto. Riutilizzare la credenziale custodita finché adatta. Revoche e rotazioni richiedono consenso separato.
+- Registrare nel riferimento privato l’esito redatto, la fase raggiunta e i limiti. Un successo del controllo PowerShell non completa T03a Python, capability, isolamento o autorizzazioni di scrittura. Il candidato Python e l’adattatore media gestiscono ora il caso `401 rest_not_logged_in` con la stessa sequenza circoscritta, verificata su HTTP simulato. Il candidato mantiene il controllo delle capability prima delle letture o degli upload pertinenti.
 
 Client: sola GET, verifica TLS ordinaria, redirect/cookie/credenziali di sistema disabilitati, timeout e risposta limitati; nessun fallback verso produzione, retry cieco o URL esterno. Restituire solo esiti e aggregati redatti. Gli eventuali metadati WordPress di ultimo utilizzo della credenziale sono distinti dai contenuti; non dichiarare assenza di ogni possibile scrittura server.
 

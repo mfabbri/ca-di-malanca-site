@@ -9,7 +9,7 @@ import stat
 from urllib.parse import urlsplit
 from uuid import uuid4
 
-from .client import ClientError
+from .client import ClientError, Target
 from .media import _signature
 from .media_plan import plan_media
 
@@ -48,9 +48,14 @@ def _ledger(path):
         if not stat.S_ISREG(info.st_mode) or info.st_size > _LIMIT:
             raise ValueError()
         data = json.loads(path.read_text(encoding="utf-8"))
-        if (not isinstance(data, dict) or set(data) != _LEDGER_KEYS or data.get("version") != 1
+        if (not isinstance(data, dict) or data.get("version") not in (1, 2)
+                or set(data) != (_LEDGER_KEYS | ({"target"} if data.get("version") == 2 else set()))
                 or not isinstance(data.get("mappings"), list) or not isinstance(data.get("audit"), list)
                 or len(data["mappings"]) > 5000 or len(data["audit"]) > 10000):
+            raise ValueError()
+        if data["version"] == 2 and (not isinstance(data["target"], dict)
+                or set(data["target"]) != {"wordpress_url", "home_url"}
+                or not all(_valid_url(value) for value in data["target"].values())):
             raise ValueError()
         owners, ids = set(), set()
         for item in data["mappings"]:
@@ -104,6 +109,39 @@ def _persist(path, ledger):
                 temp.unlink()
     except (OSError, ValueError, TypeError, RecursionError):
         raise ClientError("Mapping/audit media non persistibili in area privata.") from None
+
+
+def _check_storage(path):
+    """Check atomic persistence before any upload, without touching the ledger."""
+    probe = path.with_name(path.name + ".probe-" + uuid4().hex)
+    replacement = probe.with_name(probe.name + ".replace")
+    owned = None
+    try:
+        fd = os.open(probe, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        owned = probe
+        with os.fdopen(fd, "wb") as stream:
+            stream.write(b"camalanca-storage-probe")
+            stream.flush()
+            os.fsync(stream.fileno())
+        # Reserve the destination so an existing file cannot be overwritten.
+        reserve = os.open(replacement, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        os.close(reserve)
+        try:
+            os.replace(probe, replacement)
+        except OSError:
+            replacement.unlink(missing_ok=True)
+            raise
+        owned = replacement
+        if replacement.read_bytes() != b"camalanca-storage-probe":
+            raise OSError()
+    except OSError:
+        raise ClientError("Persistenza atomica del ledger non verificabile; nessuna richiesta inviata.") from None
+    finally:
+        if owned is not None:
+            try:
+                owned.unlink(missing_ok=True)
+            except OSError:
+                pass
 
 
 def _timestamp():
@@ -162,6 +200,18 @@ def apply_media_plan(plan, manifest: Path, snapshot: Path, ledger_path: Path, *,
 
     try:
         ledger = _ledger(path)
+        target = getattr(uploader, "target", None)
+        if isinstance(target, Target):
+            identity = {"wordpress_url": target.wordpress_url, "home_url": target.home_url}
+            if ledger["version"] == 1:
+                if ledger["mappings"] or ledger["audit"]:
+                    raise ClientError("Ledger privo di identità ambiente; riconciliazione manuale richiesta.")
+                ledger = dict(ledger, version=2, target=identity)
+            elif ledger["target"] != identity:
+                raise ClientError("Ledger associato a un target diverso; operazione interrotta.")
+        elif ledger["version"] != 1:
+            raise ClientError("Target del ledger non verificabile.")
+        _check_storage(path)
         if len(ledger["audit"]) + len(plan["items"]) > 10000 or len(ledger["mappings"]) + len(plan["items"]) > 5000:
             raise ClientError("Limite mapping/audit raggiunto; apply interrotto.")
         mapping_by_source = {item["source_id"]: item for item in ledger["mappings"]}
@@ -169,6 +219,23 @@ def apply_media_plan(plan, manifest: Path, snapshot: Path, ledger_path: Path, *,
         actions = {item["media"]["source_id"]: item["action"] for item in plan["items"]}
         if any(actions.get(source_id) != "reuse" for source_id in pending):
             raise ClientError("Esito upload precedente ambiguo; riconciliare uno snapshot prima di riprovare.")
+        planned = {item["media"]["source_id"]: item for item in plan["items"]}
+        for record in ledger["audit"]:
+            if record["state"] in ("pending", "ambiguous"):
+                item = planned[record["source_id"]]
+                if record["sha256"] != item["media"]["sha256"]:
+                    raise ClientError("Hash dell'intento precedente diverso dal media osservato; revisione necessaria.")
+        owners = {item["id"]: item["source_id"] for item in ledger["mappings"]}
+        for item in plan["items"]:
+            media = item["media"]
+            existing = mapping_by_source.get(media["source_id"])
+            if existing and (any(existing[field] != media.get(field) for field in _MAPPING_FIELDS)
+                             or (item["action"] == "reuse" and existing["id"] != item["attachment_id"])):
+                raise ClientError("Mapping persistente in conflitto con il piano media.")
+            if item["action"] == "reuse":
+                owner = owners.setdefault(item["attachment_id"], media["source_id"])
+                if owner != media["source_id"]:
+                    raise ClientError("ID media già associato a un'altra identità.")
 
         results = []
         for item in plan["items"]:

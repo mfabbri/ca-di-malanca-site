@@ -1,0 +1,13 @@
+# Verifica editoriale del pilota T08
+
+Per Purocielo riusare la proposta e il mapping privato corrente indicizzati in `association_review`. Le revisioni staging successive prevalgono sulle vecchie copie locali. Verificare con i responsabili testi, fonti storiche, diritti media e resa mobile. Conservare materiale, riferimenti di revisione e approvazioni in sede privata.
+
+Il comando offline seguente verifica la coerenza dei riferimenti di revisione con il manifest. Non acquisisce contenuti, non autentica i revisori e non pubblica.
+
+```powershell
+python -m camalanca pilot-check manifest.json --review review.json
+```
+
+Il file di revisione contiene `source_id`, `revision`, `manifest_sha256` e `reviews`. Quest’ultimo contiene `texts`, `sources`, `media_rights` e `mobile`. Ogni voce contiene `reviewer` ed `evidence`, identificatori di riferimenti custoditi privatamente. Il digest si ottiene con `release-check`. I riferimenti devono corrispondere a revisioni umane effettivamente svolte sul manifest indicato.
+
+La verifica della coerenza lascia aperti promozione T07, verifica della bozza di produzione e autorizzazione distinta alla pubblicazione. Usare `publish-check` per il controllo della revisione della bozza e dell’approvazione separata. Il comando produce solo un esito offline.

@@ -71,3 +71,46 @@ def plan_draft(source, snapshot, *, media_plan=None):
         "proposal_sha256": _digest(proposal),
         "proposal": proposal,
     }
+
+
+def reconcile_draft(plan, snapshot):
+    """Classify a planned draft against a fresh snapshot without writing."""
+    try:
+        proposal = plan["proposal"]
+        if (set(plan) != {"action", "page_id", "snapshot_sha256", "proposal_sha256", "proposal"}
+                or plan["action"] not in ("create", "update", "unchanged")
+                or not isinstance(proposal, dict)
+                or set(proposal) != {"status", "source_id", "slug", "title", "type", "content", "content_sha256"}
+                or proposal.get("status") != "draft"
+                or not re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,79}", proposal["source_id"])
+                or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", proposal["slug"])
+                or len(proposal["slug"]) > 80
+                or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", proposal["type"])
+                or len(proposal["type"]) > 80
+                or not isinstance(proposal["title"], str) or not proposal["title"].strip()
+                or len(proposal["title"]) > 200 or re.search(r"[\r\n\x00]", proposal["title"])
+                or not isinstance(proposal["content"], str) or not proposal["content"].strip()
+                or sha256(proposal["content"].encode("utf-8")).hexdigest() != proposal["content_sha256"]
+                or _digest(proposal) != plan["proposal_sha256"]
+                or not re.fullmatch(r"[0-9a-f]{64}", plan["snapshot_sha256"])
+                or (plan["page_id"] is not None and
+                    (type(plan["page_id"]) is not int or not 1 <= plan["page_id"] <= 2**63 - 1))
+                or (plan["action"] == "create") != (plan["page_id"] is None)):
+            raise ValueError()
+    except (KeyError, TypeError, ValueError, RecursionError):
+        raise ClientError("Piano bozza non valido o alterato.") from None
+    pages = _read_snapshot(snapshot)
+    match = next((p for p in pages if p["source_id"] == proposal["source_id"]), None)
+    if any(p is not match and p["slug"].lower() == proposal["slug"] for p in pages):
+        raise ClientError("Slug in conflitto nella riconciliazione della bozza.")
+    if match is not None and (match["status"] != "draft" or
+                               (plan["page_id"] is not None and match["id"] != plan["page_id"])):
+        raise ClientError("Identità o stato della bozza cambiati.")
+    if match is not None and all(match[k] == proposal[k] for k in ("slug", "title", "content_sha256")):
+        state = "unchanged" if plan["action"] == "unchanged" else "recovered"
+    elif _digest(pages) == plan["snapshot_sha256"]:
+        state = "not_applied"
+    else:
+        raise ClientError("Istantanea cambiata senza esito riconciliabile; revisione necessaria.")
+    return {"state": state, "page_id": match["id"] if match else None,
+            "proposal_sha256": plan["proposal_sha256"], "snapshot_sha256": _digest(pages)}
