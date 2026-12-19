@@ -46,3 +46,17 @@ class DraftJournalTest(unittest.TestCase):
                 record_intent(self.journal, self.target, self.plan, self.snapshot, "fixture")
         self.assertFalse(self.journal.exists())
         self.assertFalse(self.journal.with_suffix(".json.lock").exists())
+
+    def test_intent_rejects_id_owned_by_another_source(self):
+        rendered = preview_source(self.source)
+        page = {"id": 12, "status": "draft", **{k: rendered[k] for k in
+                ("source_id", "slug", "title", "content_sha256")}}
+        page["slug"] = "previous"
+        self.snapshot.write_text(json.dumps({"pages": [page]}))
+        plan = plan_draft(self.source, self.snapshot)
+        self.journal.write_text(json.dumps({"version": 1, "target": self.target,
+                                            "mappings": {"other": 12}, "audit": []}))
+        before = self.journal.read_bytes()
+        with self.assertRaisesRegex(ClientError, "già associato"):
+            record_intent(self.journal, self.target, plan, self.snapshot, "fixture")
+        self.assertEqual(self.journal.read_bytes(), before)

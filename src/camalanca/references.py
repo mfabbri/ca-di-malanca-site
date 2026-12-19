@@ -108,6 +108,7 @@ def rewrite_release(manifest, staging, production, approval, content, links):
             raise ValueError()
         replacements = {}
         sources = set()
+        destinations = set()
         for link in links:
             if (not isinstance(link, dict) or set(link) != {"source_id", "production_id", "staging_url", "production_url"}
                     or link["source_id"] not in expected or link["source_id"] in sources
@@ -115,9 +116,10 @@ def rewrite_release(manifest, staging, production, approval, content, links):
                     or plan["links"].get(link["source_id"]) != link["production_id"]
                     or not _within(link["staging_url"], m["staging_target"])
                     or not _within(link["production_url"], m["production_target"])
-                    or link["staging_url"] in replacements):
+                    or link["staging_url"] in replacements or link["production_url"] in destinations):
                 raise ValueError()
             sources.add(link["source_id"])
+            destinations.add(link["production_url"])
             replacements[link["staging_url"]] = link["production_url"]
     except (ValueError, KeyError, TypeError):
         raise ClientError("Mapping URL dei collegamenti non valido.") from None

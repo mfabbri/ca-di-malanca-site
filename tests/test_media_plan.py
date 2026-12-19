@@ -116,6 +116,20 @@ class MediaPlanTest(unittest.TestCase):
         self.assertEqual((data["state"], data["items"][0]["state"], data["items"][0]["attachment_id"]),
                          ("complete", "recovered", 27))
 
+    def test_reconciliation_rejects_reused_url_drift(self):
+        record = {
+            "id": 9, "source_id": self.media["source_id"],
+            "sha256": sha256((self.root / self.media["file"]).read_bytes()).hexdigest(),
+            "mime": "application/pdf", "alt": self.media["alt"],
+            "caption": self.media["caption"], "rights": self.media["rights"],
+            "source": self.media["source"], "url": "https://example.test/first.pdf",
+        }
+        self.write_snapshot([record])
+        plan = plan_media(self.manifest, self.snapshot)
+        self.write_snapshot([{**record, "url": "https://example.test/second.pdf"}])
+        with self.assertRaisesRegex(ClientError, "URL"):
+            reconcile_media(plan, self.snapshot)
+
     def test_synthetic_cli_flow_check_plan_preview_draft_and_reconcile(self):
         pdf = b"%PDF-1.7\nSynthetic flow\n"
         (self.root / "test.pdf").write_bytes(pdf)

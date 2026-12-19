@@ -1,5 +1,15 @@
 # Staging e CI/CD — procedura proposta
 
+## Ripresa dopo la verifica dei gate
+
+La configurazione GitHub è stata verificata in sola lettura. Il ruleset richiede il check strict, senza bypass rilevati. Gli ambienti ammettono solo main e hanno bypass amministrativo disabilitato. Production richiede un revisore e consente la self-review prevista dalla decisione operativa.
+
+Il probe staging senza deploy è riuscito. Il probe production è stato avviato e all’ultima lettura risultava pending senza job o approvazioni esposti dall’API. Verificarne l’esito nella sessione dell’operatore. Non approvare l’environment con le credenziali dell’agente e non avviare run duplicate per il solo stato pending.
+
+Il probe non verifica il trasporto di deploy. Non risultavano segreti configurati negli ambienti o nel repository. Metodo di deploy, custodia separata e backend operativo di audit/mapping restano aperti. L’eccezione FTP storica era limitata a una prova autorizzata. Non riutilizzarla come autorizzazione generale.
+
+Per lo stato corrente seguire [incremento corrente](../../docs/current-next-increment.md). Nessun probe autorizza deployment o pubblicazione.
+
 Per riusare l’accesso staging già verificato, custodia DPAPI, inventario e analisi blocchi, seguire [REST in sola lettura](wordpress-rest-sola-lettura.md). Helper diagnostici privati non sono la CLI implementata; non ripetere predisposizione credenziali o screening hosting per un nuovo incremento editoriale.
 
 Nessun ambiente o workflow creato in T00. Leggere `docs/environments.md` e `docs/deployment.md` prima di provisioning, pipeline o promozione; consultare `docs/assessment.md` per i blocchi T01. Non assumere che Register.it offra SSH, SFTP o staging nel piano attuale.

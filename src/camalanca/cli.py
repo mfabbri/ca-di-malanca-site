@@ -1,6 +1,7 @@
 import argparse
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 import sys
 
@@ -15,7 +16,7 @@ from .preview import preview_source
 from .pilot import pilot_readiness
 from .release import load_release, plan_promotion
 from .references import publication_check, rewrite_release
-from .staging import verify_staging_identity
+from .staging import verify_staging_identity, verify_staging_page
 from .staging_session import load_staging_session
 
 
@@ -53,9 +54,15 @@ def main(argv=None):
     get.add_argument("id", type=int)
     options(get)
     staging_check = commands.add_parser("staging-check", help="Verifica sito e account staging con GET esplicite")
-    staging_check.add_argument("--session-index", required=True, type=Path)
+    staging_check.add_argument("--session-index", type=Path,
+                               help="Indice privato; in alternativa CDM_SESSION_INDEX")
     staging_check.add_argument("--expected-site", required=True, help="Base HTTPS staging verificata indipendentemente")
     staging_check.add_argument("--live", required=True, action="store_true", help="Autorizza il controllo HTTPS di sola lettura")
+    page_check = commands.add_parser("staging-page-check", help="Verifica una pagina staging autorizzata in sola lettura")
+    page_check.add_argument("--session-index", type=Path, help="Indice privato o CDM_SESSION_INDEX")
+    page_check.add_argument("--expected-site", required=True, help="Base staging verificata indipendentemente")
+    page_check.add_argument("--page-id", required=True, type=int, help="ID della sola pagina autorizzata")
+    page_check.add_argument("--live", required=True, action="store_true", help="Autorizza le GET di verifica")
     media = commands.add_parser("media").add_subparsers(dest="operation", required=True)
     check = media.add_parser("check", help="Controlla un lotto di media locali")
     check.add_argument("manifest", type=Path)
@@ -108,9 +115,15 @@ def main(argv=None):
             command.add_argument("--publication-approval", required=True, type=Path)
     args = parser.parse_args(argv)
     try:
-        if args.command == "staging-check":
-            target, credentials = load_staging_session(args.session_index, args.expected_site)
-            data = verify_staging_identity(target, credentials)
+        if args.command in ("staging-check", "staging-page-check"):
+            index = args.session_index or os.environ.get("CDM_SESSION_INDEX")
+            if not index:
+                raise ClientError("Indice privato richiesto tramite --session-index o CDM_SESSION_INDEX.")
+            target, credentials = load_staging_session(Path(index), args.expected_site)
+            if args.command == "staging-page-check":
+                data = verify_staging_page(target, args.page_id, credentials)
+            else:
+                data = verify_staging_identity(target, credentials)
         elif args.command == "preview":
             media_plan = _read_media_plan(args.media_plan) if args.media_plan else None
             data = preview_source(args.source, html=args.format == "html", media_plan=media_plan)
@@ -193,7 +206,7 @@ def main(argv=None):
                 data = client.pages_list()
             else:
                 data = client.pages_get(args.id)
-        mode = "live_read_only" if args.command == "staging-check" else "offline"
+        mode = "live_read_only" if args.command in ("staging-check", "staging-page-check") else "offline"
         print(json.dumps({"mode": mode, "data": data}, ensure_ascii=True, indent=2))
         return 0
     except ClientError as error:
