@@ -48,6 +48,10 @@ check( cdm_child_editorial_url( 'cdm-associazione' ) === home_url( '/' ), 'Passw
 $pages['cdm-associazione']->post_password = '';
 $link = array( 'blockName' => 'core/navigation-link', 'attrs' => array( 'className' => 'cdm-destination-cdm-associazione', 'url' => 'https://old.example/' ) );
 check( filter_value( 'render_block_data', $link )['attrs']['url'] === home_url( '/?page_id=7' ), 'Resolve saved link at render time' );
+$ambiguous = $link;
+$ambiguous['attrs']['className'] .= ' cdm-destination-cdm-visita';
+check( filter_value( 'render_block_data', $ambiguous )['attrs']['url'] === home_url( '/' ), 'Ambiguous destinations fall back to home' );
+check( filter_value( 'render_block_data', array() ) === array(), 'Preserve blocks without a name' );
 $link['attrs']['className'] = 'editor-custom-link';
 check( filter_value( 'render_block_data', $link ) === $link, 'Preserve unrelated menu links' );
 run_hook( 'wp_enqueue_scripts' );

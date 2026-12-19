@@ -107,7 +107,7 @@ def plan_promotion(manifest, staging, production, approval):
                 or not isinstance(production["pages"], list) or len(production["pages"]) > 5000
                 or not isinstance(production["media"], list) or len(production["media"]) > 5000):
             raise ValueError()
-        pages, media, page_ids, media_ids, slugs = {}, {}, set(), set(), set()
+        pages, media, page_ids, media_ids, slugs, media_urls = {}, {}, set(), set(), set(), set()
         for p in production["pages"]:
             if (not isinstance(p, dict) or set(p) != {"source_id", "id", "slug", "status"}
                     or (p["source_id"] is not None and not _id(p["source_id"]))
@@ -122,14 +122,19 @@ def plan_promotion(manifest, staging, production, approval):
             page_ids.add(p["id"])
             slugs.add(p["slug"])
         for item in production["media"]:
+            target_path = urlsplit(m["production_target"]).path.rstrip("/")
             if (not isinstance(item, dict) or set(item) != {"source_id", "id", "sha256", "url"}
                     or not _id(item["source_id"]) or type(item["id"]) is not int or item["id"] < 1
                     or not _hash(item["sha256"]) or checked_url(item["url"]) != item["url"]
                     or origin(item["url"]) != origin(m["production_target"])
+                    or (target_path and not (urlsplit(item["url"]).path == target_path
+                                             or urlsplit(item["url"]).path.startswith(target_path + "/")))
+                    or item["url"] in media_urls
                     or item["source_id"] in media or item["id"] in media_ids or item["id"] in page_ids):
                 raise ValueError()
             media[item["source_id"]] = item
             media_ids.add(item["id"])
+            media_urls.add(item["url"])
     except (ValueError, KeyError, TypeError, RecursionError):
         raise ClientError("Approvazione, revisione o inventario di promozione non coerenti.") from None
     if m["source_id"] in pages or m["slug"] in slugs:

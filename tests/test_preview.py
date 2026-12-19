@@ -116,11 +116,23 @@ class PreviewTest(unittest.TestCase):
             preview_source(self.path)
         plan = {"items": [{
             "action": "reuse", "attachment_id": 31,
-            "media": {"source_id": "photo.01", "url": "https://example.test/photo.jpg", "alt": "La sala"},
+            "media": {"source_id": "photo.01", "url": "https://example.test/photo.jpg", "alt": "La sala", "mime": "image/jpeg"},
         }]}
         rendered = preview_source(self.path, media_plan=plan)
         self.assertIn('<!-- wp:image {"id":31} -->', rendered["content"])
         self.assertIn('src="https://example.test/photo.jpg"', rendered["content"])
+        pdf = {"action": "reuse", "attachment_id": 32, "media": {
+            "source_id": "document.01", "url": "https://example.test/doc.pdf?x=1&y=2",
+            "alt": "Documento & fonte", "mime": "application/pdf",
+        }}
+        self.write_source(media=["photo.01", "document.01"])
+        combined = preview_source(self.path, media_plan={"items": [*plan["items"], pdf]})["content"]
+        self.assertIn('<p><a href="https://example.test/doc.pdf?x=1&amp;y=2">Documento &amp; fonte</a></p>', combined)
+        self.assertEqual(combined.count("<!-- wp:image "), 1)
+        self.write_source(media=["photo.01"])
+        bad = {**plan["items"][0], "media": {**plan["items"][0]["media"], "mime": "video/mp4"}}
+        with self.assertRaisesRegex(ClientError, "non risolto"):
+            preview_source(self.path, media_plan={"items": [bad]})
         with self.assertRaisesRegex(ClientError, "non risolto"):
             preview_source(self.path, media_plan={"items": [{**plan["items"][0], "action": "create"}]})
         with self.assertRaisesRegex(ClientError, "duplicato"):

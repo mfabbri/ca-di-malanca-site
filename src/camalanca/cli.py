@@ -16,17 +16,19 @@ from .media_plan import plan_media, reconcile_media
 from .preview import preview_source
 from .pilot import pilot_readiness
 from .release import load_release, plan_promotion
-from .references import publication_check, rewrite_release
+from .references import publication_check, reconcile_promotion, rewrite_release
 from .staging import verify_staging_identity, verify_staging_page
 from .staging_session import load_staging_session
 
 
 def _read_media_plan(path):
     try:
-        raw = path.read_bytes()
+        with path.open("rb") as stream:
+            raw = stream.read(1_000_001)
         if len(raw) > 1_000_000:
             raise ValueError()
-        envelope = json.loads(raw)
+        from .client import unique_object
+        envelope = json.loads(raw, object_pairs_hook=unique_object)
         plan = envelope.get("data") if isinstance(envelope, dict) and envelope.get("mode") == "offline" else None
         if not isinstance(plan, dict) or not isinstance(plan.get("items"), list):
             raise ValueError()
@@ -119,7 +121,7 @@ def main(argv=None):
     promote.add_argument("--production", required=True, type=Path)
     promote.add_argument("--approval", required=True, type=Path)
     promote.add_argument("--dry-run", action="store_true", required=True)
-    for name in ("release-render", "publish-check"):
+    for name in ("release-render", "publish-check", "promotion-reconcile"):
         command = commands.add_parser(name, help="Verifica rilascio offline senza scritture")
         command.add_argument("manifest", type=Path)
         for field in ("staging", "production", "approval", "content", "links"):
@@ -127,6 +129,9 @@ def main(argv=None):
         if name == "publish-check":
             command.add_argument("--draft", required=True, type=Path)
             command.add_argument("--publication-approval", required=True, type=Path)
+        if name == "promotion-reconcile":
+            command.add_argument("--current", required=True, type=Path)
+            command.add_argument("--draft", required=True, type=Path)
     args = parser.parse_args(argv)
     try:
         if args.command in ("staging-check", "staging-page-check"):
@@ -155,7 +160,7 @@ def main(argv=None):
                 data = plan_media(args.manifest, args.snapshot)
             else:
                 data = reconcile_media(_read_media_plan(args.plan), args.snapshot)
-        elif args.command in ("release-render", "publish-check"):
+        elif args.command in ("release-render", "publish-check", "promotion-reconcile"):
             manifest = load_release(args.manifest)["manifest"]
             try:
                 staging = read_json(args.staging, 1_000_000)
@@ -170,10 +175,15 @@ def main(argv=None):
                 if args.command == "publish-check":
                     draft = read_json(args.draft, 64_000)
                     publication = read_json(args.publication_approval, 64_000)
+                elif args.command == "promotion-reconcile":
+                    draft = read_json(args.draft, 64_000)
+                    current = read_json(args.current, 2_000_000)
             except (OSError, ValueError, UnicodeError, RecursionError):
                 raise ClientError("Evidenze di rilascio non leggibili.") from None
             if args.command == "publish-check":
                 data = publication_check(manifest, staging, production, approval, content, links, draft, publication)
+            elif args.command == "promotion-reconcile":
+                data = reconcile_promotion(manifest, staging, production, current, approval, content, links, draft)
             else:
                 data = rewrite_release(manifest, staging, production, approval, content, links)
         elif args.command == "release-check":

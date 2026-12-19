@@ -10,4 +10,8 @@ python -m camalanca pilot-check manifest.json --review review.json
 
 Il file di revisione contiene `source_id`, `revision`, `manifest_sha256` e `reviews`. Quest’ultimo contiene `texts`, `sources`, `media_rights` e `mobile`. Ogni voce contiene `reviewer` ed `evidence`, identificatori di riferimenti custoditi privatamente. Il digest si ottiene con `release-check`. I riferimenti devono corrispondere a revisioni umane effettivamente svolte sul manifest indicato.
 
+Quando il manifest contiene media, aggiungere `media_reviews`. Ogni voce
+è indicizzata per `source_id` del media e contiene `sha256`, `reviewer`
+ed `evidence`. Il controllo verifica la corrispondenza degli hash.
+
 La verifica della coerenza lascia aperti promozione T07, verifica della bozza di produzione e autorizzazione distinta alla pubblicazione. Usare `publish-check` per il controllo della revisione della bozza e dell’approvazione separata. Il comando produce solo un esito offline.

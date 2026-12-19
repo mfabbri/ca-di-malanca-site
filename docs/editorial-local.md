@@ -4,7 +4,7 @@ La CLI accetta `preview fonte.json` per generare blocchi Gutenberg oppure HTML c
 
 `media check manifest.json` controlla campi editoriali, dimensioni, firme iniziali e duplicati di JPEG, PNG, WebP e PDF. La verifica non attesta diritti o integrità completa del formato.
 
-`media plan manifest.json --snapshot media.json --dry-run` confronta il lotto con un'istantanea esplicita e propone creazione o riuso. L'istantanea contiene `media`, una lista di record con `id`, `source_id`, `sha256`, `mime`, `alt`, `caption`, `rights`, `source` e `url` HTTPS. Il comando rifiuta mapping duplicati e differenze di contenuto o metadati per un'identità già presente. L'istantanea deve essere completa e attendibile. Il piano non carica file né crea allegati. Per collegare media già presenti, la fonte può dichiarare `media: ["source-id"]`; `preview` e `draft` accettano `--media-plan piano.json` e producono blocchi immagine solo per riusi con ID e URL HTTPS. Dopo un'operazione autorizzata, `media reconcile --plan piano.json --snapshot dopo.json` confronta il piano con un nuovo inventario: verifica i riusi, riconosce le creazioni già persistite e segnala quelle mancanti, senza ripetere scritture. Drift o identità mancanti per un riuso bloccano la riconciliazione. Gli elementi `create` mancanti richiedono una decisione operativa esplicita; il comando non li carica.
+`media plan manifest.json --snapshot media.json --dry-run` confronta il lotto con un'istantanea esplicita e propone creazione o riuso. L'istantanea contiene `media`, una lista di record con `id`, `source_id`, `sha256`, `mime`, `alt`, `caption`, `rights`, `source` e `url` HTTPS. Il comando rifiuta mapping duplicati e differenze di contenuto o metadati per un'identità già presente. L'istantanea deve essere completa e attendibile. Il piano non carica file né crea allegati. Per collegare media già presenti, la fonte può dichiarare `media: ["source-id"]`; `preview` e `draft` accettano `--media-plan piano.json` e producono blocchi immagine per JPEG, PNG e WebP riusabili con ID e URL HTTPS. Per i PDF riusabili producono un collegamento in un paragrafo. Il tipo MIME deve essere dichiarato nel piano. Questa serializzazione richiede allegati WordPress effettivi e non rappresenta moduli DriveHub. Dopo un'operazione autorizzata, `media reconcile --plan piano.json --snapshot dopo.json` confronta il piano con un nuovo inventario: verifica i riusi, riconosce le creazioni già persistite e segnala quelle mancanti, senza ripetere scritture. Drift o identità mancanti per un riuso bloccano la riconciliazione. Gli elementi `create` mancanti richiedono una decisione operativa esplicita; il comando non li carica.
 
 Il servizio `camalanca.media_apply.apply_media_plan` consuma il piano esistente e richiede un uploader esplicito iniettato dal chiamante; non contiene trasporto HTTP o credenziali e non è esposto dalla CLI. Prima dell'upload riapre e ricontrolla i byte, poi persiste mapping e audit JSON atomici in un percorso privato fuori dal checkout. Una risposta incerta resta marcata come ambigua e blocca retry automatici; un piano successivo basato su uno snapshot aggiornato può chiudere l'intent come recuperato soltanto quando identità, hash e metadati corrispondono. I test usano soltanto uploader sintetici. Nessuna scrittura live è stata eseguita; il percorso ledger va scelto e protetto dall'operatore prima di un'integrazione reale.
 
@@ -126,3 +126,36 @@ L'autenticità del revisore, la provenienza e la freschezza delle osservazioni
 richiedono controlli operativi esterni prima di qualsiasi pubblicazione.
 Il file di inventario produzione usato nel rendering è quello precedente
 alla creazione della bozza. Conservare dati reali e approvazioni in sede privata.
+
+## Prova riproducibile dei tempi T09
+
+Dalla root del checkout, con Python configurato per il progetto, eseguire
+`$env:PYTHONPATH='src'; py -3 -m camalanca timing-compare tests/fixtures/editorial-timing.json`.
+La fixture contiene tempi sintetici. Il risultato atteso include due coppie
+e una mediana del risparmio per coppia di 50 secondi.
+
+Per una misura reale registrare in sede privata il compito, i tempi manuali
+e assistiti per campioni comparabili e la revisione della qualità di ciascun
+esito. Usare lo stesso `sample_id` nei due metodi per ogni coppia. Il confronto
+resta descrittivo e non dimostra da solo un miglioramento causale.
+
+Per T08, `pilot-check` richiede inoltre `media_reviews` quando il manifest
+contiene media. Ogni chiave è un `source_id` del manifest e il valore contiene
+`sha256`, `reviewer` ed `evidence`. I riferimenti devono identificare la
+revisione umana dei diritti per quella versione del file. Il controllo verifica
+la coerenza dei riferimenti, senza autenticare il revisore.
+
+## Riconciliazione di una promozione interrotta T07
+
+`promotion-reconcile` usa gli stessi argomenti di `release-render` e richiede
+anche `--current` e `--draft`. `--production` indica l'inventario precedente
+all'operazione. `--current` indica quello successivo. Il file draft contiene
+`null` se non è stata osservata una bozza, oppure i campi della bozza richiesti
+da `publish-check`.
+
+Il risultato è `not_applied` quando l'inventario è invariato e non esiste
+una bozza osservata. È `recovered` quando una sola nuova bozza coincide
+con identità, slug e hash del contenuto riscritto e il resto dell'inventario
+è invariato. Le altre variazioni richiedono revisione. Il confronto dipende
+dalla completezza e dalla provenienza degli inventari forniti. Nessuna
+scrittura, ripetizione automatica o pubblicazione viene eseguita.

@@ -1,12 +1,28 @@
 from hashlib import sha256
+import contextlib
+import io
+import json
+from pathlib import Path
+import tempfile
 import unittest
 
 from camalanca.client import ClientError
-from camalanca.references import _staging_reference, publication_check, rewrite_release
+from camalanca.cli import main
+from camalanca.references import _staging_reference, publication_check, reconcile_promotion, rewrite_release
 from camalanca.release import release_manifest
 
 
 class ReferenceTest(unittest.TestCase):
+    def test_root_relative_staging_references(self):
+        target = "https://example.test/staging"
+        for url in ("/staging/page", "/%73taging/page?x=1", "/staging%2Fpage",
+                    "/other/../staging/page", "//example.test/staging/page"):
+            with self.subTest(url=url):
+                self.assertTrue(_staging_reference(url, target))
+        for url in ("/staging-other/page", "#staging", "/production/page",
+                    "https://other.example.test/staging/page"):
+            with self.subTest(url=url):
+                self.assertFalse(_staging_reference(url, target))
     def test_residual_reference_detects_repeated_encoding(self):
         root = "https://example.test/staging"
         for path in ("/staging/page", "/%2573taging/page", "/other/%252e%252e/staging/page",
@@ -44,6 +60,41 @@ class ReferenceTest(unittest.TestCase):
         return rewrite_release(self.manifest, self.staging, self.production, self.approval,
                                self.content if content is None else content,
                                self.links if links is None else links)
+
+    def test_promotion_reconciliation_requires_exact_draft_and_unchanged_inventory(self):
+        args = (self.manifest, self.staging, self.production)
+        tail = (self.approval, self.content, self.links)
+        self.assertEqual(reconcile_promotion(*args, self.production, *tail, None)["state"], "not_applied")
+        draft = {"target": self.production["target"], "source_id": "exhibit", "id": 30,
+                 "status": "draft", "revision": "prod-r1", "content_sha256": self.render()["content_sha256"]}
+        current = dict(self.production, pages=self.production["pages"] + [
+            {"source_id": "exhibit", "id": 30, "slug": "mostra", "status": "draft"}])
+        self.assertEqual(reconcile_promotion(*args, current, *tail, draft)["state"], "recovered")
+        for observed, candidate in (
+                (current, None), (self.production, draft),
+                (current, dict(draft, status="publish")),
+                (current, dict(draft, content_sha256="0" * 64)),
+                (dict(current, media=[]), draft),
+                (dict(current, pages=current["pages"] + [dict(current["pages"][-1])]), draft)):
+            with self.subTest(observed=observed, candidate=candidate), self.assertRaises(ClientError):
+                reconcile_promotion(*args, observed, *tail, candidate)
+
+    def test_promotion_reconcile_cli_is_offline(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in ("manifest", "staging", "production", "approval", "links"):
+                (root / (name + ".json")).write_text(json.dumps(getattr(self, name)), encoding="utf-8")
+            (root / "current.json").write_text(json.dumps(self.production), encoding="utf-8")
+            (root / "draft.json").write_text("null", encoding="utf-8")
+            (root / "content.html").write_text(self.content, encoding="utf-8", newline="")
+            args = ["promotion-reconcile", str(root / "manifest.json")]
+            for name in ("staging", "production", "approval", "links", "current", "draft"):
+                args.extend(["--" + name, str(root / (name + ".json"))])
+            args.extend(["--content", str(root / "content.html")])
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                self.assertEqual(main(args), 0)
+            self.assertEqual(json.loads(output.getvalue())["data"]["state"], "not_applied")
 
     def test_rewrites_image_and_link(self):
         result = self.render()

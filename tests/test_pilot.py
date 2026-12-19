@@ -46,6 +46,19 @@ class PilotTest(unittest.TestCase):
             self.assertEqual(code, 0)
             self.assertEqual(json.loads(output.getvalue())["mode"], "offline")
 
+    def test_each_media_requires_hash_bound_rights_evidence(self):
+        manifest = dict(self.manifest, media=[{"source_id": "photo", "sha256": "c" * 64,
+                        "staging_id": 5, "alt": "Sala", "caption": "", "rights": "reviewed", "source": "fixture"}])
+        review = dict(self.review, manifest_sha256=release_manifest(manifest)["manifest_sha256"])
+        with self.assertRaises(ClientError):
+            pilot_readiness(manifest, review)
+        evidence = {"sha256": "c" * 64, "reviewer": "reviewer", "evidence": "rights-1"}
+        review["media_reviews"] = {"photo": evidence}
+        self.assertEqual(pilot_readiness(manifest, review)["review_references"], "consistent")
+        for invalid in (dict(evidence, sha256="d" * 64), dict(evidence, evidence="")):
+            with self.assertRaises(ClientError):
+                pilot_readiness(manifest, dict(review, media_reviews={"photo": invalid}))
+
 
 if __name__ == "__main__":
     unittest.main()

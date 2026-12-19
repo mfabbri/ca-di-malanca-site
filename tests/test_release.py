@@ -40,6 +40,23 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual(result["media"][0]["staging_id"], 7)
         self.assertEqual(len(result["plan_sha256"]), 64)
 
+    def test_media_must_belong_to_target_installation(self):
+        manifest = dict(self.manifest, production_target="https://www.example.test/site")
+        production = dict(self.production, target=manifest["production_target"],
+                          media=[dict(self.production["media"][0], url="https://www.example.test/site/uploads/photo.jpg")])
+        approval = dict(self.approval, target=production["target"],
+                        manifest_sha256=release_manifest(manifest)["manifest_sha256"])
+        plan_promotion(manifest, self.staging, production, approval)
+        for url in ("https://www.example.test/other/photo.jpg", "https://www.example.test/site-other/photo.jpg"):
+            with self.subTest(url=url), self.assertRaises(ClientError):
+                plan_promotion(manifest, self.staging, dict(production, media=[dict(production["media"][0], url=url)]), approval)
+
+    def test_media_urls_cannot_map_to_multiple_identities(self):
+        other = dict(self.production["media"][0], source_id="other", id=21)
+        with self.assertRaises(ClientError):
+            plan_promotion(self.manifest, self.staging,
+                           dict(self.production, media=self.production["media"] + [other]), self.approval)
+
     def test_reject_drift_conflicts_and_unresolved_references(self):
         cases = []
         staging = dict(self.staging, revision="rev-13")
