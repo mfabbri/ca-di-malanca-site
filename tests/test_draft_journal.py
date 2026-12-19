@@ -60,3 +60,19 @@ class DraftJournalTest(unittest.TestCase):
         with self.assertRaisesRegex(ClientError, "già associato"):
             record_intent(self.journal, self.target, plan, self.snapshot, "fixture")
         self.assertEqual(self.journal.read_bytes(), before)
+
+    def test_rejects_inconsistent_audit_without_modifying_journal(self):
+        op = record_intent(self.journal, self.target, self.plan, self.snapshot, "fixture")
+        original = json.loads(self.journal.read_text())
+        for state in ("recovered", "pending"):
+            with self.subTest(state=state):
+                data = json.loads(json.dumps(original))
+                if state == "recovered":
+                    data["audit"][0]["state"] = state
+                else:
+                    data["audit"].append({**data["audit"][0], "operation": "0" * 32})
+                self.journal.write_text(json.dumps(data))
+                before = self.journal.read_bytes()
+                with self.assertRaisesRegex(ClientError, "Journal bozze non valido"):
+                    mark_ambiguous(self.journal, self.target, op, self.plan)
+                self.assertEqual(self.journal.read_bytes(), before)

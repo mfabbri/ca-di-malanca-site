@@ -123,6 +123,12 @@ class PreviewTest(unittest.TestCase):
         self.assertIn('src="https://example.test/photo.jpg"', rendered["content"])
         with self.assertRaisesRegex(ClientError, "non risolto"):
             preview_source(self.path, media_plan={"items": [{**plan["items"][0], "action": "create"}]})
+        with self.assertRaisesRegex(ClientError, "duplicato"):
+            preview_source(self.path, media_plan={"items": plan["items"] * 2})
+        for url in ("https://example.test/a b", "https://example.test:0/a", "https://example.test/a\\b"):
+            item = {**plan["items"][0], "media": {**plan["items"][0]["media"], "url": url}}
+            with self.subTest(url=url), self.assertRaisesRegex(ClientError, "non risolto"):
+                preview_source(self.path, media_plan={"items": [item]})
 
 
 if __name__ == "__main__":

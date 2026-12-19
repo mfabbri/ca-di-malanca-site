@@ -30,6 +30,35 @@ class MediaApplyTest(unittest.TestCase):
     def write_snapshot(self, media):
         self.snapshot.write_text(json.dumps({"media": media}), encoding="utf-8")
 
+    def test_reuse_rejects_url_drift_against_persisted_mapping(self):
+        plan = plan_media(self.manifest, self.snapshot)
+        apply_media_plan(plan, self.manifest, self.snapshot, self.ledger,
+                         uploader=lambda *_: {"id": 71, "url": "https://media.example.test/original.pdf"})
+        mapping = json.loads(self.ledger.read_text())["mappings"][0]
+        self.write_snapshot([{**mapping, "url": "https://media.example.test/changed.pdf"}])
+        before = self.ledger.read_bytes()
+        with self.assertRaisesRegex(ClientError, "conflitto"):
+            apply_media_plan(plan_media(self.manifest, self.snapshot), self.manifest, self.snapshot,
+                             self.ledger, uploader=lambda *_: self.fail("Unexpected upload"))
+        self.assertEqual(self.ledger.read_bytes(), before)
+
+    def test_inconsistent_audit_blocks_replay_without_changes(self):
+        plan = plan_media(self.manifest, self.snapshot)
+        apply_media_plan(plan, self.manifest, self.snapshot, self.ledger,
+                         uploader=lambda *_: {"id": 71, "url": "https://media.example.test/doc.pdf"})
+        original = json.loads(self.ledger.read_text())
+        for mutate in (lambda d: d["audit"].append(dict(d["audit"][0])),
+                       lambda d: d["audit"][0].update(sha256="0" * 64),
+                       lambda d: d["mappings"].clear()):
+            data = json.loads(json.dumps(original))
+            mutate(data)
+            self.ledger.write_text(json.dumps(data))
+            before = self.ledger.read_bytes()
+            with self.assertRaisesRegex(ClientError, "Mapping/audit media non validi"):
+                apply_media_plan(plan, self.manifest, self.snapshot, self.ledger,
+                                 uploader=lambda *_: self.fail("Unexpected upload"))
+            self.assertEqual(self.ledger.read_bytes(), before)
+
     def test_target_bound_ledger_rejects_another_installation(self):
         site = "https://example.test/staging"
         uploader = lambda *_: {"id": 71, "url": "https://example.test/staging/uploads/doc.pdf"}

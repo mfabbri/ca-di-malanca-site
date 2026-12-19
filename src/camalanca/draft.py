@@ -101,6 +101,12 @@ def reconcile_draft(plan, snapshot):
         raise ClientError("Piano bozza non valido o alterato.") from None
     pages = _read_snapshot(snapshot)
     match = next((p for p in pages if p["source_id"] == proposal["source_id"]), None)
+    if _digest(pages) == plan["snapshot_sha256"]:
+        expected = "create" if match is None else (
+            "unchanged" if all(match[k] == proposal[k] for k in ("slug", "title", "content_sha256")) else "update")
+        if (plan["action"] != expected or plan["page_id"] != (match["id"] if match else None)
+                or (match is not None and match["status"] != "draft")):
+            raise ClientError("Piano bozza incoerente con l’istantanea originale.")
     if any(p is not match and p["slug"].lower() == proposal["slug"] for p in pages):
         raise ClientError("Slug in conflitto nella riconciliazione della bozza.")
     if match is not None and (match["status"] != "draft" or
@@ -114,3 +120,86 @@ def reconcile_draft(plan, snapshot):
         raise ClientError("Istantanea cambiata senza esito riconciliabile; revisione necessaria.")
     return {"state": state, "page_id": match["id"] if match else None,
             "proposal_sha256": plan["proposal_sha256"], "snapshot_sha256": _digest(pages)}
+
+
+def diff_draft(plan, snapshot):
+    """Summarize field changes without returning editorial text."""
+    observed = reconcile_draft(plan, snapshot)
+    pages = _read_snapshot(snapshot)
+    if _digest(pages) != observed["snapshot_sha256"]:
+        raise ClientError("Istantanea cambiata durante il confronto.")
+    match = next((p for p in pages if p["source_id"] == plan["proposal"]["source_id"]), None)
+    fields = ("slug", "title", "content_sha256")
+    if observed["state"] in ("recovered", "unchanged"):
+        changed = []
+    elif match is None:
+        changed = list(fields)
+    else:
+        changed = [key for key in fields if match[key] != plan["proposal"][key]]
+    return dict(observed, changed_fields=changed)
+
+
+def plan_draft_batch(sources, snapshot, *, media_plan=None):
+    """Plan independent drafts against one snapshot, rejecting batch collisions."""
+    if not isinstance(sources, (list, tuple)) or not 1 <= len(sources) <= 100:
+        raise ClientError("Lotto bozze non valido.")
+    plans, identities, slugs, snapshot_hash = [], set(), set(), None
+    for source in sources:
+        plan = plan_draft(source, snapshot, media_plan=media_plan)
+        proposal = plan["proposal"]
+        if (proposal["source_id"] in identities or proposal["slug"] in slugs
+                or (snapshot_hash is not None and snapshot_hash != plan["snapshot_sha256"])):
+            raise ClientError("Identità, slug o istantanea in conflitto nel lotto bozze.")
+        identities.add(proposal["source_id"])
+        slugs.add(proposal["slug"])
+        snapshot_hash = plan["snapshot_sha256"]
+        plans.append(plan)
+    plans.sort(key=lambda plan: plan["proposal"]["source_id"])
+    result = {"snapshot_sha256": snapshot_hash, "plans": plans}
+    return dict(result, batch_sha256=_digest(result))
+
+
+def reconcile_draft_batch(batch, baseline, snapshot):
+    """Reconcile partial results against the original and a fresh inventory."""
+    try:
+        if (not isinstance(batch, dict) or set(batch) != {"snapshot_sha256", "plans", "batch_sha256"}
+                or not isinstance(batch["plans"], list) or not 1 <= len(batch["plans"]) <= 100
+                or _digest({k: batch[k] for k in ("snapshot_sha256", "plans")}) != batch["batch_sha256"]):
+            raise ValueError()
+        results, sources, slugs = [], set(), set()
+        original, current = _read_snapshot(baseline), _read_snapshot(snapshot)
+        expected = {page["id"]: page for page in original}
+        current_sources = {page["source_id"]: page for page in current if page["source_id"] is not None}
+        original_sources = {page["source_id"]: page for page in original if page["source_id"] is not None}
+        for plan in batch["plans"]:
+            observed = reconcile_draft(plan, baseline)
+            source, slug = plan["proposal"]["source_id"], plan["proposal"]["slug"]
+            if (source in sources or slug in slugs or plan["snapshot_sha256"] != batch["snapshot_sha256"]
+                    or observed["snapshot_sha256"] != _digest(original)
+                    or observed["state"] not in ("not_applied", "unchanged")):
+                raise ValueError()
+            sources.add(source)
+            slugs.add(slug)
+            before, after = original_sources.get(source), current_sources.get(source)
+            proposal = plan["proposal"]
+            if after == before:
+                state = "unchanged" if plan["action"] == "unchanged" else "not_applied"
+            elif (after is not None and after["status"] == "draft"
+                  and (before is None or after["id"] == before["id"])
+                  and all(after[k] == proposal[k] for k in ("slug", "title", "content_sha256"))):
+                if after["id"] in expected and (before is None or after["id"] != before["id"]):
+                    raise ValueError()
+                if before is not None:
+                    del expected[before["id"]]
+                expected[after["id"]] = after
+                state = "recovered"
+            else:
+                raise ValueError()
+            results.append({"source_id": source, "page_id": after["id"] if after else None, "state": state})
+        if [item["source_id"] for item in results] != sorted(sources):
+            raise ValueError()
+        if sorted(expected.values(), key=lambda page: page["id"]) != current:
+            raise ValueError()
+    except (ValueError, KeyError, TypeError, RecursionError):
+        raise ClientError("Lotto bozze non valido o alterato.") from None
+    return {"batch_sha256": batch["batch_sha256"], "snapshot_sha256": _digest(current), "items": results}

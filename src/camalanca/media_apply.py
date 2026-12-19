@@ -70,15 +70,27 @@ def _ledger(path):
                 raise ValueError()
             owners.add(item["source_id"])
             ids.add(item["id"])
+        operations, unresolved = set(), set()
+        hashes = {item["source_id"]: item["sha256"] for item in data["mappings"]}
         for record in data["audit"]:
             if (not isinstance(record, dict)
                     or set(record) != {"operation_id", "source_id", "action", "state", "sha256", "timestamp"}
                     or not isinstance(record.get("operation_id"), str)
+                    or not re.fullmatch(r"[0-9a-f]{32}", record["operation_id"])
+                    or record["operation_id"] in operations
                     or not isinstance(record.get("source_id"), str) or not _IDENTITY.fullmatch(record["source_id"])
                     or record.get("action") not in ("create", "reuse")
                     or record.get("state") not in ("pending", "complete", "ambiguous", "reused", "mapped", "recovered")
                     or not isinstance(record.get("sha256"), str) or not re.fullmatch(r"[0-9a-f]{64}", record["sha256"])
                     or not isinstance(record.get("timestamp"), str)):
+                raise ValueError()
+            operations.add(record["operation_id"])
+            source = record["source_id"]
+            if record["state"] in ("pending", "ambiguous"):
+                if source in unresolved or record["action"] != "create":
+                    raise ValueError()
+                unresolved.add(source)
+            elif hashes.get(source) != record["sha256"]:
                 raise ValueError()
         return data
     except (OSError, ValueError, TypeError, RecursionError, UnicodeError):
@@ -230,7 +242,8 @@ def apply_media_plan(plan, manifest: Path, snapshot: Path, ledger_path: Path, *,
             media = item["media"]
             existing = mapping_by_source.get(media["source_id"])
             if existing and (any(existing[field] != media.get(field) for field in _MAPPING_FIELDS)
-                             or (item["action"] == "reuse" and existing["id"] != item["attachment_id"])):
+                             or (item["action"] == "reuse" and (existing["id"] != item["attachment_id"]
+                                                              or existing["url"] != media.get("url")))):
                 raise ClientError("Mapping persistente in conflitto con il piano media.")
             if item["action"] == "reuse":
                 owner = owners.setdefault(item["attachment_id"], media["source_id"])

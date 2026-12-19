@@ -45,6 +45,36 @@ o i byte remoti. Conservare export, metadati e output reali fuori dal checkout.
 
 ## Riconciliazione bozze T05
 
+`draft-inventory --export export.json --identities ids.json --target https://stage.example.test`
+converte un export REST fornito in uno snapshot per `draft`. L’export contiene
+`target`, `per_page` e `pages`. Ogni elemento di `pages` contiene
+`page`, `total`, `total_pages` e `records`. I record richiedono `id`,
+`slug`, `status`, `title.raw` e `content.raw` da risposte con
+`context=edit`. I totali provengono dagli header REST. Per un elenco vuoto
+conservare la prima pagina con `total_pages=0`.
+
+Il file delle identità contiene `target` e `sources`, una lista di oggetti
+con `id` e `source_id` verificati indipendentemente. Le pagine non associate
+restano nello snapshot con identità nulla. Il comando rifiuta mapping assenti
+dall’export, duplicati e paginazione incoerente. L’operatore deve verificare
+provenienza, completezza e attualità degli input. Il comando non contatta il sito.
+
+`draft-diff --plan piano.json --snapshot stato.json` confronta il piano
+offline e restituisce i nomi dei campi cambiati. Un conflitto richiede revisione.
+`draft-batch --source prima.json --source seconda.json --snapshot stato.json --dry-run`
+pianifica fino a 100 fonti senza scritture, rifiutando identità o slug duplicati.
+Il digest del lotto è deterministico.
+
+Il lotto accetta anche `--media-plan piano-media.json` per fonti che
+referenziano media già riusabili. Il piano è condiviso fra le fonti e ogni
+riferimento deve risolversi a un allegato univoco. Non vengono caricati file.
+
+`draft-batch-reconcile --plan lotto.json --baseline prima.json --snapshot dopo.json`
+confronta il lotto con lo snapshot originale e quello aggiornato. Distingue
+bozze recuperate, non applicate e invariate. Modifiche estranee al lotto,
+stati inattesi o contenuti divergenti bloccano la riconciliazione. Conservare
+baseline e lotto reali in sede privata. Il risultato non autorizza retry o scritture.
+
 `draft-reconcile --plan piano.json --snapshot dopo.json` confronta il piano
 offline con un nuovo inventario. Restituisce `not_applied` se lo snapshot è
 invariato, `recovered` se la bozza corrisponde alla proposta o `unchanged`

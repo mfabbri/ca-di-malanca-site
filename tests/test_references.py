@@ -2,11 +2,19 @@ from hashlib import sha256
 import unittest
 
 from camalanca.client import ClientError
-from camalanca.references import publication_check, rewrite_release
+from camalanca.references import _staging_reference, publication_check, rewrite_release
 from camalanca.release import release_manifest
 
 
 class ReferenceTest(unittest.TestCase):
+    def test_residual_reference_detects_repeated_encoding(self):
+        root = "https://example.test/staging"
+        for path in ("/staging/page", "/%2573taging/page", "/other/%252e%252e/staging/page",
+                     "/staging%255cpage"):
+            with self.subTest(path=path):
+                self.assertTrue(_staging_reference("https://example.test" + path, root))
+        self.assertFalse(_staging_reference("https://example.test/staging-other/page", root))
+
     def setUp(self):
         self.content = (
             '<!-- wp:paragraph -->\n<p><a href="https://stage.example.test/visit">Visita</a></p>\n'

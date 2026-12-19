@@ -32,6 +32,13 @@ class DraftPlanTest(unittest.TestCase):
     def write_snapshot(self, *pages):
         self.snapshot.write_text(json.dumps({"pages": pages}), encoding="utf-8")
 
+    def test_reconcile_rejects_action_or_id_inconsistent_with_original_snapshot(self):
+        self.write_snapshot({**self.page, "title": "Titolo precedente"})
+        plan = plan_draft(self.source, self.snapshot)
+        for changes in ({"action": "unchanged"}, {"page_id": 99}, {"action": "create", "page_id": None}):
+            with self.subTest(changes=changes), self.assertRaisesRegex(ClientError, "incoerente"):
+                reconcile_draft({**plan, **changes}, self.snapshot)
+
     def test_reconcile_create_update_and_conflicts(self):
         self.write_snapshot()
         create = plan_draft(self.source, self.snapshot)

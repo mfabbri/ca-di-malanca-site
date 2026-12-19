@@ -135,7 +135,8 @@ def preview_source(path, *, html=False, media_plan=None):
                 parsed_url = urlsplit(url) if isinstance(url, str) else None
                 safe_url = (parsed_url is not None and parsed_url.scheme == "https"
                             and bool(parsed_url.hostname) and parsed_url.username is None
-                            and parsed_url.password is None and parsed_url.netloc.isascii())
+                            and parsed_url.password is None and parsed_url.netloc.isascii()
+                            and parsed_url.port != 0 and not re.search(r"[\s\\\x00-\x1f\x7f]", url))
             except ValueError:
                 safe_url = False
             if (item.get("action") != "reuse" or type(item.get("attachment_id")) is not int
@@ -144,7 +145,9 @@ def preview_source(path, *, html=False, media_plan=None):
                     or not re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,79}", media["source_id"])
                     or not isinstance(media.get("alt"), str)):
                 continue
-            resolved[media.get("source_id")] = (item["attachment_id"], url, media.get("alt", ""))
+            if media["source_id"] in resolved or any(value[0] == item["attachment_id"] for value in resolved.values()):
+                raise ClientError("Mapping media duplicato nell’anteprima.")
+            resolved[media["source_id"]] = (item["attachment_id"], url, media.get("alt", ""))
         if any(ref not in resolved for ref in references):
             raise ClientError("Media non risolto a un allegato riusabile con URL HTTPS.")
         for ref in references:

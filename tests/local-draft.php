@@ -62,6 +62,17 @@ try {
     $wrong['proposal']['title'] .= ' changed';
     file_put_contents($file, json_encode(array('mode' => 'offline', 'data' => $wrong)));
     cdm_rejected(static fn() => cdm_draft_read_plan($file), 'hash does not match');
+    foreach (array(array('action' => 'update'), array('extra' => true)) as $change) {
+        $wrong = array_replace($plan, $change);
+        file_put_contents($file, json_encode(array('mode' => 'offline', 'data' => $wrong)));
+        cdm_rejected(static fn() => cdm_draft_read_plan($file), 'Invalid local draft plan');
+    }
+    $wrong = $plan;
+    $wrong['proposal']['title'] = "Titolo\nnon valido";
+    ksort($wrong['proposal']);
+    $wrong['proposal_sha256'] = cdm_draft_digest($wrong['proposal']);
+    file_put_contents($file, json_encode(array('mode' => 'offline', 'data' => $wrong)));
+    cdm_rejected(static fn() => cdm_draft_read_plan($file), 'Invalid local draft plan');
 } finally {
     unlink($file);
 }
