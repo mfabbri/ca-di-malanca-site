@@ -159,6 +159,7 @@ def reconcile_promotion(manifest, staging, baseline, current, approval, content,
     """Classify a proposed production draft using explicit snapshots. Never write."""
     rewritten = rewrite_release(manifest, staging, baseline, approval, content, links)
     m = release_manifest(manifest)["manifest"]
+    plan = plan_promotion(m, staging, baseline, approval)
     try:
         if not isinstance(current, dict) or set(current) != {"target", "pages", "media"}:
             raise ValueError()
@@ -169,7 +170,15 @@ def reconcile_promotion(manifest, staging, baseline, current, approval, content,
             state = "not_applied"
         else:
             if (not isinstance(draft, dict)
-                    or set(draft) != {"target", "source_id", "id", "status", "revision", "content_sha256"}
+                    or set(draft) not in (
+                        {"target", "source_id", "id", "status", "revision", "content_sha256"}
+                        | ({"featured_media_id"} if "featured_media" in m else set()) | extra
+                        for extra in (set(), {"parent_id"}))
+                    or ("parent_id" in draft and
+                        (type(draft["parent_id"]) is not int or draft["parent_id"] != (plan["parent_id"] or 0)))
+                    or ("featured_media" in m and
+                        (type(draft["featured_media_id"]) is not int
+                         or draft["featured_media_id"] != plan["featured_media_id"]))
                     or draft["target"] != m["production_target"] or draft["source_id"] != m["source_id"]
                     or type(draft["id"]) is not int or not 1 <= draft["id"] <= 2**63 - 1
                     or draft["status"] != "draft" or draft["content_sha256"] != rewritten["content_sha256"]
@@ -195,9 +204,18 @@ def publication_check(manifest, staging, production, promotion_approval, content
     """Verify a separately reviewed production draft. Never publish it."""
     rewritten = rewrite_release(manifest, staging, production, promotion_approval, content, links)
     m = release_manifest(manifest)["manifest"]
+    plan = plan_promotion(m, staging, production, promotion_approval)
     try:
         if (not isinstance(draft, dict)
-                or set(draft) != {"target", "source_id", "id", "status", "revision", "content_sha256"}
+                or set(draft) not in (
+                    {"target", "source_id", "id", "status", "revision", "content_sha256"}
+                    | ({"featured_media_id"} if "featured_media" in m else set()) | extra
+                    for extra in (set(), {"parent_id"}))
+                or ("parent_id" in draft and
+                    (type(draft["parent_id"]) is not int or draft["parent_id"] != (plan["parent_id"] or 0)))
+                or ("featured_media" in m and
+                    (type(draft["featured_media_id"]) is not int
+                     or draft["featured_media_id"] != plan["featured_media_id"]))
                 or draft["target"] != m["production_target"] or draft["source_id"] != m["source_id"]
                 or type(draft["id"]) is not int or draft["id"] < 1 or draft["status"] != "draft"
                 or not isinstance(draft["revision"], str) or not draft["revision"].strip()

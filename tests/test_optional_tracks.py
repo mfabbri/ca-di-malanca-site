@@ -8,10 +8,26 @@ import unittest
 from camalanca.client import ClientError
 from camalanca.digital_twin import check_twin
 from camalanca.mcp import PreviewAdapter
-from camalanca.metrics import compare_editorial_times
+from camalanca.metrics import compare_editorial_study, compare_editorial_times
 
 
 class OptionalTracksTest(unittest.TestCase):
+    def test_study_keeps_tasks_separate(self):
+        task = {"task_id": "edit", "manual": [{"seconds": 100, "quality_reviewed": True}],
+                "assisted": [{"seconds": 60, "quality_reviewed": True}]}
+        result = compare_editorial_study({"tasks": [task, dict(task, task_id="review")]})
+        self.assertEqual(result["sum_of_task_medians_seconds"], {"manual": 200, "assisted": 120})
+        self.assertEqual(result["difference_seconds"], 80)
+        with self.assertRaises(ClientError):
+            compare_editorial_study({"tasks": [task, task]})
+    def test_paired_distribution_shows_regressions(self):
+        data = {"task_id": "fixture",
+                "manual": [{"sample_id": key, "seconds": seconds, "quality_reviewed": True}
+                           for key, seconds in (("a", 100), ("b", 50), ("c", 30))],
+                "assisted": [{"sample_id": key, "seconds": seconds, "quality_reviewed": True}
+                             for key, seconds in (("a", 60), ("b", 60), ("c", 30))]}
+        self.assertEqual(compare_editorial_times(data)["paired_distribution"],
+                         {"faster": 1, "unchanged": 1, "slower": 1, "range_saved_seconds": [-10, 40]})
     def test_paired_timing_requires_matching_unique_samples(self):
         manual = [{"sample_id": "a", "seconds": 100, "quality_reviewed": True},
                   {"sample_id": "b", "seconds": 200, "quality_reviewed": True}]

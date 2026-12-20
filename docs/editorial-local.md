@@ -138,6 +138,8 @@ Per una misura reale registrare in sede privata il compito, i tempi manuali
 e assistiti per campioni comparabili e la revisione della qualità di ciascun
 esito. Usare lo stesso `sample_id` nei due metodi per ogni coppia. Il confronto
 resta descrittivo e non dimostra da solo un miglioramento causale.
+Per campioni abbinati, `paired_distribution` riporta il numero di coppie
+più rapide, invariate e più lente, oltre all’intervallo del tempo risparmiato.
 
 Per T08, `pilot-check` richiede inoltre `media_reviews` quando il manifest
 contiene media. Ogni chiave è un `source_id` del manifest e il valore contiene
@@ -159,3 +161,51 @@ con identità, slug e hash del contenuto riscritto e il resto dell'inventario
 è invariato. Le altre variazioni richiedono revisione. Il confronto dipende
 dalla completezza e dalla provenienza degli inventari forniti. Nessuna
 scrittura, ripetizione automatica o pubblicazione viene eseguita.
+
+## Pubblicazione controllata T07
+
+`camalanca.publication_apply` verifica la revisione approvata, registra
+l’intento e riconcilia l’esito mediante inventario e pagina osservata.
+`execute_publication` richiede un osservatore aggiornato, un controllo
+indipendente di consenso e backup recuperabile e un trasporto di pubblicazione
+condizionale alla revisione e all’hash approvati. Se il trasporto non può
+garantire la condizione al momento della scrittura, deve rifiutare.
+L’autorizzazione deve verificare identità, target e approvazione umana.
+Il journal privato deve essere unico per target e conservato in modo durevole.
+Un esito incerto richiede `reconcile_publication_intent` prima di riprovare.
+
+`publication-rehearse bundle.json --lost-response` usa solo una simulazione
+in memoria. Il bundle contiene `manifest`, `staging`, `production`,
+`promotion_approval`, `content`, `links`, `draft` e
+`publication_approval`. La revisione osservata deve coincidere con quella
+approvata anche dopo la pubblicazione. Se il sistema cambia il token di
+revisione, serve una verifica operativa esplicita.
+Nessun trasporto live è collegato.
+
+## Esecutore locale T07
+
+`execute_promotion` in `camalanca.promotion_apply` riceve manifest,
+osservazioni, approvazione, contenuto, collegamenti e un journal privato.
+Il chiamante fornisce `observe()` e `create_draft(payload)`. La prima
+funzione restituisce osservazione staging, inventario produzione e bozza
+eventuale. La seconda deve creare esclusivamente una nuova bozza.
+Il journal deve essere unico e condiviso per target, su storage protetto
+e persistente fuori dal checkout. Il lock serializza i processi che usano
+lo stesso journal. Dopo un errore ambiguo, `reconcile_intent` risolve
+l’operazione tramite osservazioni aggiornate senza scrivere su WordPress.
+Per confermare la creazione o riconciliare l’intento, la bozza osservata deve
+includere `parent_id`, con zero per una pagina senza genitore.
+
+Il campo facoltativo `featured_media` identifica un media del manifest
+tramite `source_id`, oppure vale null per rimuovere l’immagine.
+Quando presente, la bozza osservata deve includere `featured_media_id`.
+Il chiamante deve verificare separatamente identità, autorizzazione,
+autenticità delle evidenze e recuperabilità del journal. Non è collegato
+alcun trasporto live o comando di pubblicazione.
+
+`promotion-rehearse bundle.json` simula l’esecutore con un inventario in
+memoria e un journal temporaneo. Il bundle contiene `manifest`, `staging`,
+`production`, `approval`, `content` e `links`. L’opzione `--lost-response`
+simula una risposta persa e verifica la riconciliazione. Nessuna richiesta
+WordPress viene inviata. `promotion-journal-status <journal> --target <target>`
+legge soltanto i conteggi del journal privato associato al target.

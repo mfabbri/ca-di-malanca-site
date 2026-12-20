@@ -46,9 +46,33 @@ def compare_editorial_times(data):
                 "time_saved_percent": 100 * (manual - assisted) / manual,
                 "interpretation": "descriptive_only"}
         if paired_mode:
+            savings = [paired["manual"][key] - paired["assisted"][key] for key in paired["manual"]]
             result["paired"] = {"count": len(paired["manual"]),
-                                "median_saved_seconds": median(paired["manual"][key] - paired["assisted"][key]
-                                                               for key in paired["manual"])}
+                                "median_saved_seconds": median(savings)}
+            result["paired_distribution"] = {
+                "faster": sum(value > 0 for value in savings),
+                "unchanged": sum(value == 0 for value in savings),
+                "slower": sum(value < 0 for value in savings),
+                "range_saved_seconds": [min(savings), max(savings)]}
         return result
     except (ValueError, KeyError, TypeError, OverflowError):
         raise ClientError("Misure editoriali mancanti o non revisionate.") from None
+
+
+def compare_editorial_study(data):
+    """Summarize distinct tasks without treating different tasks as paired samples."""
+    if not isinstance(data, dict) or set(data) != {"tasks"} or not isinstance(data["tasks"], list):
+        raise ClientError("Studio editoriale non valido.")
+    if not 1 <= len(data["tasks"]) <= 100:
+        raise ClientError("Numero di attività non valido.")
+    reports = {}
+    for task in data["tasks"]:
+        report = compare_editorial_times(task)
+        key = task["task_id"]
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}", key) or key in reports:
+            raise ClientError("Identità delle attività assenti o duplicate.")
+        reports[key] = report
+    manual = sum(r["samples"]["manual"]["median_seconds"] for r in reports.values())
+    assisted = sum(r["samples"]["assisted"]["median_seconds"] for r in reports.values())
+    return {"tasks": reports, "sum_of_task_medians_seconds": {"manual": manual, "assisted": assisted},
+            "difference_seconds": manual - assisted, "interpretation": "descriptive_only"}

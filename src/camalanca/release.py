@@ -35,7 +35,7 @@ def _hash(value):
 def release_manifest(data):
     """Validate a reviewed package description and return its canonical digest."""
     try:
-        if not isinstance(data, dict) or set(data) != _FIELDS:
+        if not isinstance(data, dict) or set(data) not in (_FIELDS, _FIELDS | {"featured_media"}):
             raise ValueError()
         if (not _id(data["source_id"]) or not isinstance(data["slug"], str)
                 or not _SLUG.fullmatch(data["slug"]) or len(data["slug"]) > 80
@@ -72,6 +72,9 @@ def release_manifest(data):
                 raise ValueError()
             seen.add(item["source_id"])
             ids.add(item["staging_id"])
+        if "featured_media" in data and data["featured_media"] is not None and (
+                not _id(data["featured_media"]) or data["featured_media"] not in seen):
+            raise ValueError()
         normalized = dict(data, links=sorted(links), media=sorted(media, key=lambda x: x["source_id"]))
         return {"manifest": normalized, "manifest_sha256": digest(normalized)}
     except (ValueError, TypeError, KeyError, RecursionError):
@@ -156,4 +159,7 @@ def plan_promotion(manifest, staging, production, approval):
               "parent_id": pages[m["parent"]]["id"] if m["parent"] else None,
               "links": {key: pages[key]["id"] for key in sorted(references)},
               "media": mappings, "production_snapshot_sha256": digest(production)}
+    if "featured_media" in m:
+        featured = m["featured_media"]
+        result["featured_media_id"] = media[featured]["id"] if featured else 0
     return dict(result, plan_sha256=digest(result))

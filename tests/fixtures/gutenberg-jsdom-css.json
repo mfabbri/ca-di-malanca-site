@@ -1,0 +1,14 @@
+{
+  "wordpress": "7.2",
+  "jsdom": "29.1.1",
+  "reason": "jsdom cannot parse the observed nested wp-ui cascade layers",
+  "counts": {
+    "1218ec822f738207fceea420fa4e89549a8b53223f2a29ad9fd2a22fbb8077dd": 1,
+    "3e213767651a1ab665f85e069c72e76b3df729264d9eba88a4e223c28819f597": 2,
+    "51823d1d403173722b0d46ef344a7d899ed363de1d92a34930714245ec9208a3": 3,
+    "aba7dee71f71a1dd84361586a80e1cf73a8015c2d8243935e92b9e5e51bf824a": 1,
+    "b738f2f6fa22a648b27d5ba54c96b8228f7eb73657c247cf4f261adc048e6125": 4,
+    "d1ca4822de5dc28ef27f32c344845fa158d72a3c9c73a8f14f7ca353cafe4276": 1,
+    "ec4cfc8626865c6b08d05f8de6823e7c0de44274962eb70df519ea7a36db7c21": 1
+  }
+}

@@ -11,8 +11,9 @@ def pilot_readiness(manifest, review):
     m = release["manifest"]
     try:
         if (not isinstance(review, dict)
-                or set(review) not in ({"source_id", "revision", "manifest_sha256", "reviews"},
-                                       {"source_id", "revision", "manifest_sha256", "reviews", "media_reviews"})
+                or not {"source_id", "revision", "manifest_sha256", "reviews"} <= set(review)
+                or set(review) - {"source_id", "revision", "manifest_sha256", "reviews",
+                                  "media_reviews", "mobile_checks"}
                 or review["source_id"] != m["source_id"] or review["revision"] != m["revision"]
                 or review["manifest_sha256"] != release["manifest_sha256"]
                 or not isinstance(review["reviews"], dict)
@@ -33,8 +34,25 @@ def pilot_readiness(manifest, review):
                     or not all(isinstance(item[k], str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}", item[k])
                                for k in ("reviewer", "evidence"))):
                 raise ValueError()
+        if "mobile_checks" in review:
+            checks = review["mobile_checks"]
+            if not isinstance(checks, list) or not 1 <= len(checks) <= 10:
+                raise ValueError()
+            widths = set()
+            for check in checks:
+                if (not isinstance(check, dict) or set(check) != {"width", "overflow", "navigation", "media", "evidence"}
+                        or type(check["width"]) is not int or not 1 <= check["width"] <= 768
+                        or check["width"] in widths
+                        or any(check[key] != "pass" for key in ("overflow", "navigation", "media"))
+                        or not isinstance(check["evidence"], str)
+                        or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}", check["evidence"])):
+                    raise ValueError()
+                widths.add(check["width"])
     except (ValueError, KeyError, TypeError):
         raise ClientError("Revisioni del pilota mancanti o non coerenti con il manifest.") from None
-    return {"source_id": m["source_id"], "revision": m["revision"],
+    result = {"source_id": m["source_id"], "revision": m["revision"],
             "manifest_sha256": release["manifest_sha256"], "review_references": "consistent",
             "publication": "requires_separate_approval"}
+    if "mobile_checks" in review:
+        result["mobile_widths_reviewed"] = sorted(widths)
+    return result
