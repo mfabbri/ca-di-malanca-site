@@ -1,4 +1,6 @@
 from hashlib import sha256
+import contextlib
+import io
 import json
 from pathlib import Path
 import struct
@@ -6,12 +8,43 @@ import tempfile
 import unittest
 
 from camalanca.client import ClientError
+from camalanca.cli import main
 from camalanca.digital_twin import check_twin
 from camalanca.mcp import PreviewAdapter
-from camalanca.metrics import compare_editorial_study, compare_editorial_times
+from camalanca.metrics import audit_editorial_study, compare_editorial_study, compare_editorial_times
+from camalanca.release import digest
 
 
 class OptionalTracksTest(unittest.TestCase):
+    def test_study_reports_paired_coverage_without_pooling_unmatched_tasks(self):
+        paired = {"task_id": "paired", "manual": [{"sample_id": "a", "seconds": 10, "quality_reviewed": True}],
+                  "assisted": [{"sample_id": "a", "seconds": 15, "quality_reviewed": True}]}
+        unpaired = {"task_id": "other", "manual": [{"seconds": 10, "quality_reviewed": True}],
+                    "assisted": [{"seconds": 5, "quality_reviewed": True}]}
+        result = compare_editorial_study({"tasks": [paired, unpaired]})
+        self.assertEqual(result["paired_coverage"], {"tasks": 1, "total_tasks": 2, "faster": 0,
+                                                     "unchanged": 0, "slower": 1})
+
+    def test_audit_binds_all_paired_samples_to_evidence(self):
+        task = {"task_id": "edit", "manual": [{"sample_id": "a", "seconds": 10, "quality_reviewed": True}],
+                "assisted": [{"sample_id": "a", "seconds": 8, "quality_reviewed": True}]}
+        study = {"tasks": [task]}
+        envelope = {"study": study, "study_sha256": digest(study), "protocol": "protocol-1",
+                    "evidence": {"edit": {"a": {"manual": "m1", "assisted": "a1"}}}}
+        self.assertEqual(audit_editorial_study(envelope)["evidence"], "consistent")
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "study.json"
+            path.write_text(json.dumps(envelope), encoding="utf-8")
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                self.assertEqual(main(["timing-audit", str(path)]), 0)
+            self.assertEqual(json.loads(output.getvalue())["data"]["evidence"], "consistent")
+        for invalid in (dict(envelope, study_sha256="0" * 64), dict(envelope, evidence={}),
+                        dict(envelope, protocol=""),
+                        dict(envelope, evidence={"edit": {"a": {"manual": "m1"}}})):
+            with self.assertRaises(ClientError):
+                audit_editorial_study(invalid)
+
     def test_study_keeps_tasks_separate(self):
         task = {"task_id": "edit", "manual": [{"seconds": 100, "quality_reviewed": True}],
                 "assisted": [{"seconds": 60, "quality_reviewed": True}]}

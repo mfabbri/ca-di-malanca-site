@@ -132,6 +132,13 @@
 - D69: L’operatore decide di non attivare WP STAGING Pro. I revisori usano gli utenti già presenti sullo staging per accedere a `wp-admin` e aprire manualmente le pagine di revisione, una pagina per volta. Questa modalità è accettata come flusso operativo. Non implica rendere pubblico il frontend, disattivare il gate WP STAGING, elevare ruoli, cambiare permalink o modificare/pubblicare i contenuti. I problemi del preview frontend per account non amministrativi restano limiti tecnici separati e non bloccano il flusso manuale accettato.
 - D70: Le modifiche editoriali ordinarie sullo staging usano REST con confronti circoscritti, backup recuperabile, rilettura e audit persistente. Non si richiedono connessioni DB dirette o nuove verifiche dei grants per ogni modifica editoriale; i controlli di isolamento SQL restano separati. Esiti e dettagli identificativi delle singole operazioni restano nel registro privato.
 
+- D71: L’operatore stabilisce il risparmio di spazio hosting come obiettivo dei
+  media. Preferire Google Drive tramite DriveHub per immagini e PDF quando
+  accesso, diritti, resa e prestazioni risultano verificati. Misurare il risparmio
+  netto includendo cache e anteprime. Conservare mapping e audit privatamente.
+  Migrazioni di media esistenti, condivisione e rimozione richiedono consensi
+  circoscritti e verifiche separate. Il collaudo DriveHub resta parziale.
+
 ## Nota di ripresa dopo i collaudi della CLI e dei gate
 
 - Cercare prima `CDM_SESSION_INDEX` nel processo. Verificare l’esistenza dell’indice senza stamparne il percorso. La CLI lo usa come alternativa a `--session-index`. Il target deve essere verificato indipendentemente con il vincolo dell’helper privato. Non ricreare credenziali per un riferimento già disponibile.

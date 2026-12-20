@@ -1,5 +1,62 @@
 # Incremento corrente e prossimo passo
 
+## Revisione visuale e strategia media
+
+L’operatore ha confermato link, grafica e testi delle quattro proposte.
+Ha dichiarato utilizzabili dall’associazione le immagini provenienti dal
+vecchio sito. La dichiarazione riguarda le immagini esaminate e non attesta
+i diritti del PDF. Le revisioni approvate sono state rilette e associate
+privatamente agli snapshot. Il mapping storico divergente resta conservato.
+
+Il backup cifrato dei contenuti e dei file staging nel perimetro è stato
+riletto con verifica SHA-256. Il PDF esterno è escluso dal backup binario.
+L’operatore ha caricato le copie delle immagini in una nuova cartella DriveHub.
+Nomi e dimensioni corrispondono alle copie locali. Nei permessi consultati
+non risultano accessi pubblici. L’identità SHA-256 dei byte su Drive resta
+da verificare. Il mapping privato associa le immagini ai punti d’uso.
+
+Una prova privata ha verificato il modulo limitato agli amministratori.
+Una seconda copia privata della Home usa quel modulo per una sola fotografia
+e CSS circoscritto alla copia per nascondere la barra della galleria.
+L’operatore conferma che la fotografia nella copia appare uguale
+all’originale. Le quattro pagine approvate sono rimaste invariate.
+La conferma non copre le altre immagini o la resa mobile.
+
+Il prossimo passo proposto comprende cinque moduli per le immagini rimanenti
+e quattro copie private delle pagine per il confronto visuale. La creazione
+richiede ancora autorizzazione specifica. La sostituzione dei riferimenti
+nelle pagine approvate e l’eventuale rimozione degli originali restano
+separate. Misurare il risparmio netto sull’hosting dopo il collaudo,
+incluse cache e anteprime. Conservare mapping e journal nel registro privato.
+
+## Cinque incrementi offline T07–T09
+
+1. T07 espone conteggi redatti del journal di pubblicazione per target.
+2. T08 può richiedere revisione del pilota nella simulazione congiunta T07.
+3. T08 offre un controllo mobile esplicito con riferimenti alle prove.
+4. T09 riepiloga la copertura e gli esiti dei campioni abbinati per attività.
+5. T09 verifica hash dello studio e riferimenti alle misure manuali e assistite.
+
+I controlli usano dati forniti e non attestano autenticità dei revisori o misure
+reali. Restano aperti i gate operativi T07, la revisione e pubblicazione T08 e
+la raccolta di misure reali T09. Questi incrementi non hanno richiesto
+operazioni live.
+
+La suite Python completa è stata rieseguita durante il collaudo media con
+182 test superati. Il collaudo staging della copia privata resta distinto
+dai test offline.
+
+## T07 — collaudo congiunto offline
+
+`release-rehearse` collega creazione della bozza e pubblicazione sullo stesso
+inventario simulato, confrontando la bozza creata con la revisione fornita.
+Le risposte perse sono riconciliate separatamente senza ripetere le scritture.
+La suite Python completa ha superato 177 test e `git diff --check` è riuscito.
+Il collaudo è locale e non attesta un trasporto condizionale operativo.
+Restano aperti verifica del trasporto sul target, backup recuperabile, audit
+privato durevole, revisione e consensi distinti per promozione e pubblicazione.
+Nessuna operazione live è stata eseguita.
+
 ## Verifiche della sessione — ambiente locale e lettura staging
 
 - Il controllo staging autorizzato in sola lettura ha verificato identità HTTPS,

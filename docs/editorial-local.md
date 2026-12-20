@@ -209,3 +209,39 @@ memoria e un journal temporaneo. Il bundle contiene `manifest`, `staging`,
 simula una risposta persa e verifica la riconciliazione. Nessuna richiesta
 WordPress viene inviata. `promotion-journal-status <journal> --target <target>`
 legge soltanto i conteggi del journal privato associato al target.
+
+## Collaudo congiunto T07
+
+`release-rehearse bundle.json --lost-promotion --lost-publication` esegue
+promozione e pubblicazione sullo stesso inventario simulato. Le due opzioni
+provocano risposte perse indipendenti e attivano la riconciliazione senza
+ripetere la scrittura. Il bundle usa i campi di `publication-rehearse` e
+richiede una bozza coerente con la creazione simulata. L’ID è il massimo
+ID di pagine e media più uno, la revisione è `simulated-1` e `parent_id` è
+obbligatorio. L’approvazione di pubblicazione fornita deve corrispondere alla
+bozza effettivamente simulata. Le approvazioni non vengono generate dal comando.
+I journal temporanei e il consenso simulato non attestano autorizzazioni reali.
+Nessun trasporto di rete viene utilizzato.
+
+## Verifiche successive T07–T09
+
+`publication-journal-status <journal> --target <target>` restituisce conteggi
+redatti e numero di intenti da riconciliare. Richiede un journal esistente
+fuori dal checkout e il target corrispondente. Non modifica il journal.
+
+`pilot-check <manifest> --review <review> --require-mobile` richiede almeno
+un riscontro mobile con larghezza, navigazione, overflow, media ed evidenza.
+`release-rehearse <bundle> --pilot-review <review>` richiede gli stessi
+riscontri prima della simulazione congiunta. I riferimenti devono riguardare
+la revisione del manifest. La verifica non autentica il revisore.
+
+`timing-study` riporta anche la copertura delle attività con campioni abbinati
+e i conteggi di miglioramenti, parità e peggioramenti per tali campioni.
+`timing-audit <file>` verifica uno studio abbinato con i riferimenti alle
+misure. Il file contiene `study` nel formato di `timing-study`,
+`study_sha256` calcolato con `camalanca.release.digest(study)`, `protocol`
+come identificatore della procedura e `evidence` indicizzato per `task_id`,
+poi per `sample_id`, con riferimenti `manual` e `assisted`. Ogni misura deve
+avere `quality_reviewed` vero. Conservare le evidenze reali in sede privata.
+Il controllo verifica coerenza e hash forniti, senza attestare l'origine
+delle misure o il raggiungimento di un risparmio reale.

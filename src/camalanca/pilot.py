@@ -5,7 +5,7 @@ from .client import ClientError
 from .release import release_manifest
 
 
-def pilot_readiness(manifest, review):
+def pilot_readiness(manifest, review, *, require_mobile=False):
     """Check supplied review references without granting publication approval."""
     release = release_manifest(manifest)
     m = release["manifest"]
@@ -48,6 +48,8 @@ def pilot_readiness(manifest, review):
                         or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}", check["evidence"])):
                     raise ValueError()
                 widths.add(check["width"])
+        elif require_mobile:
+            raise ValueError()
     except (ValueError, KeyError, TypeError):
         raise ClientError("Revisioni del pilota mancanti o non coerenti con il manifest.") from None
     result = {"source_id": m["source_id"], "revision": m["revision"],
