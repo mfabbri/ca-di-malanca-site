@@ -43,6 +43,25 @@ function cdm_dh_assets_valid() {
 	return true;
 }
 
+function cdm_dh_page_ids() {
+	if ( defined( 'CDM_DH_PAGE_IDS' ) ) {
+		if ( ! is_array( CDM_DH_PAGE_IDS ) || ! CDM_DH_PAGE_IDS ) {
+			return array();
+		}
+		$ids = CDM_DH_PAGE_IDS;
+	} else {
+		$ids = defined( 'CDM_DH_PAGE_ID' ) ? array( CDM_DH_PAGE_ID ) : array();
+	}
+	$seen = array();
+	foreach ( $ids as $id ) {
+		if ( ! is_int( $id ) || $id < 1 || isset( $seen[ $id ] ) ) {
+			return array();
+		}
+		$seen[ $id ] = true;
+	}
+	return array_keys( $seen );
+}
+
 function cdm_dh_context() {
 	if ( ! cdm_dh_enabled() ) {
 		return false;
@@ -51,8 +70,11 @@ function cdm_dh_context() {
 		return isset( $_GET['page'] ) && is_string( $_GET['page'] )
 			&& strpos( sanitize_key( wp_unslash( $_GET['page'] ) ), 'drivehub' ) === 0;
 	}
-	return did_action( 'wp' ) && defined( 'CDM_DH_PAGE_ID' ) && (int) CDM_DH_PAGE_ID > 0
-		&& is_page( (int) CDM_DH_PAGE_ID ) && get_post_status( (int) CDM_DH_PAGE_ID ) === 'private';
+	if ( ! did_action( 'wp' ) || ! is_page() ) {
+		return false;
+	}
+	$id = get_queried_object_id();
+	return in_array( $id, cdm_dh_page_ids(), true ) && get_post_status( $id ) === 'private';
 }
 
 function cdm_dh_rest_url( $url, $path ) {

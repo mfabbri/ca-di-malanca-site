@@ -51,3 +51,51 @@ Il ripristino circoscritto è terminato e DriveHub è stato riconfermato
 inattivo. Il backup resta in custodia privata. Non sono stati verificati
 upload reali, riproduzione video, audio o rendering su dispositivi.
 Il routing del server staging richiede un collaudo distinto.
+
+## Piano offline per il confronto delle immagini
+
+`camalanca.drivehub_comparison.comparison_plan` riceve identità delle immagini,
+digest SHA-256, eventuale ID del modulo da riusare e collocazioni per pagina
+con digest della revisione. Rifiuta identità duplicate, collocazioni mancanti
+e riferimenti ambigui. Il digest del piano cambia al variare delle revisioni
+o delle collocazioni. Usare esclusivamente dati sintetici nei test versionati.
+
+Il piano non verifica i byte remoti, i permessi, la persistenza del backup o
+l'approvazione umana e non autorizza scritture. Prima di ogni prova live
+servono consenso circoscritto, identità del target, snapshot recuperabile,
+mapping e journal privati, confronto delle revisioni e riconciliazione degli
+esiti incerti. Le copie devono restare private. Verificare separatamente
+resa desktop e mobile, riferimenti originali e consumo netto di spazio.
+
+## Contratti locali per più copie private
+
+L’adattatore accetta una lista esplicita di ID interi positivi tramite
+`CDM_DH_PAGE_IDS`. Una lista vuota o non valida disabilita il contesto frontend.
+In assenza della lista resta valido `CDM_DH_PAGE_ID`. Ogni pagina deve essere
+privata. Gli altri gate di ambiente e asset rimangono attivi.
+
+`camalanca.drivehub_replacement.replacement_plan` prepara sostituzioni di blocchi
+immagine espliciti su una copia privata con revisione SHA-256 invariata. Conserva
+il contenuto esterno ai blocchi e rifiuta didascalie e strutture non supportate.
+Il chiamante deve verificare mapping, accessibilità e identità dei moduli.
+
+`camalanca.drivehub_storage.storage_comparison` confronta inventari di byte
+forniti dal chiamante. Il risparmio netto viene restituito solo quando entrambi
+gli inventari sono dichiarati completi. Includere cache, anteprime e altri file
+nell’identico perimetro di hosting. La completezza richiede verifica esterna.
+
+Questi contratti non eseguono operazioni live. Nessuna approvazione o misura
+reale è implicita nei test sintetici.
+
+## Esito della revisione visuale
+
+L’operatore ha confermato le fotografie nella Home privata su desktop e
+telefono. Il confronto visivo ha utilizzato un adattamento limitato alla
+pagina. Il candidato MU-plugin multi-pagina resta locale e richiede un
+collaudo e un rilascio separati. La conferma non autorizza la rimozione degli
+originali o la pubblicazione.
+
+La misura storica delle directory del plugin e della cache descrive lo spazio
+osservato in quel perimetro. Per il risparmio netto occorrono inventari prima
+e dopo comparabili, comprese cache, anteprime e copie locali. Database,
+temporanei e traffico richiedono misure distinte.

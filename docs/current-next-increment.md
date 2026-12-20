@@ -15,19 +15,32 @@ Nomi e dimensioni corrispondono alle copie locali. Nei permessi consultati
 non risultano accessi pubblici. L’identità SHA-256 dei byte su Drive resta
 da verificare. Il mapping privato associa le immagini ai punti d’uso.
 
-Una prova privata ha verificato il modulo limitato agli amministratori.
-Una seconda copia privata della Home usa quel modulo per una sola fotografia
-e CSS circoscritto alla copia per nascondere la barra della galleria.
-L’operatore conferma che la fotografia nella copia appare uguale
-all’originale. Le quattro pagine approvate sono rimaste invariate.
-La conferma non copre le altre immagini o la resa mobile.
+La prova DriveHub sulla Home privata è stata verificata dall’operatore su
+desktop e telefono. Le fotografie sono visibili; il logo era già corretto.
+La resa delle copie usa un adattamento circoscritto per evitare la barra
+della galleria. La conferma visiva riguarda la prova effettuata.
 
-Il prossimo passo proposto comprende cinque moduli per le immagini rimanenti
-e quattro copie private delle pagine per il confronto visuale. La creazione
-richiede ancora autorizzazione specifica. La sostituzione dei riferimenti
-nelle pagine approvate e l’eventuale rimozione degli originali restano
-separate. Misurare il risparmio netto sull’hosting dopo il collaudo,
-incluse cache e anteprime. Conservare mapping e journal nel registro privato.
+Le quattro pagine editoriali staging sono state poi confermate dall’operatore.
+Il confronto REST aveva rilevato revisioni diverse dalla precedente base.
+Dopo la conferma sono stati rimossi i blocchi di lavorazione dalla pagina
+Associazione, conservando lo stato privato. La rilettura ha verificato la
+correzione e l’invarianza delle altre tre pagine. La nuova base è registrata
+privatamente insieme al backup recuperabile e all’audit cifrato.
+
+Non sono stati sostituiti i riferimenti media delle quattro pagine editoriali,
+rimossi gli originali o pubblicati contenuti in produzione. Il prossimo passo
+è verificare il piano di sostituzione contro la nuova base e i mapping dei
+moduli, con consenso specifico prima di scrivere. Il risparmio netto hosting
+resta da misurare su un perimetro comparabile, includendo cache e anteprime.
+Il collaudo FTP storico copre due directory e non misura il delta netto totale.
+Conservare mapping, hash e journal nel registro privato.
+
+Il controllo locale delle note usa blocchi espliciti e hash della revisione.
+Il flusso REST ha salvato il backup prima della scrittura e verificato il
+contenuto riletto. La rimozione ha incluso i dati provvisori del blocco RUNTS,
+che richiedono verifica prima di un eventuale reinserimento pubblico.
+La suite Python della sessione ha superato 194 test. Il controllo REST non
+certifica l’assenza di modifiche concorrenti future.
 
 ## Cinque incrementi offline T07–T09
 
