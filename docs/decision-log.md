@@ -148,3 +148,17 @@
 - Per T02a il probe manuale su main è privo di deployment. Il probe staging è riuscito. Il run production risultava pending senza job o approvazione esposti all’ultima lettura. L’approvazione resta all’operatore. Il metodo di deploy e la custodia separata dei segreti restano da verificare. L’eccezione FTP storica non costituisce un metodo di rilascio approvato.
 - La verifica SQL resta distinta dall’editoria REST ordinaria. Le evidenze reperite lasciano aperti routing effettivo e privilegi. Non ripetere query o ricostruire risultati presunti quando manca il rapporto di riferimento. Per i gate correnti seguire [incremento corrente](current-next-increment.md) e [contratto ambienti](environments.md).
 - I controlli locali su journal bozze, riconciliazione media e mapping di promozione bloccano conflitti di identità e URL. Il contratto TT3 è stato verificato sulla baseline locale documentata. I test sintetici non autorizzano scritture, deployment o pubblicazione. Conservare backup, audit e mapping reali fuori Git.
+
+## Revisione editoriale dopo il confronto DriveHub
+
+- D72: L’operatore ha confermato la resa delle fotografie della prova privata
+  su desktop e telefono. L’approvazione visiva riguarda le quattro pagine
+  staging esaminate, con rimozione autorizzata delle note di lavorazione
+  individuate in Associazione. La correzione è stata riletta via REST e le
+  altre tre pagine sono rimaste invariate.
+- La nuova base editoriale e le evidenze di backup sono conservate
+  privatamente. La rimozione ha incluso i dati provvisori presenti nel
+  blocco di provenienza RUNTS. Eventuali dati da esporre richiedono verifica.
+- L’approvazione editoriale non autorizza la pubblicazione, la migrazione
+  dei riferimenti media o la rimozione degli originali. Restano separati
+  i gate di revisione, diritti, prestazioni e risparmio netto.
