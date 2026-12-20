@@ -36,3 +36,18 @@ I test PHP e JavaScript usano dati sintetici per verificare routing, isolamento
 della configurazione e rifiuto di asset non validi. Il runtime WordPress richiede
 una prova distinta, con database locale verificato e autorizzazione esplicita.
 Lo script di prova conserva i dati diagnostici fuori dal checkout.
+
+### Collaudo runtime locale della sessione
+
+Il test autorizzato con DriveHub 1.11.10 è terminato con esito positivo.
+Il database e gli URL sono stati verificati come loopback prima
+dell’attivazione. Sono stati creati snapshot e backup privati.
+Il test ha verificato la registrazione delle route, l’accesso autenticato,
+il diniego anonimo e l’adattatore inattivo in DEV. Nei contesti staging
+simulati in memoria ha verificato middleware amministrativo, routing,
+parametri e selezione degli asset frontend.
+
+Il ripristino circoscritto è terminato e DriveHub è stato riconfermato
+inattivo. Il backup resta in custodia privata. Non sono stati verificati
+upload reali, riproduzione video, audio o rendering su dispositivi.
+Il routing del server staging richiede un collaudo distinto.

@@ -33,6 +33,30 @@ Eseguire anche il [contratto TT3](contratto-regressione-tt3.md): protegge il par
 
 ## Esito e limiti
 
+### Compatibilità WordPress 7.2 e jsdom 29.1.1
+
+Il test riconosce 13 errori di parsing jsdom dei fogli core con livelli
+CSS annidati `wp-ui`. La policy verifica versione, tipo, causa, hash e numero
+di occorrenze. Fogli nuovi o modificati e altri errori restano bloccanti.
+Le impronte sono in `tests/fixtures/gutenberg-jsdom-css.json`.
+Il report indica gli avvisi riconosciuti e segnala che il CSS visuale non è
+validato. Nessun foglio del core o del child viene modificato.
+
+Con WordPress 7.2 il test aggiornato supera 15 fixture, 240 blocchi,
+12 cicli di modifica e ripristino e 4 casi negativi. Per verificare layout
+e supporto CSS occorre una prova visuale separata.
+
+Il controllo della policy si esegue con
+`node tests/gutenberg-css-policy.cjs`. Il report della serializzazione
+include `css_emulation` con le impronte riconosciute e
+`visual_css_validated: false`. Dopo un aggiornamento di WordPress o jsdom,
+riesaminare gli errori prima di aggiornare le impronte.
+
+Nella sessione di verifica jsdom 29.1.1 è stato installato in una directory
+temporanea, con script npm disabilitati. Per il download è stato necessario
+usare le CA di Windows mantenendo attiva la verifica TLS. Il test di
+serializzazione successivo ha usato soltanto file locali.
+
 Eseguito con WordPress 6.8.2, Node 22.17.1 e jsdom 29.1.1: **PASS**, 15 fixture, 240 blocchi riconosciuti, 12 cicli modifica/ripristino, 4 casi negativi respinti, 45 bundle locali e zero tentativi HTTP. Nessuna modifica al tema installato o alle bozze. Artefatti dettagliati e candidato revisionabile conservati privatamente.
 
 Questo verifica la serializzazione core in un DOM emulato. Non certifica esperienza dell'editor visuale, CSS/layout, impostazioni/plugin dell'editor sul target, salvataggio REST/KSES, output PHP dei blocchi dinamici o qualità dei contenuti. La causa del canvas vuoto osservato in precedenza non viene diagnosticata da questo PASS.

@@ -5,6 +5,7 @@ const path = require('node:path');
 const cp = require('node:child_process');
 const crypto = require('node:crypto');
 const assert = require('node:assert/strict');
+const { knownCssWarning, expectedCssWarnings } = require('./support/gutenberg-css-policy.cjs');
 
 const args = {};
 for (let i = 2; i < process.argv.length; i += 2) {
@@ -27,9 +28,17 @@ assert.equal(fixtures.fixtures.filter(f => f.kind === 'resolved-template').lengt
 
 const network = [];
 const logs = [];
+const cssWarnings = {};
 const virtualConsole = new VirtualConsole();
 for (const kind of ['error', 'warn', 'jsdomError']) {
-  virtualConsole.on(kind, (...values) => logs.push({ kind, text: values.map(String).join(' ') }));
+  virtualConsole.on(kind, (...values) => {
+    const hash = knownCssWarning(kind, values, fixtures.wordpress, domVersion);
+    if (hash) {
+      cssWarnings[hash] = (cssWarnings[hash] || 0) + 1;
+    } else {
+      logs.push({ kind, text: values.map(String).join(' ') });
+    }
+  });
 }
 // Outside-only scripts are explicitly loaded from disk. Default external resource loading stays disabled.
 const dom = new JSDOM('<!doctype html><html><head></head><body></body></html>', {
@@ -150,6 +159,8 @@ try {
       source_sha256: sha(fixture.content), canonical_sha256: sha(serialized) });
   }
   assert.equal(logs.length, 0, 'Unexpected warnings/errors on valid fixtures');
+  assert.deepEqual(cssWarnings, expectedCssWarnings(fixtures.wordpress, domVersion),
+    'Known jsdom CSS warnings changed: review the WordPress bundles and policy');
   const paragraphFixture = fixtures.fixtures.find(f => f.kind === 'content-pattern');
   const templateFixture = fixtures.fixtures.find(f => f.kind === 'resolved-template');
   const cases = [
@@ -168,11 +179,13 @@ try {
   }
   assert.equal(network.length, 0, 'Network attempted during offline test');
   report.status = 'pass';
+  report.css_emulation = { known_warnings: cssWarnings, visual_css_validated: false };
   report.loaded_bundles = fingerprints;
   report.network_attempts = network.length;
   report.block_count = report.fixtures.reduce((sum, item) => sum + item.blocks, 0);
   if (args.report) fs.writeFileSync(args.report, JSON.stringify(report, null, 2) + '\n', { flag: 'wx' });
-  console.log(`Gutenberg ${report.wordpress}: PASS (${report.fixtures.length} fixtures, ${report.block_count} blocks, 12 edit/restore cycles, ${report.negatives.length} negatives, no HTTP/browser)`);
+  const cssCount = Object.values(cssWarnings).reduce((a, b) => a + b, 0);
+  console.log(`Gutenberg ${report.wordpress}: PASS (${report.fixtures.length} fixtures, ${report.block_count} blocks, 12 edit/restore cycles, ${report.negatives.length} negatives, ${cssCount} known jsdom CSS warnings, no HTTP/browser)`);
 } finally {
   dom.window.close();
 }

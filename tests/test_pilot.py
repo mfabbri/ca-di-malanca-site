@@ -9,6 +9,7 @@ from camalanca.cli import main
 from camalanca.client import ClientError
 from camalanca.pilot import pilot_readiness
 from camalanca.release import release_manifest
+import test_references
 
 
 class PilotTest(unittest.TestCase):
@@ -58,6 +59,46 @@ class PilotTest(unittest.TestCase):
         for invalid in (dict(evidence, sha256="d" * 64), dict(evidence, evidence="")):
             with self.assertRaises(ClientError):
                 pilot_readiness(manifest, dict(review, media_reviews={"photo": invalid}))
+
+    def test_mobile_checks_bind_passes_to_review(self):
+        check = {"width": 375, "overflow": "pass", "navigation": "pass",
+                 "media": "pass", "evidence": "mobile-1"}
+        result = pilot_readiness(self.manifest, dict(self.review, mobile_checks=[check]))
+        self.assertEqual(result["mobile_widths_reviewed"], [375])
+        for checks in ([dict(check, media="fail")], [check, check],
+                       [dict(check, width=True)], [dict(check, evidence="")]):
+            with self.subTest(checks=checks), self.assertRaises(ClientError):
+                pilot_readiness(self.manifest, dict(self.review, mobile_checks=checks))
+
+    def test_publish_check_can_require_pilot_review(self):
+        fixture = test_references.ReferenceTest()
+        fixture.setUp()
+        f = fixture
+        review = dict(self.review, source_id=f.manifest["source_id"], revision=f.manifest["revision"],
+                      manifest_sha256=f.approval["manifest_sha256"],
+                      media_reviews={"photo": {"sha256": "b" * 64, "reviewer": "reviewer", "evidence": "rights"}})
+        draft = {"target": f.production["target"], "source_id": "exhibit", "id": 30,
+                 "status": "draft", "revision": "prod-r1", "content_sha256": f.render()["content_sha256"]}
+        approval = {k: v for k, v in draft.items() if k != "status"}
+        approval.update(manifest_sha256=f.approval["manifest_sha256"], approver="reviewer")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in ("manifest", "staging", "production", "approval", "links"):
+                (root / (name + ".json")).write_text(json.dumps(getattr(f, name)), encoding="utf-8")
+            for name, value in (("draft", draft), ("publication-approval", approval), ("pilot-review", review)):
+                (root / (name + ".json")).write_text(json.dumps(value), encoding="utf-8")
+            (root / "content.html").write_bytes(f.content.encode())
+            args = ["publish-check", str(root / "manifest.json")]
+            for name in ("staging", "production", "approval", "links", "draft", "publication-approval", "pilot-review"):
+                args.extend(["--" + name, str(root / (name + ".json"))])
+            args.extend(["--content", str(root / "content.html")])
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                self.assertEqual(main(args), 0)
+            self.assertEqual(json.loads(output.getvalue())["data"]["pilot"]["review_references"], "consistent")
+            (root / "pilot-review.json").write_text(json.dumps(dict(review, revision="stale")), encoding="utf-8")
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                self.assertNotEqual(main(args), 0)
 
 
 if __name__ == "__main__":

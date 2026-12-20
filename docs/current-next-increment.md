@@ -1,5 +1,137 @@
 # Incremento corrente e prossimo passo
 
+## Verifiche della sessione — ambiente locale e lettura staging
+
+- Il controllo staging autorizzato in sola lettura ha verificato identità HTTPS,
+  autenticazione REST e capability `edit_pages`. Non ha letto pagine né
+  verificato permessi di pubblicazione, isolamento SQL o scritture.
+- WordPress locale 7.2, PHP 8.3, WP-CLI, Python 3.13 e Node 22 sono stati
+  verificati. Il database e gli URL locali risultavano loopback. Il routing
+  REST locale ha risposto correttamente nel processo WP-CLI.
+- Il test DriveHub locale autorizzato ha completato backup privato,
+  attivazione temporanea, verifiche e ripristino. Il plugin è stato
+  riconfermato inattivo. Il backup resta in custodia privata.
+- Il test Gutenberg ora gestisce le impronte note degli errori CSS di jsdom.
+  La verifica riguarda serializzazione e struttura. La resa visiva resta
+  da controllare separatamente.
+- Suite Python principale con 175 test superati. Test degli strumenti con
+  41 superati e uno saltato. Contratti PHP/TT3, DriveHub simulato,
+  JavaScript e controlli PowerShell simulati superati.
+
+Vedi [serializzazione Gutenberg](serializzazione-gutenberg.md) e
+[verifiche DriveHub](drivehub-rest-offline.md). Restano aperti il collaudo
+visivo su dispositivi reali e i test di scrittura sul target autorizzato.
+La pubblicazione condizionale T07 richiede ancora un trasporto verificato,
+backup recuperabile e consenso circoscritto. Nessuna scrittura staging o
+produzione è stata eseguita nella sessione.
+
+## T07 — pubblicazione revisionata in simulazione
+
+- Riconciliazione di bozza e pagina pubblicata con inventario invariato.
+- Esecutore condizionale con autorizzazione esterna e journal privato.
+- Simulazione CLI con risposta persa e recupero senza nuova scrittura.
+- Test di consenso negato, deriva, conflitti, retry e conservazione dell’audit.
+
+Il trasporto condizionale e la verifica operativa del backup restano da
+validare sul target. Nessuna pubblicazione live è stata eseguita.
+
+## Quattro incrementi offline T07–T09
+
+- T07 espone conteggi redatti del journal privato.
+- T07 simula creazione e recupero dopo perdita della risposta.
+- T08 può includere la revisione del pilota nel controllo della bozza di pubblicazione.
+- T09 riepiloga misure di attività distinte conservando i risultati individuali.
+
+169 test Python superati. Nessun accesso live. Restano aperti i gate
+operativi di promozione, revisione umana e raccolta delle misure reali.
+
+## Quattro incrementi locali T07–T09
+
+- T07 verifica formato temporale e ordine degli stati nel journal.
+- T07 verifica il genitore osservato della bozza prima di confermare o riconciliare la creazione.
+- T08 accetta riscontri mobili per larghezza, navigazione, media e overflow.
+- T09 riporta quanti campioni abbinati migliorano, restano invariati o peggiorano.
+
+166 test Python superati su fixture. Le evidenze mobili sono riferimenti forniti
+dal revisore. Restano aperti collaudo operativo, autenticità delle revisioni
+e misure reali. Nessun accesso live o pubblicazione.
+
+## T07 — esecuzione locale controllata
+
+L’esecutore con trasporto iniettato crea soltanto nuove bozze. Verifica
+osservazioni aggiornate, persiste l’intento prima della creazione e confronta
+la bozza e l’inventario dopo l’operazione. Gli esiti incerti richiedono
+riconciliazione esplicita. Il manifest può indicare l’immagine in evidenza
+tramite l’identità del media, verificata anche sulla bozza.
+
+162 test Python superati su fixture. Restano da verificare custodia e
+serializzazione operative del journal, autenticità delle approvazioni e
+completezza degli inventari. Nessun trasporto live collegato o eseguito.
+Il collaudo operativo T07 richiede i prerequisiti e i consensi previsti.
+
+Per la procedura concordata e le lacune di implementazione consultare
+[Flusso editoriale tra gli ambienti](flusso-editoriale-ambienti.md).
+Le identità, le revisioni effettive e le ricevute di allineamento restano
+nel registro privato. Prima di ulteriori scritture verificare la baseline
+e ottenere il consenso per il target interessato.
+
+## Ripresa T07
+
+La riconciliazione offline di una promozione interrotta confronta bozza,
+contenuto riscritto e inventario con la baseline. Il comando
+`promotion-reconcile` distingue esito non applicato e bozza recuperata,
+bloccando variazioni ulteriori. Suite Python con 154 test superati.
+Nessuna operazione live. La completezza degli inventari e la persistenza
+dell'audit richiedono ancora verifica operativa.
+
+I successivi incrementi della roadmap restano T08 e T09, subordinati
+rispettivamente a T07 e al pilota revisionato. T10 è opzionale.
+T11 e T12 seguono la pista 3D separata e differita.
+
+## Cinque incrementi locali T07–T09
+
+- T07 verifica la sottocartella del target per gli URL dei media.
+- T07 rifiuta URL media duplicati fra identità diverse.
+- T08 richiede evidenze dei diritti per ciascun media e relativo hash.
+- T09 supporta confronti temporali per campioni abbinati.
+- T09 dispone di una fixture sintetica e di una procedura riproducibile nella guida editoriale.
+
+Suite Python con 152 test superati e confronto sintetico eseguito. Nessuna misura editoriale reale, promozione o pubblicazione. Il pilota T08 resta subordinato a T07 e alla revisione umana.
+
+## Ripresa DriveHub
+
+Tre incrementi locali successivi
+
+- T05 limita la lettura del piano media e rifiuta chiavi JSON duplicate.
+- T06 gestisce i link di navigazione con destinazioni ambigue usando il fallback alla home. Il candidato child già preparato per staging richiede riconciliazione prima di un eventuale rilascio.
+- T07 rileva anche i riferimenti staging relativi alla radice quando staging è in una sottocartella.
+
+Verificati 148 test Python, parser e contratti editoriali PHP, regressione TT3 con 18 casi negativi e diff check. Nessuna operazione live. T04–T07 restano parziali, con revisione visuale, mapping e consensi operativi ancora da verificare.
+
+Incremento locale T05 — l’anteprima distingue immagini e PDF tramite MIME. I PDF riusabili diventano collegamenti, le immagini mantengono i blocchi Gutenberg. I test sintetici non attestano un’integrazione dei moduli DriveHub con gli allegati WordPress. Restano da definire il mapping e la verifica dei diritti per l’uso operativo.
+
+L’operatore conferma la foto visibile e il video nel lightbox. La miniatura video resta grigia e viene rinviata. Proseguire con i flussi verificati di foto e PDF nel perimetro T04, mantenendo aperti i criteri residui. T05 può proseguire offline sui media idonei. Per T06 e T07 restano validi i prerequisiti e i consensi distinti della roadmap.
+
+## Sintesi della sessione — 19/12/2026
+
+La priorità resta completare i prerequisiti della roadmap prima di T07. La strategia di promozione è documentata in [architettura](architecture.md#strategia-di-promozione-confermata) e [deployment](deployment.md). Nessun gate operativo è stato chiuso dai test locali.
+
+### Risultati locali
+
+- T04: controllo della deriva URL dei media riusati e coerenza di audit e mapping del ledger.
+- T05: controlli del journal su intenti irrisolti e mapping, coerenza tra piano e snapshot, validazione del bridge PHP e dei media nell’anteprima.
+- T05: importazione offline degli inventari REST con paginazione e identità esplicite, confronto dei campi, pianificazione deterministica dei lotti con media condivisi e riconciliazione degli esiti parziali rispetto alla baseline. Guida e comandi in [editorial-local](editorial-local.md).
+- T06: rimane parziale. Le verifiche storiche TT3 e di serializzazione non attestano editing visuale o rendering corrente sul target. Nessun tema modificato in questa sessione.
+- T07: controlli offline sui riferimenti e sulle codifiche URL. La consultazione architettonica in sola lettura ha confermato il percorso di promozione e i limiti dell’esecuzione. Il lavoro operativo resta subordinato a T05, T06 e T02a.
+
+### Verifiche e limiti
+
+Ultima suite locale Python su fixture: 138 test superati. Il contratto PHP del bridge è stato verificato nel ciclo precedente. `git diff --check` riuscito. Nessuna nuova richiesta live, scrittura WordPress/DB, pubblicazione o deployment. Nessun commit o push. Gli esiti operativi riportati sotto provengono dalle sessioni precedenti.
+
+### Prossimo passo
+
+Verificare il perimetro necessario per i gate T02a e T04/T05, inclusi custodia e recuperabilità di audit/mapping, prima di proporre scritture circoscritte autorizzate. Per T06 riusare le demo e le evidenze private esistenti, completando la revisione visuale/editoriale e le prove pertinenti. Non ripetere accessi già verificati. T07 resta in attesa dei prerequisiti. Per ogni operazione live serve consenso specifico.
+
 ## Gate operativi — verifica aggiornata
 
 - T02a: verifica GitHub in sola lettura completata. Ruleset attivo, check obbligatorio e strict, nessun bypass rilevato. Entrambi gli ambienti limitati a main, bypass amministrativo disabilitato. Production richiede un revisore e consente la self-review prevista dalla decisione operativa.

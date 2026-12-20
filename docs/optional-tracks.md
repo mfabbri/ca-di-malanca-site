@@ -6,6 +6,11 @@ Registrare in sede privata la durata effettiva di attività equivalenti manuali 
 
 `python -m camalanca timing-compare observations.json` legge un oggetto con `task_id`, `manual` e `assisted`. Le ultime due proprietà contengono liste di misure con `seconds` e `quality_reviewed` impostato a `true`. Il comando restituisce mediana, intervallo e differenza. Nessuna misura reale è inclusa.
 
+Per più attività, `timing-study observations.json` accetta un oggetto
+`tasks` con una lista di osservazioni nel formato di `timing-compare`.
+Ogni attività deve avere un `task_id` distinto. Il riepilogo conserva i
+risultati per attività e riporta la somma delle mediane e la loro differenza.
+
 ## T10 — adattatore MCP facoltativo
 
 `python -m camalanca.mcp --root <directory>` avvia esplicitamente un processo stdio per il solo strumento `editorial_preview`. La directory deve contenere soltanto sorgenti locali autorizzate. Il percorso richiesto è relativo alla directory e non può uscirne. L’adattatore usa il renderer locale, senza accesso WordPress o operazioni di scrittura. Il protocollo implementato negozia `2024-11-05`. Non è stata verificata l’interoperabilità con un client MCP esterno.
