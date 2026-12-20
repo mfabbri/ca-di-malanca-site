@@ -25,7 +25,26 @@ T03 builds the offline foundation after scoped T02 approval, using synthetic fix
 
 Mock REST responses for auth failures, pagination, media validation, idempotency, conflicts, ambiguous timeouts, draft-only behavior and publish gates. Staging smoke tests with explicit consent; live production changes separately approved. Document recovery using WordPress revisions or saved pre-change state; never promise rollback of media deletion. Keep museum Three.js/WebAR independent of CLI, share reviewed content only through a defined export.
 
+## Archiviazione dei media
+
+L’obiettivo dell’operatore è ridurre lo spazio occupato sull’hosting.
+Per i nuovi contenuti preferire Google Drive tramite DriveHub per immagini e
+PDF quando il percorso è verificato sul target e soddisfa accessibilità,
+diritti, permessi, prestazioni e requisiti editoriali. Conservare metadati,
+provenienza e riferimenti di versione nel mapping privato per ambiente.
+Verificare lo spazio effettivo, incluse cache e anteprime. Se il percorso non
+è idoneo, documentare il limite e usare la Libreria media WordPress quando
+necessario. I moduli DriveHub richiedono mapping propri per ambiente.
+
+La preferenza non autorizza a spostare o eliminare media esistenti, ampliare
+la condivisione o modificare la produzione. Per ogni trasferimento servono
+perimetro autorizzato, backup recuperabile, verifica di integrità e rendering,
+aggiornamento controllato dei riferimenti e audit. Conservare gli originali
+fino alla verifica e a un’eventuale autorizzazione distinta alla rimozione.
+Il collaudo DriveHub resta parziale. Vedi [verifiche](drivehub-rest-offline.md).
+
 ## Environment and promotion contracts
+
 See docs/environments.md and docs/deployment.md. Staging is mandatory before production. Release manifest binds source ID, reviewed staging revision/content hash, source commit, renderer/theme version, media bytes and metadata, reference graph and target identity. Promotion remaps IDs and URLs; never copies database or staging credentials. Fail closed if references cannot resolve, staging changed, production drifted, or audit/state cannot persist. No secrets in manifests. Existing published pages remain read-only in MVP. Separate theme deployment from content promotion.
 
 ## Strategia di promozione confermata

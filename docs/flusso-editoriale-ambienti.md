@@ -74,6 +74,15 @@ editoriale. L’adattatore REST è limitato al perimetro staging configurato.
 Audio, ricerca temporale, revoca, cache, banda e diritti richiedono verifiche
 specifiche.
 
+Per i nuovi contenuti preferire Google Drive tramite DriveHub per immagini e
+PDF quando accesso, diritti, resa e prestazioni sono verificati sul target.
+Registrare nel mapping privato ambiente, versione, provenienza e diritti.
+Verificare il risparmio netto includendo cache, anteprime e banda. Se il
+percorso non soddisfa i requisiti, motivare l’uso della Libreria media.
+Per PDF riservati non ampliare automaticamente la condivisione. Ogni migrazione
+di media esistenti richiede perimetro specifico, backup, verifica dei riferimenti
+e audit. Conservare gli originali. La rimozione richiede consenso separato.
+
 ## Configurazioni e processi ancora da completare
 
 | Area | Stato e lavoro residuo |

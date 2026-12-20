@@ -70,6 +70,14 @@ class PilotTest(unittest.TestCase):
             with self.subTest(checks=checks), self.assertRaises(ClientError):
                 pilot_readiness(self.manifest, dict(self.review, mobile_checks=checks))
 
+    def test_strict_mobile_review_requires_device_evidence(self):
+        with self.assertRaises(ClientError):
+            pilot_readiness(self.manifest, self.review, require_mobile=True)
+        check = {"width": 390, "overflow": "pass", "navigation": "pass",
+                 "media": "pass", "evidence": "device-1"}
+        result = pilot_readiness(self.manifest, dict(self.review, mobile_checks=[check]), require_mobile=True)
+        self.assertEqual(result["mobile_widths_reviewed"], [390])
+
     def test_publish_check_can_require_pilot_review(self):
         fixture = test_references.ReferenceTest()
         fixture.setUp()

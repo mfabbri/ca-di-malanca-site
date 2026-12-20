@@ -74,5 +74,43 @@ def compare_editorial_study(data):
         reports[key] = report
     manual = sum(r["samples"]["manual"]["median_seconds"] for r in reports.values())
     assisted = sum(r["samples"]["assisted"]["median_seconds"] for r in reports.values())
-    return {"tasks": reports, "sum_of_task_medians_seconds": {"manual": manual, "assisted": assisted},
-            "difference_seconds": manual - assisted, "interpretation": "descriptive_only"}
+    result = {"tasks": reports, "sum_of_task_medians_seconds": {"manual": manual, "assisted": assisted},
+              "difference_seconds": manual - assisted, "interpretation": "descriptive_only"}
+    paired = [r["paired_distribution"] for r in reports.values() if "paired_distribution" in r]
+    if paired:
+        result["paired_coverage"] = {"tasks": len(paired), "total_tasks": len(reports),
+                                     **{key: sum(r[key] for r in paired)
+                                        for key in ("faster", "unchanged", "slower")}}
+    return result
+
+
+def audit_editorial_study(envelope):
+    """Check references for a frozen paired study without authenticating reviewers."""
+    from .release import digest
+
+    def identifier(value):
+        return isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}", value)
+
+    try:
+        if (not isinstance(envelope, dict) or set(envelope) != {"study", "study_sha256", "protocol", "evidence"}
+                or not identifier(envelope["protocol"]) or digest(envelope["study"]) != envelope["study_sha256"]):
+            raise ValueError()
+        report = compare_editorial_study(envelope["study"])
+        evidence = envelope["evidence"]
+        if not isinstance(evidence, dict) or set(evidence) != set(report["tasks"]):
+            raise ValueError()
+        for task in envelope["study"]["tasks"]:
+            if "paired" not in report["tasks"][task["task_id"]]:
+                raise ValueError()
+            samples = evidence[task["task_id"]]
+            ids = {row["sample_id"] for row in task["manual"]}
+            if not isinstance(samples, dict) or set(samples) != ids:
+                raise ValueError()
+            for refs in samples.values():
+                if (not isinstance(refs, dict) or set(refs) != {"manual", "assisted"}
+                        or not all(identifier(value) for value in refs.values())):
+                    raise ValueError()
+        return {"study_sha256": envelope["study_sha256"], "evidence": "consistent",
+                "report": report}
+    except (ValueError, KeyError, TypeError, RecursionError):
+        raise ClientError("Evidenze delle misure editoriali non coerenti.") from None

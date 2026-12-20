@@ -9,14 +9,14 @@ from .client import Client, ClientError, FixtureTransport, load_target, read_jso
 from .draft import diff_draft, plan_draft, plan_draft_batch, reconcile_draft, reconcile_draft_batch
 from .draft_inventory import load_draft_inventory
 from .digital_twin import check_twin
-from .metrics import compare_editorial_study, compare_editorial_times
+from .metrics import audit_editorial_study, compare_editorial_study, compare_editorial_times
 from .media import check_media
 from .media_inventory import load_inventory
 from .media_plan import plan_media, reconcile_media
 from .preview import preview_source
 from .pilot import pilot_readiness
 from .promotion_apply import journal_status, rehearse_promotion
-from .publication_apply import rehearse_publication
+from .publication_apply import publication_journal_status, rehearse_publication, rehearse_release
 from .release import load_release, plan_promotion
 from .references import publication_check, reconcile_promotion, rewrite_release
 from .staging import verify_staging_identity, verify_staging_page
@@ -112,19 +112,30 @@ def main(argv=None):
     pilot = commands.add_parser("pilot-check", help="Verifica riferimenti di revisione del pilota offline")
     pilot.add_argument("manifest", type=Path)
     pilot.add_argument("--review", required=True, type=Path)
+    pilot.add_argument("--require-mobile", action="store_true")
     timing = commands.add_parser("timing-compare", help="Confronta misure editoriali fornite offline")
     timing.add_argument("observations", type=Path)
     study = commands.add_parser("timing-study", help="Riepiloga attività editoriali distinte offline")
     study.add_argument("observations", type=Path)
+    audit = commands.add_parser("timing-audit", help="Verifica riferimenti delle misure abbinate offline")
+    audit.add_argument("observations", type=Path)
     rehearsal = commands.add_parser("promotion-rehearse", help="Simula una promozione senza rete")
     rehearsal.add_argument("bundle", type=Path)
     rehearsal.add_argument("--lost-response", action="store_true")
     publication = commands.add_parser("publication-rehearse", help="Simula la pubblicazione senza rete")
     publication.add_argument("bundle", type=Path)
     publication.add_argument("--lost-response", action="store_true")
+    release_trial = commands.add_parser("release-rehearse", help="Simula promozione e pubblicazione senza rete")
+    release_trial.add_argument("bundle", type=Path)
+    release_trial.add_argument("--lost-promotion", action="store_true")
+    release_trial.add_argument("--lost-publication", action="store_true")
+    release_trial.add_argument("--pilot-review", type=Path)
     journal = commands.add_parser("promotion-journal-status", help="Legge conteggi del journal privato")
     journal.add_argument("journal", type=Path)
     journal.add_argument("--target", required=True)
+    pub_journal = commands.add_parser("publication-journal-status", help="Riepiloga il journal privato di pubblicazione")
+    pub_journal.add_argument("journal", type=Path)
+    pub_journal.add_argument("--target", required=True)
     twin = commands.add_parser("twin-check", help="Controlla un modello GLB e le evidenze fornite")
     twin.add_argument("model", type=Path)
     twin.add_argument("--evidence", required=True, type=Path)
@@ -208,22 +219,34 @@ def main(argv=None):
                 data = rewrite_release(manifest, staging, production, approval, content, links)
         elif args.command == "release-check":
             data = load_release(args.manifest)
-        elif args.command in ("promotion-rehearse", "publication-rehearse"):
+        elif args.command in ("promotion-rehearse", "publication-rehearse", "release-rehearse"):
             try:
                 bundle = read_json(args.bundle, 3_000_000)
             except (OSError, ValueError, UnicodeError, RecursionError):
                 raise ClientError("Pacchetto di prova non leggibile.") from None
-            rehearse = rehearse_promotion if args.command == "promotion-rehearse" else rehearse_publication
-            data = rehearse(bundle, lost_response=args.lost_response)
+            if args.command == "release-rehearse":
+                try:
+                    review = read_json(args.pilot_review, 64_000) if args.pilot_review else None
+                except (OSError, ValueError, UnicodeError, RecursionError):
+                    raise ClientError("Revisioni del pilota non leggibili.") from None
+                if args.pilot_review and not isinstance(review, dict):
+                    raise ClientError("Revisioni del pilota non valide.")
+                data = rehearse_release(bundle, lost_promotion=args.lost_promotion,
+                                        lost_publication=args.lost_publication, pilot_review=review)
+            else:
+                rehearse = rehearse_promotion if args.command == "promotion-rehearse" else rehearse_publication
+                data = rehearse(bundle, lost_response=args.lost_response)
         elif args.command == "promotion-journal-status":
             data = journal_status(args.journal, args.target)
+        elif args.command == "publication-journal-status":
+            data = publication_journal_status(args.journal, args.target)
         elif args.command == "pilot-check":
             try:
                 review = read_json(args.review, 64_000)
             except (OSError, ValueError, UnicodeError, RecursionError):
                 raise ClientError("Revisioni del pilota non leggibili.") from None
-            data = pilot_readiness(load_release(args.manifest)["manifest"], review)
-        elif args.command in ("timing-compare", "timing-study", "twin-check"):
+            data = pilot_readiness(load_release(args.manifest)["manifest"], review, require_mobile=args.require_mobile)
+        elif args.command in ("timing-compare", "timing-study", "timing-audit", "twin-check"):
             try:
                 path = args.evidence if args.command == "twin-check" else args.observations
                 evidence = read_json(path, 64_000)
@@ -233,6 +256,8 @@ def main(argv=None):
                 data = compare_editorial_times(evidence)
             elif args.command == "timing-study":
                 data = compare_editorial_study(evidence)
+            elif args.command == "timing-audit":
+                data = audit_editorial_study(evidence)
             else:
                 data = check_twin(args.model, evidence)
         elif args.command == "promote-plan":

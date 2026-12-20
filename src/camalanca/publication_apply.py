@@ -71,6 +71,22 @@ def _load(path, target):
         raise ClientError("Journal pubblicazione non valido.") from None
 
 
+def publication_journal_status(journal, target):
+    """Return redacted counts from an existing private publication journal."""
+    from pathlib import Path
+    from .client import checked_url
+
+    path = Path(journal)
+    if (path.is_symlink() or not path.is_file()
+            or path.resolve().is_relative_to(Path(__file__).resolve().parents[2])):
+        raise ClientError("Journal privato non disponibile.")
+    data = _load(path, checked_url(target))
+    counts = {state: 0 for state in ("pending", "ambiguous", "published", "not_applied")}
+    for record in data["records"]:
+        counts[record["state"]] += 1
+    return {"counts": counts, "requires_reconciliation": counts["pending"] + counts["ambiguous"]}
+
+
 def execute_publication(manifest, staging, baseline, promotion_approval, content, links,
                         approved_draft, approval, *, journal, observe, authorize, publish):
     """Publish only after fresh checks and independent caller authorization.
@@ -176,3 +192,77 @@ def rehearse_publication(bundle, *, lost_response=False):
             result = reconcile_publication_intent(*args, journal=journal,
                                                    operation=record["operation"], observe=observe)
         return {"mode": "simulation", "state": result["state"], "live_writes": 0}
+
+
+def rehearse_release(bundle, *, lost_promotion=False, lost_publication=False, pilot_review=None):
+    """Exercise both gates against one in-memory inventory. No live transport."""
+    from hashlib import sha256
+    from pathlib import Path
+    from tempfile import TemporaryDirectory
+    from .promotion_apply import execute_promotion, reconcile_intent, _journal
+
+    fields = {"manifest", "staging", "production", "promotion_approval", "content", "links",
+              "draft", "publication_approval"}
+    if not isinstance(bundle, dict) or set(bundle) != fields:
+        raise ClientError("Pacchetto di prova rilascio non valido.")
+    manifest, staging, baseline, approval, content, links, expected, publication = (
+        bundle[k] for k in ("manifest", "staging", "production", "promotion_approval", "content",
+                            "links", "draft", "publication_approval"))
+    publication_check(manifest, staging, baseline, approval, content, links, expected, publication)
+    pilot = None
+    if pilot_review is not None:
+        from .pilot import pilot_readiness
+        pilot = pilot_readiness(manifest, pilot_review, require_mobile=True)
+    inventory, page = deepcopy(baseline), None
+    next_id = max([row["id"] for group in ("pages", "media") for row in inventory[group]] + [0]) + 1
+    args = (manifest, staging, baseline, approval, content, links)
+
+    def observe():
+        return deepcopy((staging, inventory, page))
+
+    def create(payload):
+        nonlocal page
+        page = {"target": payload["target"], "source_id": payload["source_id"], "id": next_id,
+                "status": "draft", "revision": "simulated-1", "parent_id": payload["parent"],
+                "content_sha256": sha256(payload["content"].encode()).hexdigest()}
+        if "featured_media" in payload:
+            page["featured_media_id"] = payload["featured_media"]
+        inventory["pages"].append({"source_id": payload["source_id"], "id": next_id,
+                                   "slug": payload["slug"], "status": "draft"})
+        if lost_promotion:
+            raise OSError("simulated")
+
+    def publish(gate):
+        page["status"] = inventory["pages"][-1]["status"] = "publish"
+        if lost_publication:
+            raise OSError("simulated")
+
+    with TemporaryDirectory() as directory:
+        promotion_journal = Path(directory) / "promotion.json"
+        publication_journal = Path(directory) / "publication.json"
+        try:
+            promoted = execute_promotion(*args, journal=promotion_journal, actor="simulation",
+                                         observe=observe, create_draft=create)
+        except ClientError:
+            if not lost_promotion or not promotion_journal.exists():
+                raise
+            record = _journal(promotion_journal, baseline["target"])["records"][-1]
+            promoted = reconcile_intent(promotion_journal, record["operation"], *args, observe=observe)
+        # The supplied review must match the actual simulated creation in every field.
+        if promoted["state"] != "recovered" or page != expected:
+            raise ClientError("Bozza simulata diversa dalla revisione fornita.")
+        pub_args = (*args, expected, publication)
+        try:
+            result = execute_publication(*pub_args, journal=publication_journal, observe=observe,
+                                         authorize=lambda gate, consent: True, publish=publish)
+        except ClientError:
+            if not lost_publication or not publication_journal.exists():
+                raise
+            record = _load(publication_journal, baseline["target"])["records"][-1]
+            result = reconcile_publication_intent(*pub_args, journal=publication_journal,
+                                                  operation=record["operation"], observe=observe)
+        result = {"mode": "simulation", "promotion": promoted["state"],
+                  "publication": result["state"], "live_writes": 0}
+        if pilot is not None:
+            result["pilot"] = pilot
+        return result
