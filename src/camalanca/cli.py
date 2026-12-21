@@ -9,6 +9,7 @@ from .client import Client, ClientError, FixtureTransport, load_target, read_jso
 from .draft import diff_draft, plan_draft, plan_draft_batch, reconcile_draft, reconcile_draft_batch
 from .draft_inventory import load_draft_inventory
 from .digital_twin import check_twin
+from .frozen_release import check_frozen_release, freeze_release
 from .metrics import audit_editorial_study, compare_editorial_study, compare_editorial_times
 from .media import check_media
 from .media_inventory import load_inventory
@@ -108,6 +109,13 @@ def main(argv=None):
     draft_inventory.add_argument("--identities", required=True, type=Path)
     draft_inventory.add_argument("--target", required=True)
     release = commands.add_parser("release-check", help="Valida un manifest di rilascio offline")
+    freeze = commands.add_parser("release-freeze", help="Congela un pacchetto di promozione offline")
+    freeze.add_argument("bundle", type=Path)
+    frozen = commands.add_parser("release-frozen-check", help="Confronta un pacchetto congelato offline")
+    frozen.add_argument("package", type=Path)
+    frozen.add_argument("--sha256", required=True)
+    frozen.add_argument("--staging", required=True, type=Path)
+    frozen.add_argument("--production", required=True, type=Path)
     release.add_argument("manifest", type=Path)
     pilot = commands.add_parser("pilot-check", help="Verifica riferimenti di revisione del pilota offline")
     pilot.add_argument("manifest", type=Path)
@@ -217,6 +225,20 @@ def main(argv=None):
                 data = reconcile_promotion(manifest, staging, production, current, approval, content, links, draft)
             else:
                 data = rewrite_release(manifest, staging, production, approval, content, links)
+        elif args.command in ("release-freeze", "release-frozen-check"):
+            try:
+                if args.command == "release-freeze":
+                    data = freeze_release(read_json(args.bundle, 10_000_000))
+                else:
+                    package = read_json(args.package, 10_000_000)
+                    if (isinstance(package, dict) and set(package) == {"mode", "data"}
+                            and package["mode"] == "offline"):
+                        package = package["data"]
+                    staging = read_json(args.staging, 1_000_000)
+                    production = read_json(args.production, 2_000_000)
+                    data = check_frozen_release(package, args.sha256, staging, production)
+            except (OSError, ValueError, UnicodeError, RecursionError):
+                raise ClientError("Pacchetto o osservazioni non leggibili.") from None
         elif args.command == "release-check":
             data = load_release(args.manifest)
         elif args.command in ("promotion-rehearse", "publication-rehearse", "release-rehearse"):

@@ -1,5 +1,39 @@
 # Strumenti editoriali locali
 
+Per congelare e ricontrollare il piano T07 consultare
+[Pacchetto di promozione congelato](release-freeze.md).
+
+## Confronti delle revisioni private
+
+Gli script `diagnose-staging-revisions.ps1` e
+`compare-staging-editorial.ps1` in `scripts/editorial` usano GET REST sul
+perimetro previsto. Richiedono consenso specifico alla lettura live e il
+riferimento privato della sessione. Il primo confronta stato e hash delle
+revisioni. Il secondo confronta testo e struttura HTML per le pagine selezionate.
+L’output del confronto può contenere testo editoriale privato e va custodito
+come tale.
+
+Per approvare una nuova base conservare snapshot raw recuperabile, hash e
+consenso associato. I timestamp aiutano a rilevare variazioni, ma da soli non
+identificano con certezza il contenuto revisionato. In caso di conflitto fermare
+le scritture e sottoporre le differenze all’operatore.
+
+Gli strumenti di verifica DriveHub distinguono configurazione del modulo,
+identità del file, permessi e prova dei byte. Tipo e ruolo redatti dei permessi
+possono essere coerenti senza consentire il confronto dell’identità del
+proprietario. La corrispondenza di nome e dimensione non attesta l’hash remoto.
+Prima di applicare un piano confrontare la trasformazione prevista con la base
+corrente. Se coincidono, registrare la riconciliazione privata senza riscrivere.
+
+Il servizio `camalanca.drivehub_reviewed_batch.reviewed_batch` prepara
+candidati in memoria da snapshot privati, approvazioni per ID e hash,
+collocazioni e mapping media. Richiede lo stesso perimetro di pagine per
+snapshot, approvazioni e collocazioni. Conserva le immagini marcate
+`retain` e blocca moduli mancanti o associati a hash diversi. Il risultato
+non autorizza scritture e non verifica i moduli sul server.
+
+## Strumenti offline
+
 La CLI accetta `preview fonte.json` per generare blocchi Gutenberg oppure HTML con `--format html`. La fonte richiede `source_id`, `slug`, `title`, `type`, `summary` e `markdown`. Sono supportati paragrafi, titoli, liste piatte e collegamenti HTTPS o ad ancore.
 
 `media check manifest.json` controlla campi editoriali, dimensioni, firme iniziali e duplicati di JPEG, PNG, WebP e PDF. La verifica non attesta diritti o integrità completa del formato.

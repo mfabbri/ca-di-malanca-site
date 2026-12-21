@@ -22,7 +22,7 @@ def reconcile_publication(manifest, staging, baseline, promotion_approval, conte
                 or any(observed[k] != approved_draft[k] for k in approved_draft if k != "status")
                 or type(observed["id"]) is not int):
             raise ValueError()
-        if (not isinstance(current, dict) or set(current) != {"target", "pages", "media"}
+        if (not isinstance(current, dict) or set(current) != set(baseline)
                 or current["target"] != gate["target"] or not isinstance(current["pages"], list)):
             raise ValueError()
         expected = {"source_id": manifest["source_id"],

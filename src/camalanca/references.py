@@ -2,11 +2,12 @@
 from hashlib import sha256
 from html import escape, unescape
 from html.parser import HTMLParser
+import json
 import posixpath
 import re
 from urllib.parse import unquote, urlsplit
 
-from .client import ClientError, checked_url, origin
+from .client import ClientError, checked_url, origin, unique_object
 from .release import digest, plan_promotion, release_manifest
 
 _IMAGE = re.compile(
@@ -14,6 +15,28 @@ _IMAGE = re.compile(
     r'(<figure class="wp-block-image"><img src="([^"]*)" alt="([^"]*)" '
     r'class="wp-image-([1-9][0-9]*)" /></figure>)\n<!-- /wp:image -->'
 )
+_DRIVEHUB = re.compile(r"\[\s*/?\s*drivehub(?=[\s/\]])", re.IGNORECASE)
+_DRIVEHUB_MODULE = re.compile(r"""(?<!\[)\[drivehub\s+id\s*=\s*(["'])([1-9][0-9]*)\1\s*/?\s*\](?!\])""", re.IGNORECASE)
+
+
+def rewrite_drivehub(content, mappings):
+    """Rewrite supported shortcodes using the validated promotion plan."""
+    by_id = {item["staging_id"]: item["production_id"] for item in mappings}
+    seen = set()
+
+    def replace(match):
+        old = int(match[2])
+        if old not in by_id:
+            raise ClientError("Shortcode DriveHub senza mapping verificato in produzione.")
+        seen.add(old)
+        return f'[drivehub id="{by_id[old]}"]'
+
+    result = _DRIVEHUB_MODULE.sub(replace, content)
+    # Reject unsupported syntax and encoded shortcodes as well.
+    remaining = _DRIVEHUB_MODULE.sub("", result)
+    if _DRIVEHUB.search(unescape(remaining)) or seen != set(by_id):
+        raise ClientError("Shortcode DriveHub senza mapping verificato in produzione.")
+    return result
 
 
 def rewrite_images(content, manifest, mappings):
@@ -26,7 +49,7 @@ def rewrite_images(content, manifest, mappings):
     metadata = {item["staging_id"]: item for item in m["media"]}
     if set(by_id) != expected or len(by_id) != len(mappings):
         raise ClientError("Mapping media incompleto.")
-    seen = set()
+    seen, urls_by_id, ids_by_url = set(), {}, {}
 
     def replace(match):
         old = int(match[1])
@@ -34,12 +57,15 @@ def rewrite_images(content, manifest, mappings):
         try:
             if (old not in by_id or old != int(match[5]) or not _within(url, m["staging_target"])
                     or unescape(match[4]) != metadata[old]["alt"]
-                    or by_id[old]["source_id"] != metadata[old]["source_id"]):
+                    or by_id[old]["source_id"] != metadata[old]["source_id"]
+                    or (old in urls_by_id and urls_by_id[old] != url)
+                    or (url in ids_by_url and ids_by_url[url] != old)):
                 raise ValueError()
         except (ValueError, TypeError):
             raise ClientError("Blocco immagine staging non coerente.") from None
         item = by_id[old]
         seen.add(old)
+        urls_by_id[old], ids_by_url[url] = url, old
         new = item["production_id"]
         url = escape(item["production_url"], quote=True)
         return (f'<!-- wp:image {{"id":{new}}} -->\n'
@@ -95,13 +121,40 @@ class _ResidualReferences(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         for key, value in attrs:
-            if not value or key not in ("href", "src", "srcset", "poster", "xlink:href"):
+            if not value or key not in ("href", "src", "srcset", "poster", "xlink:href",
+                                        "action", "formaction", "data-src", "data-srcset"):
                 continue
-            urls = [part.strip().split()[0] for part in value.split(",") if part.strip()] if key == "srcset" else [value]
+            urls = [part.strip().split()[0] for part in value.split(",") if part.strip()] if key.endswith("srcset") else [value]
             if any(_staging_reference(url, self.target) for url in urls):
                 raise ClientError("Riferimento staging residuo nel contenuto.")
 
     handle_startendtag = handle_starttag
+
+    def handle_comment(self, data):
+        # Gutenberg stores some URLs in block attributes inside HTML comments.
+        match = re.fullmatch(r"\s*wp:[a-z0-9/-]+\s+(\{.*\})\s*/?\s*", data, re.S)
+        if not match:
+            return
+        try:
+            attributes = json.loads(match[1], object_pairs_hook=unique_object)
+        except (ValueError, RecursionError):
+            raise ClientError("Attributi del blocco non validi.") from None
+
+        def check(value):
+            if isinstance(value, dict):
+                for child in value.values():
+                    check(child)
+            elif isinstance(value, list):
+                for child in value:
+                    check(child)
+            elif isinstance(value, str) and (value.lower().startswith(("/", "https://", "http://"))
+                                             and _staging_reference(value, self.target)):
+                raise ClientError("Riferimento staging residuo negli attributi del blocco.")
+
+        try:
+            check(attributes)
+        except RecursionError:
+            raise ClientError("Attributi del blocco troppo profondi.") from None
 
 
 def rewrite_release(manifest, staging, production, approval, content, links):
@@ -112,6 +165,7 @@ def rewrite_release(manifest, staging, production, approval, content, links):
     m = release_manifest(manifest)["manifest"]
     plan = plan_promotion(m, staging, production, approval)
     result = rewrite_images(content, m, plan["media"])
+    result = rewrite_drivehub(result, plan.get("drivehub", []))
     expected = set(m["links"])
     try:
         if not isinstance(links, list) or len(links) != len(expected):
@@ -161,7 +215,7 @@ def reconcile_promotion(manifest, staging, baseline, current, approval, content,
     m = release_manifest(manifest)["manifest"]
     plan = plan_promotion(m, staging, baseline, approval)
     try:
-        if not isinstance(current, dict) or set(current) != {"target", "pages", "media"}:
+        if not isinstance(current, dict) or set(current) != set(baseline):
             raise ValueError()
         if current["target"] != m["production_target"] or not isinstance(current["pages"], list):
             raise ValueError()
@@ -174,6 +228,7 @@ def reconcile_promotion(manifest, staging, baseline, current, approval, content,
                         {"target", "source_id", "id", "status", "revision", "content_sha256"}
                         | ({"featured_media_id"} if "featured_media" in m else set()) | extra
                         for extra in (set(), {"parent_id"}))
+                    or (plan["parent_id"] is not None and "parent_id" not in draft)
                     or ("parent_id" in draft and
                         (type(draft["parent_id"]) is not int or draft["parent_id"] != (plan["parent_id"] or 0)))
                     or ("featured_media" in m and
@@ -211,6 +266,7 @@ def publication_check(manifest, staging, production, promotion_approval, content
                     {"target", "source_id", "id", "status", "revision", "content_sha256"}
                     | ({"featured_media_id"} if "featured_media" in m else set()) | extra
                     for extra in (set(), {"parent_id"}))
+                or (plan["parent_id"] is not None and "parent_id" not in draft)
                 or ("parent_id" in draft and
                     (type(draft["parent_id"]) is not int or draft["parent_id"] != (plan["parent_id"] or 0)))
                 or ("featured_media" in m and

@@ -1,5 +1,32 @@
 # Incremento corrente e prossimo passo
 
+## Sintesi tecnica T07 — rilascio e DriveHub
+
+Il renderer di promozione supporta mapping DriveHub espliciti nel manifest.
+L’inventario di destinazione deve concordare su ID, hash del file, stato attivo
+e riferimenti alle prove di accesso e recupero. Diritti e provenienza sono
+vincolati al manifest approvato. Gli shortcode semplici vengono riscritti con
+gli ID di destinazione. Sintassi non supportata, mapping mancanti o inutilizzati
+e riferimenti discordanti bloccano il piano.
+
+Il pacchetto congelato comprende piano, contenuto e inventario. Il controllo
+richiede un hash atteso conservato separatamente e rivalida le osservazioni
+correnti con tipi rigorosi per gli ID. Il controllo dei riferimenti staging
+negli attributi Gutenberg gestisce anche prefissi URL maiuscoli. Un genitore
+previsto dal manifest deve essere presente nella verifica della bozza.
+Vedi [pacchetto congelato](release-freeze.md).
+
+La suite Python locale ha superato 224 test, inclusa la simulazione di
+promozione e pubblicazione con risposte perse. Il controllo delle evidenze
+fornite non autentica i revisori, non misura i byte remoti e non autorizza
+scritture. Per gli esiti staging e le revisioni effettive consultare il registro
+privato dell’operatore. Non ripetere sostituzioni già riconciliate.
+
+Prima di un rilascio restano necessari riscontri aggiornati su identità,
+diritti, accesso e recuperabilità, trasporto condizionale verificato, audit
+durevole e consensi distinti per creazione della bozza e pubblicazione.
+Il prossimo passo operativo è verificare questi gate nel perimetro autorizzato.
+
 ## Revisione visuale e strategia media
 
 L’operatore ha confermato link, grafica e testi delle quattro proposte.
@@ -27,11 +54,11 @@ Associazione, conservando lo stato privato. La rilettura ha verificato la
 correzione e l’invarianza delle altre tre pagine. La nuova base è registrata
 privatamente insieme al backup recuperabile e all’audit cifrato.
 
-Non sono stati sostituiti i riferimenti media delle quattro pagine editoriali,
-rimossi gli originali o pubblicati contenuti in produzione. Il prossimo passo
-è verificare il piano di sostituzione contro la nuova base e i mapping dei
-moduli, con consenso specifico prima di scrivere. Il risparmio netto hosting
-resta da misurare su un perimetro comparabile, includendo cache e anteprime.
+Per lo stato delle sostituzioni media consultare l’ultima riconciliazione nel
+registro privato. Confrontare il candidato con il contenuto corrente prima di
+qualsiasi scrittura per evitare sostituzioni duplicate. Rimozione degli
+originali e pubblicazione richiedono decisioni separate. Il risparmio netto
+hosting resta da misurare su un perimetro comparabile, includendo cache e anteprime.
 Il collaudo FTP storico copre due directory e non misura il delta netto totale.
 Conservare mapping, hash e journal nel registro privato.
 
