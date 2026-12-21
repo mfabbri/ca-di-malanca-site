@@ -13,6 +13,9 @@ _FIELDS = {"source_id", "slug", "staging_target", "production_target", "revision
            "content_sha256", "source_commit", "renderer_version", "theme_version",
            "media", "parent", "links"}
 _MEDIA = {"source_id", "sha256", "staging_id", "alt", "caption", "rights", "source"}
+_DRIVEHUB = {"source_id", "staging_id", "production_id", "sha256", "rights", "source",
+             "access_evidence", "recovery_evidence"}
+_DRIVEHUB_OBSERVED = {"source_id", "id", "sha256", "status", "access_evidence", "recovery_evidence"}
 
 
 def digest(value):
@@ -35,7 +38,8 @@ def _hash(value):
 def release_manifest(data):
     """Validate a reviewed package description and return its canonical digest."""
     try:
-        if not isinstance(data, dict) or set(data) not in (_FIELDS, _FIELDS | {"featured_media"}):
+        if (not isinstance(data, dict) or not _FIELDS <= set(data)
+                or set(data) - _FIELDS - {"featured_media", "drivehub"}):
             raise ValueError()
         if (not _id(data["source_id"]) or not isinstance(data["slug"], str)
                 or not _SLUG.fullmatch(data["slug"]) or len(data["slug"]) > 80
@@ -75,7 +79,27 @@ def release_manifest(data):
         if "featured_media" in data and data["featured_media"] is not None and (
                 not _id(data["featured_media"]) or data["featured_media"] not in seen):
             raise ValueError()
+        if "drivehub" in data:
+            modules = data["drivehub"]
+            if not isinstance(modules, list) or not 1 <= len(modules) <= 100:
+                raise ValueError()
+            keys, staging_ids, production_ids = set(), set(), set()
+            for item in modules:
+                if (not isinstance(item, dict) or set(item) != _DRIVEHUB
+                        or not _id(item["source_id"]) or not _hash(item["sha256"])
+                        or any(type(item[k]) is not int or item[k] < 1
+                               for k in ("staging_id", "production_id"))
+                        or not all(_text(item[k]) for k in
+                                   ("rights", "source", "access_evidence", "recovery_evidence"))
+                        or item["source_id"] in keys or item["staging_id"] in staging_ids
+                        or item["production_id"] in production_ids):
+                    raise ValueError()
+                keys.add(item["source_id"])
+                staging_ids.add(item["staging_id"])
+                production_ids.add(item["production_id"])
         normalized = dict(data, links=sorted(links), media=sorted(media, key=lambda x: x["source_id"]))
+        if "drivehub" in data:
+            normalized["drivehub"] = sorted(data["drivehub"], key=lambda x: x["source_id"])
         return {"manifest": normalized, "manifest_sha256": digest(normalized)}
     except (ValueError, TypeError, KeyError, RecursionError):
         raise ClientError("Manifest di rilascio non valido o ambiguo.") from None
@@ -105,7 +129,8 @@ def plan_promotion(manifest, staging, production, approval):
                 or staging != {"target": m["staging_target"], "source_id": m["source_id"],
                                "revision": m["revision"], "content_sha256": m["content_sha256"]}):
             raise ValueError()
-        if (not isinstance(production, dict) or set(production) != {"target", "pages", "media"}
+        inventory_fields = {"target", "pages", "media"} | ({"drivehub"} if "drivehub" in m else set())
+        if (not isinstance(production, dict) or set(production) != inventory_fields
                 or production["target"] != m["production_target"]
                 or not isinstance(production["pages"], list) or len(production["pages"]) > 5000
                 or not isinstance(production["media"], list) or len(production["media"]) > 5000):
@@ -138,6 +163,20 @@ def plan_promotion(manifest, staging, production, approval):
             media[item["source_id"]] = item
             media_ids.add(item["id"])
             media_urls.add(item["url"])
+        modules, module_ids = {}, set()
+        if "drivehub" in m:
+            rows = production["drivehub"]
+            if not isinstance(rows, list) or len(rows) > 5000:
+                raise ValueError()
+            for item in rows:
+                if (not isinstance(item, dict) or set(item) != _DRIVEHUB_OBSERVED
+                        or not _id(item["source_id"]) or type(item["id"]) is not int or item["id"] < 1
+                        or not _hash(item["sha256"]) or item["status"] not in ("active", "inactive")
+                        or not all(_text(item[k]) for k in ("access_evidence", "recovery_evidence"))
+                        or item["source_id"] in modules or item["id"] in module_ids):
+                    raise ValueError()
+                modules[item["source_id"]] = item
+                module_ids.add(item["id"])
     except (ValueError, KeyError, TypeError, RecursionError):
         raise ClientError("Approvazione, revisione o inventario di promozione non coerenti.") from None
     if m["source_id"] in pages or m["slug"] in slugs:
@@ -162,4 +201,14 @@ def plan_promotion(manifest, staging, production, approval):
     if "featured_media" in m:
         featured = m["featured_media"]
         result["featured_media_id"] = media[featured]["id"] if featured else 0
+    if "drivehub" in m:
+        resolved = []
+        for item in m["drivehub"]:
+            observed = modules.get(item["source_id"])
+            if (not observed or observed["id"] != item["production_id"] or observed["status"] != "active"
+                    or any(observed[k] != item[k] for k in ("sha256", "access_evidence", "recovery_evidence"))):
+                raise ClientError("Mapping DriveHub di produzione assente o non coerente.")
+            resolved.append({"source_id": item["source_id"], "staging_id": item["staging_id"],
+                             "production_id": item["production_id"]})
+        result["drivehub"] = resolved
     return dict(result, plan_sha256=digest(result))

@@ -99,3 +99,18 @@ La misura storica delle directory del plugin e della cache descrive lo spazio
 osservato in quel perimetro. Per il risparmio netto occorrono inventari prima
 e dopo comparabili, comprese cache, anteprime e copie locali. Database,
 temporanei e traffico richiedono misure distinte.
+# Pianificazione delle sostituzioni su pagine private
+
+`camalanca.drivehub_reviewed_batch.reviewed_batch` prepara candidati in memoria
+da snapshot REST già acquisiti. Passare dizionari con le stesse chiavi per
+pagine, approvazioni e collocazioni. Ogni approvazione contiene `id` e
+`sha256` del contenuto raw. Ogni pagina contiene `id`, `status` e
+`content.raw`. Le collocazioni usano `original`, `src` e `action`.
+Per `replace` serve anche `sha256`, con un mapping media indicizzato per
+hash che contenga `src` e `module_id`.
+
+La funzione rifiuta revisioni discordanti, mapping incompleti e blocchi
+ambigui. Il risultato mantiene `write_authorized=False`. Gli input e i
+candidati reali devono restare nel registro privato. Verificare separatamente
+identità e permessi dei moduli, backup, consenso e revisioni correnti prima
+di qualsiasi scrittura. Il controllo offline non verifica il rendering.
