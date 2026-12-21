@@ -47,11 +47,18 @@ jobs:
           php -l scripts/editorial/local-draft.php
           php -l tests/local-draft.php
           php -l tests/theme-editorial.php
+          for file in wordpress/cdm-draft-promotions/*.php scripts/editorial/writer-coverage.php tests/promotion-server.php tests/promotion-writer-guard.php tests/writer-coverage.php tests/writer-guard-process.php; do
+            php -l "$file"
+          done
 
       - name: Run offline PHP contracts
         run: |
           php tests/local-draft.php
           php tests/theme-editorial.php
+          php tests/promotion-server.php
+          php tests/promotion-writer-guard.php
+          php tests/writer-coverage.php
+          timeout 30s php tests/writer-guard-process.php
 
       - name: Build child theme artifact
         shell: bash

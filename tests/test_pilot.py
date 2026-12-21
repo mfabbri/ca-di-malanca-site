@@ -78,12 +78,46 @@ class PilotTest(unittest.TestCase):
         result = pilot_readiness(self.manifest, dict(self.review, mobile_checks=[check]), require_mobile=True)
         self.assertEqual(result["mobile_widths_reviewed"], [390])
 
+    def test_drivehub_reviews_match_each_module(self):
+        module = {"source_id": "gallery", "staging_id": 7, "production_id": 81,
+                  "sha256": "c" * 64, "rights": "reviewed", "source": "archive",
+                  "access_evidence": "access", "recovery_evidence": "restore"}
+        manifest = dict(self.manifest, drivehub=[module])
+        review = dict(self.review, manifest_sha256=release_manifest(manifest)["manifest_sha256"])
+        evidence = {"sha256": "c" * 64, "reviewer": "reviewer", "evidence": "rights-1"}
+        with self.assertRaises(ClientError):
+            pilot_readiness(manifest, review)
+        for invalid in ({}, {"other": evidence}, {"gallery": dict(evidence, sha256="d" * 64)},
+                        {"gallery": dict(evidence, evidence="")}, {"gallery": evidence, "extra": evidence}):
+            with self.subTest(invalid=invalid), self.assertRaises(ClientError):
+                pilot_readiness(manifest, dict(review, drivehub_reviews=invalid))
+        result = pilot_readiness(manifest, dict(review, drivehub_reviews={"gallery": evidence}))
+        self.assertEqual(result["drivehub_reviews_count"], 1)
+
+    def test_unexpected_drivehub_review_is_rejected(self):
+        with self.assertRaises(ClientError):
+            pilot_readiness(self.manifest, dict(self.review, drivehub_reviews={"extra": {}}))
+
+    def test_drivehub_reviews_are_bound_to_current_manifest(self):
+        module = {"source_id": "gallery", "staging_id": 7, "production_id": 81,
+                  "sha256": "c" * 64, "rights": "reviewed", "source": "archive",
+                  "access_evidence": "access", "recovery_evidence": "restore"}
+        manifest = dict(self.manifest, drivehub=[module])
+        review = dict(self.review, manifest_sha256=release_manifest(manifest)["manifest_sha256"],
+                      drivehub_reviews={"gallery": {"sha256": "c" * 64, "reviewer": "reviewer",
+                                                    "evidence": "rights-1"}})
+        pilot_readiness(manifest, review)
+        with self.assertRaises(ClientError):
+            pilot_readiness(dict(manifest, drivehub=[dict(module, production_id=82)]), review)
+
     def test_publish_check_can_require_pilot_review(self):
         fixture = test_references.ReferenceTest()
         fixture.setUp()
         f = fixture
         review = dict(self.review, source_id=f.manifest["source_id"], revision=f.manifest["revision"],
                       manifest_sha256=f.approval["manifest_sha256"],
+                      mobile_checks=[{"width": 375, "overflow": "pass", "navigation": "pass",
+                                      "media": "pass", "evidence": "mobile-1"}],
                       media_reviews={"photo": {"sha256": "b" * 64, "reviewer": "reviewer", "evidence": "rights"}})
         draft = {"target": f.production["target"], "source_id": "exhibit", "id": 30,
                  "status": "draft", "revision": "prod-r1", "content_sha256": f.render()["content_sha256"]}
@@ -104,6 +138,10 @@ class PilotTest(unittest.TestCase):
             with contextlib.redirect_stdout(output):
                 self.assertEqual(main(args), 0)
             self.assertEqual(json.loads(output.getvalue())["data"]["pilot"]["review_references"], "consistent")
+            without_mobile = {key: value for key, value in review.items() if key != "mobile_checks"}
+            (root / "pilot-review.json").write_text(json.dumps(without_mobile), encoding="utf-8")
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                self.assertNotEqual(main(args), 0)
             (root / "pilot-review.json").write_text(json.dumps(dict(review, revision="stale")), encoding="utf-8")
             with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
                 self.assertNotEqual(main(args), 0)

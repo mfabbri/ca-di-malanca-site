@@ -103,7 +103,10 @@ def execute_promotion(manifest, staging, baseline, approval, content, links, *,
         data["records"].append(record)
         _persist(path, data)
         payload = {"target": target, "source_id": source, "slug": manifest["slug"],
-                   "status": "draft", "parent": plan["parent_id"] or 0, "content": rendered["content"]}
+                   "status": "draft", "parent": plan["parent_id"] or 0, "content": rendered["content"],
+                   "operation": operation, "expected_snapshot_sha256": plan["production_snapshot_sha256"]}
+        if "title" in plan:
+            payload["title"] = plan["title"]
         if "featured_media_id" in plan:
             payload["featured_media"] = plan["featured_media_id"]
         try:
@@ -186,6 +189,8 @@ def rehearse_promotion(bundle, *, lost_response=False):
                  "content_sha256": sha256(payload["content"].encode("utf-8")).hexdigest()}
         if "featured_media" in payload:
             draft["featured_media_id"] = payload["featured_media"]
+        if "title" in payload:
+            draft["title"] = payload["title"]
         current["pages"].append({"source_id": payload["source_id"], "id": next_id,
                                  "slug": payload["slug"], "status": "draft"})
         if lost_response:

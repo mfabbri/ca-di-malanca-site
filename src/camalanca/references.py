@@ -220,15 +220,20 @@ def reconcile_promotion(manifest, staging, baseline, current, approval, content,
         if current["target"] != m["production_target"] or not isinstance(current["pages"], list):
             raise ValueError()
         remaining = list(current["pages"])
+        if any(not isinstance(row, dict) or type(row.get("id")) is not int
+               or not 1 <= row["id"] <= 2**63 - 1 for row in remaining):
+            raise ValueError()
         if draft is None:
             state = "not_applied"
         else:
             if (not isinstance(draft, dict)
                     or set(draft) not in (
                         {"target", "source_id", "id", "status", "revision", "content_sha256"}
-                        | ({"featured_media_id"} if "featured_media" in m else set()) | extra
+                        | ({"featured_media_id"} if "featured_media" in m else set())
+                        | ({"title"} if "title" in m else set()) | extra
                         for extra in (set(), {"parent_id"}))
                     or (plan["parent_id"] is not None and "parent_id" not in draft)
+                    or ("title" in m and draft["title"] != m["title"])
                     or ("parent_id" in draft and
                         (type(draft["parent_id"]) is not int or draft["parent_id"] != (plan["parent_id"] or 0)))
                     or ("featured_media" in m and
@@ -264,9 +269,11 @@ def publication_check(manifest, staging, production, promotion_approval, content
         if (not isinstance(draft, dict)
                 or set(draft) not in (
                     {"target", "source_id", "id", "status", "revision", "content_sha256"}
-                    | ({"featured_media_id"} if "featured_media" in m else set()) | extra
+                    | ({"featured_media_id"} if "featured_media" in m else set())
+                    | ({"title"} if "title" in m else set()) | extra
                     for extra in (set(), {"parent_id"}))
                 or (plan["parent_id"] is not None and "parent_id" not in draft)
+                or ("title" in m and draft["title"] != m["title"])
                 or ("parent_id" in draft and
                     (type(draft["parent_id"]) is not int or draft["parent_id"] != (plan["parent_id"] or 0)))
                 or ("featured_media" in m and

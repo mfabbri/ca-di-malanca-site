@@ -13,7 +13,7 @@ def pilot_readiness(manifest, review, *, require_mobile=False):
         if (not isinstance(review, dict)
                 or not {"source_id", "revision", "manifest_sha256", "reviews"} <= set(review)
                 or set(review) - {"source_id", "revision", "manifest_sha256", "reviews",
-                                  "media_reviews", "mobile_checks"}
+                                  "media_reviews", "mobile_checks", "drivehub_reviews"}
                 or review["source_id"] != m["source_id"] or review["revision"] != m["revision"]
                 or review["manifest_sha256"] != release["manifest_sha256"]
                 or not isinstance(review["reviews"], dict)
@@ -31,6 +31,17 @@ def pilot_readiness(manifest, review, *, require_mobile=False):
             item = media_reviews[media["source_id"]]
             if (not isinstance(item, dict) or set(item) != {"sha256", "reviewer", "evidence"}
                     or item["sha256"] != media["sha256"]
+                    or not all(isinstance(item[k], str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}", item[k])
+                               for k in ("reviewer", "evidence"))):
+                raise ValueError()
+        module_reviews = review.get("drivehub_reviews", {})
+        modules = m.get("drivehub", [])
+        if not isinstance(module_reviews, dict) or set(module_reviews) != {item["source_id"] for item in modules}:
+            raise ValueError()
+        for module in modules:
+            item = module_reviews[module["source_id"]]
+            if (not isinstance(item, dict) or set(item) != {"sha256", "reviewer", "evidence"}
+                    or item["sha256"] != module["sha256"]
                     or not all(isinstance(item[k], str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}", item[k])
                                for k in ("reviewer", "evidence"))):
                 raise ValueError()
@@ -57,4 +68,6 @@ def pilot_readiness(manifest, review, *, require_mobile=False):
             "publication": "requires_separate_approval"}
     if "mobile_checks" in review:
         result["mobile_widths_reviewed"] = sorted(widths)
+    if "drivehub" in m:
+        result["drivehub_reviews_count"] = len(modules)
     return result

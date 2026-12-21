@@ -220,7 +220,7 @@ def main(argv=None):
                         review = read_json(args.pilot_review, 64_000)
                     except (OSError, ValueError, UnicodeError, RecursionError):
                         raise ClientError("Revisioni del pilota non leggibili.") from None
-                    data["pilot"] = pilot_readiness(manifest, review)
+                    data["pilot"] = pilot_readiness(manifest, review, require_mobile=True)
             elif args.command == "promotion-reconcile":
                 data = reconcile_promotion(manifest, staging, production, current, approval, content, links, draft)
             else:
