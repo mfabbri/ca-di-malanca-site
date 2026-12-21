@@ -4,6 +4,7 @@ from .draft_journal import _locked, _time
 from .media_apply import _persist
 from .references import reconcile_promotion, rewrite_release
 from .release import digest, plan_promotion
+from copy import deepcopy
 import re
 from datetime import datetime
 from pathlib import Path
@@ -68,12 +69,14 @@ def _check_parent(candidate, plan):
 
 
 def execute_promotion(manifest, staging, baseline, approval, content, links, *,
-                      journal, actor, observe, create_draft):
+                      journal, actor, observe, authorize, create_draft):
     """Create one draft through an injected transport after fresh observation.
 
     observe() returns (staging, production_inventory, draft_or_none).
     create_draft(payload) must only create a draft. The caller must independently
     authenticate the actor, approval and target and authorize the transport.
+    authorize(plan, approval, actor) must independently verify consent, backup,
+    target and transport, and return True before an intent is recorded.
     """
     if not isinstance(actor, str) or not re.fullmatch(r"[A-Za-z0-9._-]{1,128}", actor):
         raise ClientError("Attore non valido.")
@@ -92,6 +95,8 @@ def execute_promotion(manifest, staging, baseline, approval, content, links, *,
         state = reconcile_promotion(manifest, staging, baseline, current, approval, content, links, draft)
         if state["state"] != "not_applied":
             raise ClientError("Bozza già presente.")
+        if authorize(deepcopy(plan), deepcopy(approval), actor) is not True:
+            raise ClientError("Consenso alla promozione non verificato.")
         operation = uuid4().hex
         record = {"operation": operation, "source_id": source, "plan_sha256": fingerprint,
                   "actor": actor, "state": "pending", "timestamp": _time(), "draft_id": None}
@@ -191,6 +196,7 @@ def rehearse_promotion(bundle, *, lost_response=False):
         journal = Path(directory) / "journal.json"
         try:
             result = execute_promotion(*args, journal=journal, actor="simulation",
+                                       authorize=lambda plan, approval, actor: True,
                                        observe=observe, create_draft=create)
         except ClientError:
             if not lost_response or not journal.exists():
