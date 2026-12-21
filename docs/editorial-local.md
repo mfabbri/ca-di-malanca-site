@@ -245,3 +245,95 @@ poi per `sample_id`, con riferimenti `manual` e `assisted`. Ogni misura deve
 avere `quality_reviewed` vero. Conservare le evidenze reali in sede privata.
 Il controllo verifica coerenza e hash forniti, senza attestare l'origine
 delle misure o il raggiungimento di un risparmio reale.
+
+# Sostituzioni DriveHub in memoria
+
+`camalanca.drivehub_batch.replacement_batch` prepara copie private da
+revisioni raw, blocchi immagine esatti e mapping forniti dal chiamante.
+Ogni immagine richiede `source_id`, `sha256`, `src` e `module_id`.
+Ogni pagina richiede `page_id`, `revision_sha256`, `raw`, `status` e
+`placements` con `source_id` e `block`. Il risultato contiene i contenuti
+proposti e gli hash prima e dopo. Trattare il risultato come materiale privato.
+
+Il controllo è offline. Identità e permessi effettivi dei moduli, consenso,
+backup e rilettura delle revisioni richiedono verifiche separate prima di
+qualsiasi scrittura.
+`check_revision_baseline` confronta le mappe complete delle revisioni della
+proposta e della base corrente prima di preparare il lotto.
+
+`html_placement_plan` gestisce immagini semplici in blocchi Gutenberg con
+didascalia testuale. Conserva esplicitamente le immagini con azione `retain`.
+Per `replace` senza modulo restituisce un conteggio delle collocazioni
+pendenti e nessun contenuto candidato. Con un modulo fornito produce un blocco
+shortcode e conserva la didascalia in un paragrafo. Verificare alt, accessi e
+resa visuale del modulo prima di ogni uso.
+
+Il parser PHP locale può verificare una fixture sintetica con
+`php tests/support/drivehub-block-parser.php <percorso-wp-includes>`
+passando su stdin i blocchi shortcode e paragrafo. Il controllo usa i file
+core locali senza avviare WordPress o accedere al database.
+
+`drivehub_readiness` controlla permessi forniti rispetto agli utenti approvati,
+SHA-256 dei byte forniti e osservazioni di rendering con cache fredda e calda.
+Le osservazioni devono riferirsi allo stesso file, modulo e revisione.
+`replacement_readiness` richiede anche confronto revisioni e backup verificato.
+Il risultato è destinato alla revisione e non autorizza scritture. Il chiamante
+deve acquisire evidenze complete e attendibili e conservarle in sede privata.
+
+## Copie private locali e sostituzioni staging
+
+Gli ID dei moduli DriveHub appartengono all’ambiente che li ha creati.
+Un modulo presente nello staging non è automaticamente utilizzabile nel
+WordPress locale. Anche pagine con lo stesso titolo possono avere contenuti
+diversi. Confrontare identità, stato e hash del contenuto prima di ogni modifica.
+
+`scripts/editorial/apply-drivehub-private.py` prepara le sostituzioni delle
+fotografie sui soli ID privati mappati. Conserva i loghi marcati `retain`,
+verifica revisioni, configurazione dei moduli e permessi dei file, salva un
+backup cifrato prima della scrittura e rilegge il contenuto dopo ogni modifica.
+Il piano rifiuta blocchi complessi o ambigui e conserva le didascalie testuali
+in paragrafi. Occorre ancora verificare alt e resa dei moduli.
+
+Il controllo `--plan-only` non scrive. `--apply-authorized` richiede consenso
+specifico, destinazione HTTPS verificata tramite `--expected-site` e custodia
+privata funzionante. Il flag `--accept-unverified-bytes` registra una rinuncia
+esplicita dell’operatore alla verifica dei byte remoti. Non attesta l’identità
+dei byte. In assenza di tale decisione verificare gli originali con un canale
+autenticato autorizzato. Su risposta incerta consultare il journal cifrato e
+rileggere la pagina prima di qualsiasi nuovo tentativo. Il ripristino riguarda
+solo il contenuto privato interessato e richiede il confronto con la revisione
+corrente.
+
+Il processo richiede `CDM_SESSION_INDEX`, `CDM_PRIVATE_MEDIA_FOLDER` e
+`CDM_PRIVATE_EDITORIAL_CLEANUP` impostati dall’operatore su riferimenti privati
+verificati. Non inserire i loro valori in Git o negli argomenti condivisi.
+
+`scripts/editorial/create-local-private-copies.py` prepara nuove pagine
+private nel WordPress locale documentato. `--plan-only` controlla il piano
+senza scrivere, mentre `--apply-authorized` crea le copie tramite WP-CLI.
+Passare `--php`, `--wp-cli` e `--wp-root` con i percorsi verificati della
+propria installazione. Il processo usa i riferimenti privati indicati sopra.
+Il bridge verifica host e URL loopback, richiede capacità editoriali locali e
+usa un identificatore privato per evitare duplicati. Non sovrascrive le pagine
+editoriali esistenti. Se trova una copia già creata, interrompere e riconciliare
+il journal prima di riprendere.
+
+Le copie locali di questo flusso incorporano immagini locali con hash
+verificato nel contenuto privato. Servono per la revisione visiva mentre
+DriveHub locale non è configurato. Non collaudano OAuth, moduli o accessi
+DriveHub. La conversione a shortcode richiede una configurazione locale
+autorizzata e un mapping separato. Le immagini incorporate aumentano il
+contenuto del database e delle eventuali revisioni. Custodire backup e
+contenuti locali di conseguenza.
+
+La verifica del rendering core controlla i riferimenti prodotti da WordPress.
+La resa effettiva del tema va verificata in una sessione locale autenticata.
+Una foto visibile nella Home originale non prova l’uso di DriveHub. Nella
+pagina di confronto, l’editor mostra il blocco shortcode e la preview
+autenticata mostra il risultato. Una prova visiva con cache calda non attesta
+il caricamento a cache fredda né l’identità dei byte originali.
+
+WP-CLI richiede il database locale raggiungibile. Un errore di connessione
+va distinto da un controllo di leggibilità dei file fallito nella sandbox.
+Verificare il target loopback e la porta nel contesto autorizzato. L’avvio di
+MySQL tramite XAMPP è manuale. Apache serve per la visualizzazione nel browser.
