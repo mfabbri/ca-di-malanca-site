@@ -14,6 +14,12 @@ Quando il manifest contiene media, aggiungere `media_reviews`. Ogni voce
 è indicizzata per `source_id` del media e contiene `sha256`, `reviewer`
 ed `evidence`. Il controllo verifica la corrispondenza degli hash.
 
+Quando il manifest contiene moduli DriveHub, aggiungere `drivehub_reviews`.
+Le chiavi corrispondono ai `source_id` dei moduli. Ogni voce contiene
+`sha256`, `reviewer` ed `evidence`. Il controllo rifiuta moduli mancanti,
+aggiuntivi o con hash diverso. Riutilizzare i riferimenti alle verifiche già
+svolte quando corrispondono al manifest.
+
 La verifica della coerenza lascia aperti promozione T07, verifica della bozza di produzione e autorizzazione distinta alla pubblicazione. Usare `publish-check` per il controllo della revisione della bozza e dell’approvazione separata. Il comando produce solo un esito offline.
 
 Facoltativamente `mobile_checks` contiene una lista di riscontri con
@@ -24,4 +30,18 @@ La presenza del campo non dimostra l’esecuzione della prova sul dispositivo.
 
 Per verificare anche la revisione del pilota durante il controllo della bozza
 di produzione, aggiungere `--pilot-review <file>` a `publish-check`.
-Il comando verifica entrambi i gruppi di riferimenti sullo stesso manifest.
+Il comando verifica entrambi i gruppi di riferimenti sullo stesso manifest
+e richiede almeno un riscontro in `mobile_checks`. Per richiederlo anche
+in `pilot-check` usare `--require-mobile`.
+
+## Riutilizzo delle verifiche umane
+
+L’operatore ha confermato di aver verificato tutti i media, inclusi i PDF,
+e la corrispondenza delle immagini. Riutilizzare queste verifiche per gli
+elementi effettivamente esaminati. Il mapping associa ogni punto d’uso alla
+copia di destinazione. Confrontarlo con il manifest e con le copie osservate
+prima della promozione. Non richiedere nuovamente la verifica umana degli
+stessi elementi senza una modifica pertinente.
+
+La conferma dell’operatore non misura da sola l’hash dei file remoti.
+Conservare riferimenti e mapping nel registro privato.

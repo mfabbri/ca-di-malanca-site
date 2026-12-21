@@ -1,5 +1,18 @@
 # Incremento corrente e prossimo passo
 
+## T07 — autorizzazione della creazione bozza
+
+L’esecutore locale richiede un autorizzatore esplicito prima di registrare
+l’intento e invocare il trasporto. Riceve copie del piano e dell’approvazione
+insieme all’attore. Solo il valore booleano vero consente di proseguire.
+Il chiamante deve verificare indipendentemente consenso, target, backup e
+trasporto. Le simulazioni usano un autorizzatore fittizio.
+
+La suite Python locale ha superato 226 test, incluso il rifiuto prima della
+scrittura e l’isolamento dei dati passati all’autorizzatore. `git diff --check`
+è riuscito. Nessuna operazione live eseguita. Restano aperti i gate operativi
+T07 descritti sotto, inclusi i consensi separati per bozza e pubblicazione.
+
 ## Sintesi tecnica T07 — rilascio e DriveHub
 
 Il renderer di promozione supporta mapping DriveHub espliciti nel manifest.

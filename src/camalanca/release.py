@@ -39,7 +39,9 @@ def release_manifest(data):
     """Validate a reviewed package description and return its canonical digest."""
     try:
         if (not isinstance(data, dict) or not _FIELDS <= set(data)
-                or set(data) - _FIELDS - {"featured_media", "drivehub"}):
+                or set(data) - _FIELDS - {"featured_media", "drivehub", "title"}):
+            raise ValueError()
+        if "title" in data and not _text(data["title"]):
             raise ValueError()
         if (not _id(data["source_id"]) or not isinstance(data["slug"], str)
                 or not _SLUG.fullmatch(data["slug"]) or len(data["slug"]) > 80
@@ -198,6 +200,8 @@ def plan_promotion(manifest, staging, production, approval):
               "parent_id": pages[m["parent"]]["id"] if m["parent"] else None,
               "links": {key: pages[key]["id"] for key in sorted(references)},
               "media": mappings, "production_snapshot_sha256": digest(production)}
+    if "title" in m:
+        result["title"] = m["title"]
     if "featured_media" in m:
         featured = m["featured_media"]
         result["featured_media_id"] = media[featured]["id"] if featured else 0

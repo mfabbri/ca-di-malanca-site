@@ -42,7 +42,28 @@ class PromotionApplyTest(unittest.TestCase):
 
     def execute(self, create=None):
         return execute_promotion(*self.args(), journal=self.path, actor="operator",
+                                 authorize=lambda plan, approval, actor: True,
                                  observe=self.observe, create_draft=create or self.create)
+
+    def test_authorization_required_before_intent(self):
+        for decision in (False, None, 1):
+            with self.subTest(decision=decision), self.assertRaises(ClientError):
+                execute_promotion(*self.args(), journal=self.path, actor="operator",
+                                  observe=self.observe, create_draft=self.create,
+                                  authorize=lambda plan, approval, actor: decision)
+            self.assertFalse(self.path.exists())
+            self.assertFalse(self.calls)
+
+    def test_authorizer_receives_isolated_gate(self):
+        def authorize(plan, approval, actor):
+            self.assertEqual(actor, "operator")
+            self.assertEqual(approval, self.fixture.approval)
+            plan.clear()
+            approval.clear()
+            return True
+        result = execute_promotion(*self.args(), journal=self.path, actor="operator",
+                                   observe=self.observe, create_draft=self.create, authorize=authorize)
+        self.assertEqual(result["state"], "recovered")
 
     def test_create_and_block_duplicate(self):
         result = self.execute()
