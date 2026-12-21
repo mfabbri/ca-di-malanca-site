@@ -242,6 +242,7 @@ def rehearse_release(bundle, *, lost_promotion=False, lost_publication=False, pi
         publication_journal = Path(directory) / "publication.json"
         try:
             promoted = execute_promotion(*args, journal=promotion_journal, actor="simulation",
+                                         authorize=lambda plan, approval, actor: True,
                                          observe=observe, create_draft=create)
         except ClientError:
             if not lost_promotion or not promotion_journal.exists():
