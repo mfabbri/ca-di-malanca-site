@@ -126,3 +126,36 @@ La sostituzione editoriale autorizzata è stata completata tramite REST, con con
 Per le normali modifiche editoriali si usa REST senza connessioni DB dirette o nuove verifiche dei grants a ogni intervento; l’isolamento SQL resta un tema infrastrutturale distinto. Per la revisione è stato scelto l’accesso autenticato alla console e la navigazione manuale delle pagine, una alla volta.
 
 La revisione visuale resta manuale e limitata al flusso concordato. Nessuna protezione, ruolo, permalink o stato pagina è stato modificato. I dettagli diagnostici per singolo account restano privati.
+
+## Navigazione delle pagine pubblicate nello staging
+
+La verifica REST di contenuto e stato non certifica la navigazione frontend.
+Nel confronto autenticato, le query per ID, incluse le varianti di anteprima,
+hanno ricevuto un redirect canonico verso permalink che restituivano 404.
+Una form di login con risposta 200 non prova l’apertura della pagina.
+
+Le query `pagename` con slug verificato hanno restituito direttamente HTTP 200
+e l’ID atteso per le pagine esaminate. Le richieste anonime hanno continuato a
+ricevere il login. Questa soluzione è circoscritta alla navigazione verificata
+e non dimostra che il routing degli slug sia stato riparato.
+
+Per la diagnosi si può usare Playwright `APIRequestContext` senza avviare un
+browser. L’accesso frontend autorizzato è distinto dall’autenticazione REST.
+Registrare catena dei redirect, stato, ID restituito e presenza del login,
+oscurando i parametri sensibili e senza conservare cookie o credenziali.
+Verificare anche menu, schede, footer, ancore e attributi dei blocchi.
+
+Le risposte 404 contenevano riferimenti alla root del dominio. Questo è un
+indizio da verificare sulla configurazione effettiva dell’hosting. Non dimostra
+da solo quale regola o installazione sia responsabile. Evitare modifiche
+globali a permalink, rewrite e protezioni sulla base di questa osservazione.
+
+Il WordPress locale è stato allineato alla strategia di collegamento con
+slug, usando la propria origine e le proprie pagine. La verifica HTTP locale
+ha confermato gli ID e le ancore esaminati. Il risultato locale non prova
+il comportamento dell’hosting.
+
+Per un rilascio in produzione, risolvere i link verso i permalink descrittivi
+dell’ambiente di destinazione. Verificare navigazione, canonical e sitemap
+prima della pubblicazione. Non trasferire automaticamente le query temporanee
+dello staging o assumere ID condivisi tra ambienti.

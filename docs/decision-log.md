@@ -162,3 +162,16 @@
 - L’approvazione editoriale non autorizza la pubblicazione, la migrazione
   dei riferimenti media o la rimozione degli originali. Restano separati
   i gate di revisione, diritti, prestazioni e risparmio netto.
+
+## Collegamenti delle pagine pubblicate — staging e locale
+
+- D73: L’operatore ha autorizzato l’uso temporaneo di `pagename` per i link
+  interni delle pagine staging dopo il confronto HTTP autenticato. Ha chiesto
+  l’allineamento dei link anche nel WordPress locale, usando gli slug locali.
+- La verifica della navigazione comprende destinazione finale, identità della
+  pagina e ancore. REST e schermata di login non certificano la navigazione.
+  Le varianti con `page_id` e anteprima non hanno risolto i redirect osservati.
+- La strategia non autorizza modifiche al routing globale, alle protezioni o
+  alla produzione. Per il rilascio, rimappare ai permalink descrittivi della
+  destinazione e verificare canonical e sitemap. Backup e mapping effettivi
+  restano nel registro privato.
