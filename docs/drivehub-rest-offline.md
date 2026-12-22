@@ -1,5 +1,28 @@
 # T04 — adattamento REST DriveHub
 
+## Ambienti supportati dall’adattatore
+
+L’adattatore MU supporta `staging`, `local` e `production`. Rimane inattivo
+finché `CDM_DH_ENABLED` non è esplicitamente `true` e non risultano verificati
+home, versione DriveHub e digest dei due asset. In `local` l’home deve essere
+loopback (`localhost`, `127.0.0.1` o `[::1]`). In `production` serve HTTPS e
+anche `CDM_DH_PRODUCTION_ENABLED=true`. La configurazione resta esterna a Git.
+
+Le pagine private devono essere elencate in `CDM_DH_PAGE_IDS` oppure indicate
+tramite `CDM_DH_PAGE_ID`. Per le pagine pubblicate in locale o produzione serve
+anche `CDM_DH_PUBLIC_PAGES=true`. Questo flag abilita soltanto l’adattatore
+degli asset sulle pagine indicate. I permessi dei moduli e dei file restano
+gestiti da DriveHub e Google Drive. Verificare accesso anonimo, autenticato e
+revoca prima di abilitare contenuti pubblici.
+
+Il collaudo privato di creazione pagine resta separato e limitato allo staging.
+L’estensione dell’adattatore non autorizza creazioni o pubblicazioni live.
+Per il rilascio usare il processo di promozione con manifest e approvazioni.
+
+I test offline dell’adattatore si eseguono con `php tests/drivehub-rest.php`
+seguito da `staging`, `local` o `production` e dagli eventuali casi
+`invalid`, `multiple`, `remote`, `production` o `public`.
+
 ## Perimetro tecnico
 
 L’adattatore è progettato per DriveHub Free 1.11.10. Verificare sempre versione e

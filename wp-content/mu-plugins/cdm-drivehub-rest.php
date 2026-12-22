@@ -1,13 +1,24 @@
 <?php
-/** Plugin Name: CDM DriveHub REST staging adapter */
+/** Plugin Name: CDM DriveHub REST adapter */
 defined( 'ABSPATH' ) || exit;
 
 // Configuration is supplied outside the repository. All gates fail closed.
 function cdm_dh_enabled() {
-	return defined( 'WP_ENVIRONMENT_TYPE' ) && WP_ENVIRONMENT_TYPE === 'staging'
+	if ( ! defined( 'WP_ENVIRONMENT_TYPE' ) || ! defined( 'CDM_DH_HOME' ) || ! is_string( CDM_DH_HOME ) ) {
+		return false;
+	}
+	$home = wp_parse_url( CDM_DH_HOME );
+	if ( ! is_array( $home ) || empty( $home['scheme'] ) || empty( $home['host'] )
+		|| isset( $home['user'] ) || isset( $home['pass'] ) || isset( $home['query'] ) || isset( $home['fragment'] ) ) {
+		return false;
+	}
+	$environment_allowed = ( WP_ENVIRONMENT_TYPE === 'staging' && $home['scheme'] === 'https' )
+		|| ( WP_ENVIRONMENT_TYPE === 'local' && in_array( $home['scheme'], array( 'http', 'https' ), true )
+			&& in_array( strtolower( $home['host'] ), array( 'localhost', '127.0.0.1', '[::1]' ), true ) )
+		|| ( WP_ENVIRONMENT_TYPE === 'production' && $home['scheme'] === 'https'
+			&& defined( 'CDM_DH_PRODUCTION_ENABLED' ) && CDM_DH_PRODUCTION_ENABLED === true );
+	return $environment_allowed
 		&& defined( 'CDM_DH_ENABLED' ) && CDM_DH_ENABLED === true
-		&& defined( 'CDM_DH_HOME' ) && is_string( CDM_DH_HOME )
-		&& strpos( CDM_DH_HOME, 'https://' ) === 0
 		&& rtrim( home_url( '/' ), '/' ) === rtrim( CDM_DH_HOME, '/' )
 		&& defined( 'DRIVEHUB_VERSION' ) && DRIVEHUB_VERSION === '1.11.10'
 		&& cdm_dh_assets_valid();
@@ -74,7 +85,12 @@ function cdm_dh_context() {
 		return false;
 	}
 	$id = get_queried_object_id();
-	return in_array( $id, cdm_dh_page_ids(), true ) && get_post_status( $id ) === 'private';
+	if ( ! in_array( $id, cdm_dh_page_ids(), true ) ) {
+		return false;
+	}
+	$status = get_post_status( $id );
+	return $status === 'private' || ( $status === 'publish' && WP_ENVIRONMENT_TYPE !== 'staging'
+		&& defined( 'CDM_DH_PUBLIC_PAGES' ) && CDM_DH_PUBLIC_PAGES === true );
 }
 
 function cdm_dh_rest_url( $url, $path ) {
