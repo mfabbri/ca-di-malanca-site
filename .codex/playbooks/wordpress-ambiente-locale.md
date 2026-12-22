@@ -1,5 +1,15 @@
 # WordPress locale: avvio e controlli
 
+## Ambiente di lavoro confermato dall’operatore
+
+- Il sito locale viene eseguito su **Windows con XAMPP**, installato in `D:\xampp`.
+- L’installazione WordPress locale documentata è `D:\xampp\htdocs\ca-di-malanca`. Il checkout Git resta separato.
+- L’operatore riferisce anche un’installazione locale di Nginx. Il percorso dell’eseguibile e di `nginx.conf` non è ancora verificato.
+- Per questo ambiente non usare Ubuntu o WSL come riferimento operativo. Prima di suggerire comandi Nginx, individuare l’installazione effettiva su Windows o chiedere all’operatore il percorso.
+- Le configurazioni locali non attestano le regole del server hosting. Per diagnosticare lo staging occorrono evidenze specifiche dell’hosting.
+
+Non avviare servizi, modificare configurazioni o cambiare ACL come effetto collaterale dei controlli.
+
 ## Regole
 
 - XAMPP e MySQL si avviano manualmente dal pannello; non sono avviati da Codex.
