@@ -1,0 +1,113 @@
+{
+  "schema_version": "1.0",
+  "aligned_with": "CDM Agent Operations V2.5 (13/12/2026)",
+  "notes": "Configurazione dichiarativa locale per Gemini/Antigravity. Non concede permessi runtime e non sostituisce ~/.gemini/config/config.json.",
+  "constraints": {
+    "default_workers_per_work_package": 0,
+    "typical_max_workers_cumulative": 1,
+    "hard_max_workers_per_work_package": 2,
+    "max_concurrent_writers": 1,
+    "allow_recursive_spawn": false,
+    "max_reasoned_attempts_before_change_or_stop": 2,
+    "escalate_directly_no_chain": true,
+    "reevaluate_scope": "work_package",
+    "verify_model_from_runtime_only": true
+  },
+  "safety_gates": {
+    "workers_allow_network": false,
+    "workers_allow_wordpress_live": false,
+    "workers_allow_database": false,
+    "workers_allow_browser": false,
+    "workers_allow_credentials": false,
+    "workers_allow_git_write": false,
+    "workers_allow_service_start": false,
+    "workers_allow_policy_or_routing_edit": false
+  },
+  "profiles": {
+    "deterministic": {
+      "codex_equivalent": "deterministic (script)",
+      "executor": "local_tool",
+      "gemini_model_tier": null,
+      "write_access": false,
+      "use_when": [
+        "inventario file e simboli",
+        "hash, diff, lint, validazione JSON/link",
+        "test offline",
+        "task_packet.py --compact"
+      ]
+    },
+    "default": {
+      "codex_equivalent": "gpt-6-luna / low",
+      "executor": "coordinator",
+      "gemini_model_tier": "inherit",
+      "write_access": true,
+      "use_when": [
+        "coordinamento e assessment mirato",
+        "documentazione e aggiornamenti circoscritti",
+        "fix e incrementi locali gestibili single-agent"
+      ]
+    },
+    "intermediate": {
+      "codex_equivalent": "cdm_economy (gpt-6.1-terra / low)",
+      "executor": "subagent",
+      "agent_spec": "agents/cdm-analyst.md",
+      "builtin_alternative": "research",
+      "gemini_model_tier": "flash",
+      "lightweight_lookup_tier": "flash_lite",
+      "enable_write_tools": false,
+      "enable_mcp_tools": false,
+      "enable_subagent_tools": false,
+      "use_when": [
+        "ambiguità di requisiti",
+        "diagnosi mirata read-only oltre il coordinatore",
+        "sintesi circoscritta senza modifiche file"
+      ]
+    },
+    "implementation": {
+      "codex_equivalent": "cdm_implementation (gpt-6.2-sol / medium)",
+      "executor": "subagent",
+      "agent_spec": "agents/cdm-implementer.md",
+      "gemini_model_tier": "pro",
+      "enable_write_tools": true,
+      "enable_mcp_tools": false,
+      "enable_subagent_tools": false,
+      "use_when": [
+        "implementazione locale complessa",
+        "regressione non risolta",
+        "integrazione trasversale con test offline"
+      ]
+    },
+    "expert": {
+      "codex_equivalent": "cdm_expert (gpt-6.3-astra / high)",
+      "executor": "subagent",
+      "agent_spec": "agents/cdm-architect.md",
+      "gemini_model_tier": "pro",
+      "enable_write_tools": false,
+      "enable_mcp_tools": false,
+      "enable_subagent_tools": false,
+      "use_when": [
+        "autenticazione, isolamento e sicurezza",
+        "architettura critica",
+        "diagnosi difficile (sola analisi/proposta)"
+      ]
+    }
+  },
+  "fallback_matrix": {
+    "intermediate_unavailable": "Coordinatore se sicuro; altrimenti profili 'implementation' solo per analisi gestibile, oppure blocker.",
+    "implementation_unavailable": "Coordinatore per lavoro gestibile; altrimenti diagnosi 'expert' utile o blocker.",
+    "expert_unavailable": "Profilo 'implementation' solo per analisi gestibile; altrimenti blocker.",
+    "default_unavailable": "L'operatore avvia una nuova sessione su un tier disponibile; non simulare switch di modello nella stessa conversazione."
+  },
+  "canonical_sources": {
+    "rules_contract": "../AGENTS.md",
+    "playbook_index": "playbooks/README.md",
+    "upstream_playbook_index": "../.codex/playbooks/README.md",
+    "model_routing_doc": "../docs/model-routing.md",
+    "agent_ops_doc": "../docs/agent-operations-v2.md",
+    "token_budget_doc": "../docs/token-budget.md",
+    "roadmap": "../docs/roadmap.md",
+    "current_increment": "../docs/current-next-increment.md",
+    "shared_skills_dir": "../.agents/skills",
+    "task_packet_tool": "../scripts/agent-tools/task_packet.py"
+  }
+}
