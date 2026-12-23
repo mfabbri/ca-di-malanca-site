@@ -10,3 +10,18 @@
 */
 
 /* Qui inizia il tuo CSS personalizzato */
+header .wp-block-site-title,
+header .wp-block-site-title a,
+header .wp-block-site-tagline {
+	color: #8b302c;
+}
+.cdm-header .brand,
+.cdm-header .brand a,
+.cdm-header .brand small {
+	color: #8b302c !important;
+}
+.cdm-footer,
+.legal-footer {
+	background: #8b302c !important;
+	color: #fcfaf3;
+}

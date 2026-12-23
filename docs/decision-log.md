@@ -175,3 +175,13 @@
   alla produzione. Per il rilascio, rimappare ai permalink descrittivi della
   destinazione e verificare canonical e sitemap. Backup e mapping effettivi
   restano nel registro privato.
+
+## Colori del marchio e del footer
+
+- D74: L’operatore ha richiesto la modifica locale del titolo, del sottotitolo
+  e dello sfondo del footer al rosso della palette, poi il trasferimento
+  sul solo staging. Ha accettato esplicitamente il rischio dell’FTP in chiaro
+  per questo rilascio.
+- Il rilascio del CSS richiede confronto della baseline, backup per file e
+  verifica dell’hash dopo la sostituzione. Esito, manifest e audit sono
+  custoditi privatamente. Il consenso riguarda soltanto il target indicato.

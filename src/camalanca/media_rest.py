@@ -1,8 +1,7 @@
-"""Explicit, guarded WordPress REST media uploader for T04.
+"""Explicit, guarded WordPress REST media access for T04.
 
-This module does not perform I/O at import time and is not wired to the CLI.
-Constructing the uploader is inert; the first call verifies the configured
-WordPress identity and the authenticated account's ``upload_files`` capability.
+Import and construction do not perform I/O. The first call verifies WordPress
+identity and the authenticated account's ``upload_files`` capability.
 """
 from http.client import HTTPException, HTTPSConnection
 import json
@@ -12,6 +11,7 @@ from uuid import uuid4
 
 from .client import ClientError, Target, unique_object
 from .media_metadata import media_description
+from .media_inventory import inventory_snapshot
 from .staging import _basic_authorization, _ProtectedIndex
 
 
@@ -19,7 +19,7 @@ _MAX_RESPONSE = 1_000_000
 _MAX_UPLOAD = 20 * 1024 * 1024
 
 
-class WordPressMediaUploader:
+class _WordPressMediaClient:
     """Callable uploader for ``apply_media_plan`` using HTTPS and app passwords.
 
     ``credentials`` is a zero-argument callable returning ``(username,
@@ -40,7 +40,7 @@ class WordPressMediaUploader:
         self._authorization = None
         self._verified = False
 
-    def _request(self, method, route, *, query=None, body=None, content_type=None):
+    def _request(self, method, route, *, query=None, body=None, content_type=None, include_headers=False):
         params = {"rest_route": route}
         params.update(query or {})
         path = self._prefix + "/?" + urlencode(params)
@@ -74,7 +74,8 @@ class WordPressMediaUploader:
             if (len(content_type_header) != 1 or
                     content_type_header[0].partition(";")[0].strip().lower() != "application/json"):
                 raise ClientError("Risposta REST non JSON.")
-            return json.loads(raw.decode("utf-8"), object_pairs_hook=unique_object)
+            data = json.loads(raw.decode("utf-8"), object_pairs_hook=unique_object)
+            return (data, response.getheaders()) if include_headers else data
         except ClientError:
             raise
         except (TimeoutError, OSError, HTTPException, UnicodeError, ValueError, RecursionError):
@@ -132,6 +133,10 @@ class WordPressMediaUploader:
             raise ClientError("Identità account o capability upload_files non verificate.")
         self._verified = True
 
+
+class WordPressMediaUploader(_WordPressMediaClient):
+    """Explicit guarded upload through the WordPress REST API."""
+
     def __call__(self, content, metadata):
         """Upload one validated asset and return the apply_media_plan response."""
         if (not isinstance(content, bytes) or not content or len(content) > _MAX_UPLOAD
@@ -173,3 +178,66 @@ class WordPressMediaUploader:
         except (KeyError, TypeError, ValueError):
             raise ClientError("Risposta upload media non coerente con il target.") from None
         return {"id": attachment_id, "url": media_url}
+
+
+class WordPressMediaInventory(_WordPressMediaClient):
+    """Collect a bounded, authenticated inventory using GET only.
+
+    The resulting metadata snapshot does not verify remote file bytes.
+    """
+
+    def _request(self, method, route, **kwargs):
+        if method != "GET" or kwargs.get("body") is not None:
+            raise ClientError("Il lettore media consente solo GET.")
+        return super()._request(method, route, **kwargs)
+
+    @staticmethod
+    def _pagination(headers):
+        result = []
+        for name in ("x-wp-total", "x-wp-totalpages"):
+            values = [value for key, value in headers if key.lower() == name]
+            if len(values) != 1 or not isinstance(values[0], str) or not re.fullmatch(r"[0-9]{1,6}", values[0]):
+                raise ClientError("Paginazione media assente o non valida.")
+            result.append(int(values[0]))
+        return result
+
+    def collect(self, expected):
+        if not isinstance(expected, list) or len(expected) > 5000:
+            raise ClientError("Metadati media attesi non validi.")
+        seen = set()
+        for media in expected:
+            media_description(media)
+            if media["source_id"] in seen:
+                raise ClientError("Identità media duplicata.")
+            seen.add(media["source_id"])
+        if urlsplit(self.target.allowed_origin).port not in (None, 443):
+            raise ClientError("Origine media non valida.")
+        self._verify_account()
+        pages, totals, last_id = [], None, 0
+        number = 1
+        while True:
+            records, headers = self._request("GET", "/wp/v2/media", include_headers=True, query={
+                "context": "edit", "per_page": self.target.per_page, "page": number,
+                "orderby": "id", "order": "asc",
+                "_fields": "id,source_url,mime_type,alt_text,caption,description",
+            })
+            total, count = self._pagination(headers)
+            size = self.target.per_page
+            if (total > 5000 or count != (total + size - 1) // size
+                    or max(1, count) > self.target.max_pages
+                    or (totals is not None and totals != (total, count))
+                    or not isinstance(records, list)
+                    or len(records) != min(size, max(0, total - (number - 1) * size))):
+                raise ClientError("Inventario media incompleto o modificato durante la lettura.")
+            totals = total, count
+            for record in records:
+                item_id = record.get("id") if isinstance(record, dict) else None
+                if type(item_id) is not int or not last_id < item_id <= 2**63 - 1:
+                    raise ClientError("Ordine o identità degli allegati non validi.")
+                last_id = item_id
+            pages.append(dict(page=number, total=total, total_pages=count, records=records))
+            if number >= max(1, count):
+                break
+            number += 1
+        export = dict(origin=self.target.allowed_origin, per_page=self.target.per_page, pages=pages)
+        return inventory_snapshot(export, expected, origin=self.target.allowed_origin)
