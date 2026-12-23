@@ -77,6 +77,17 @@ agli allegati visibili dipende dai totali e dai permessi dell'export fornito.
 Il comando non contatta WordPress e non certifica l'identità della sessione
 o i byte remoti. Conservare export, metadati e output reali fuori dal checkout.
 
+`camalanca.media_rest.WordPressMediaInventory.collect(expected)` raccoglie
+lo snapshot tramite GET autenticati, dopo la verifica di sito e account.
+Richiede `upload_files`, usa `context=edit` e rispetta `per_page` e
+`max_pages` del target. Verifica totali, ordine degli ID, pagine e metadati.
+Una raccolta incompleta o incoerente si interrompe. Il risultato ha lo stesso
+formato di `media inventory` e può essere salvato in sede privata per
+`media plan` e `media reconcile`. La completezza riguarda gli allegati
+visibili all'account. Il marcatore non verifica i byte remoti.
+Il servizio non è esposto dalla CLI. Il trasporto è verificato con HTTP
+simulato. L'accesso reale richiede consenso e target verificato.
+
 ## Riconciliazione bozze T05
 
 `draft-inventory --export export.json --identities ids.json --target https://stage.example.test`

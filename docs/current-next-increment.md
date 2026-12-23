@@ -1,5 +1,31 @@
 # Incremento corrente e prossimo passo
 
+## Colori del marchio e del footer
+
+La modifica richiesta usa il rosso della palette `#8B302C` per titolo,
+sottotitolo e sfondo del footer. La copia XAMPP è distinta dal checkout Git.
+Nella Home il footer usa `legal-footer`; la regola per `cdm-footer`
+da sola non lo raggiunge. Il CSS locale include entrambi i selettori.
+
+Per il rilascio del CSS confrontare il sorgente corrente, verificare un backup
+per file e controllare l’hash dopo la sostituzione. Manifest, esito e audit
+operativi restano nel registro privato. La verifica visiva richiede una
+sessione staging autorizzata.
+
+Per riprendere gli accessi FTP usare la custodia indicizzata nel registro
+privato. I vecchi helper possono puntare a una configurazione storica.
+Il consenso al trasporto in chiaro va circoscritto al rilascio autorizzato.
+
+## T04 — lettura paginata dell’inventario media
+
+Il servizio locale `WordPressMediaInventory` verifica identità e capability,
+legge le pagine REST in ordine di ID e controlla totali e metadati prima di
+restituire lo snapshot al pianificatore. Rifiuta scritture, pagine incomplete,
+duplicati e variazioni dei totali. La prova usa solo HTTP simulato.
+La completezza riguarda gli allegati visibili all’account e non attesta i byte.
+Restano aperti la verifica del backend reale, la custodia del ledger e i gate
+per gli accessi e le scritture live. Nessuna operazione live eseguita.
+
 ## T07 — autorizzazione della creazione bozza
 
 L’esecutore locale richiede un autorizzatore esplicito prima di registrare

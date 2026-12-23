@@ -114,7 +114,7 @@ body.cdm-inner-active .wp-site-blocks { padding: 0; }
 
 .cdm-inner .wp-block-button__link:hover { background: var(--cdm-red-dark); }
 
-.cdm-inner .cdm-footer { background: var(--cdm-slate-deep); color: var(--cdm-white); padding-block: 28px; }
+.cdm-inner .cdm-footer { background: var(--cdm-red); color: var(--cdm-white); padding-block: 28px; }
 .cdm-inner .cdm-footer .cdm-logo { width: 41px; }
 .cdm-inner .cdm-footer .cdm-brand-name { font-size: 24px; }
 .cdm-inner .cdm-footer-links { display: flex; flex-wrap: wrap; gap: .9rem; font-size: .85rem; }

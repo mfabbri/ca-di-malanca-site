@@ -8,7 +8,7 @@ from camalanca.client import Target
 from camalanca.media_apply import apply_media_plan
 from camalanca.media_plan import plan_media
 from camalanca.media_metadata import attachment_snapshot, media_description
-from camalanca.media_rest import WordPressMediaUploader
+from camalanca.media_rest import WordPressMediaInventory, WordPressMediaUploader
 
 
 class WordPressMediaApplyIntegrationTest(unittest.TestCase):
@@ -74,6 +74,23 @@ class WordPressMediaApplyIntegrationTest(unittest.TestCase):
                         "description": {"raw": media_description(mapping)},
                         "caption": {"raw": mapping["caption"]}, "alt_text": mapping["alt"]}
             reconstructed = attachment_snapshot([observed], [mapping], origin="https://staging.example.test")
+            responses = [identity, account, [observed]]
+            inventory_requests = []
+
+            def inventory_connect(host, port, *, timeout):
+                connection = Mock()
+                response = connection.getresponse.return_value
+                response.status = 200
+                response.getheaders.return_value = [
+                    ("Content-Type", "application/json"), ("X-WP-Total", "1"), ("X-WP-TotalPages", "1")]
+                response.read.return_value = json.dumps(responses[len(inventory_requests)]).encode()
+                inventory_requests.append(connection)
+                return connection
+
+            reader = WordPressMediaInventory(target, lambda: ("reviewer", "mock password"),
+                                             connect=inventory_connect)
+            self.assertEqual(reader.collect([mapping]), reconstructed)
+            self.assertEqual([c.request.call_args.args[0] for c in inventory_requests], ["GET"] * 3)
             snapshot.write_text(json.dumps(reconstructed), encoding="utf-8")
             self.assertEqual(plan_media(manifest, snapshot)["items"][0]["action"], "reuse")
             self.assertEqual((persisted["mappings"][0]["id"],
