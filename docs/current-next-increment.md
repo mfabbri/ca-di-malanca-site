@@ -1,5 +1,22 @@
 # Incremento corrente e prossimo passo
 
+## T12a — baseline funzionale V08f
+
+Il package locale ora serve in development e preview gli asset privati esistenti
+senza copiarli nel repository. Test e build passano; i controlli HTTP hanno
+confermato GLB, Basis JS/WASM, mappa, legenda, foto e catalogo reale. Il browser
+ha renderizzato il modello con 2.000.151 triangoli e 11 texture e ha mostrato
+12 punti in Editor. Visitatore resta filtrato perché i record della fonte sono
+non revisionati. UUID, coordinate, chiave localStorage e chiave calibrazione
+sono conservati; il caricamento locale unisce i dati salvati senza sostituirli.
+
+T12a è accettato dall’operatore. Restano da verificare un `npm ci` pulito dopo
+il ripristino del TLS npm fidato, fullscreen nel browser dell’operatore e la
+persistenza della calibrazione tra origin differenti. Per development e
+preview impostare localmente `CDM_PLASTICO_PRIVATE_ROOT` e avviare `npm run dev`
+e `npm run preview` in `plastico-viewer/`. Il prossimo work package funzionale
+è T13a + T13b (catalogo/import e registrazione/overlay); non è iniziato.
+
 ## Colori del marchio e del footer
 
 La modifica richiesta usa il rosso della palette `#8B302C` per titolo,

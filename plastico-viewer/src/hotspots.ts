@@ -27,9 +27,9 @@ interface Catalog {
 }
 
 const STORAGE_KEY = 'camalanca-poi-v08-v1';
-const MODEL_ID = 'source-only-no-assets';
+const MODEL_ID = 'camalanca-plastico-v08';
 const PLACES = ['Cà di Malanca','Cà di Monte Colombo','Piano di Sopra','Poggio Termine di Sopra','Cà di Gostino','Cà di Marcone','Torniolo','Scamigna','Cannova','S. Maria di Gorgognana','Torre di Calamello','Purocielo'];
-const PHOTOS: Record<string, string> = {};
+const PHOTOS: Record<string, string> = {'2':'2','3':'3','4':'4','5':'5-10','6':'3-6','7':'7','8':'4-8','10':'5-10','11':'11','12':'12'};
 
 function validateCatalog(data: Catalog): POI[] {
     if (
@@ -76,7 +76,7 @@ export function createHotspots(
     sidebar: HTMLElement
 ) {
     let points: POI[] = validateCatalog(structuredClone(catalogSeed) as unknown as Catalog);
-    const seed = structuredClone(points);
+    let seed = structuredClone(points);
     function migrate(items: POI[]) { return items.map(p => { const original = seed.find(q => q.id === p.id); return {...p, position_origin: p.position_origin ?? (original && original.label === p.label && original.position.every((v,i)=>v===p.position[i]) ? original.position_origin : 'legacy_derived_or_uncertain')}; }); }
     let selectedId: string | null = null;
     let pending: XYZ | null = null;
@@ -124,7 +124,7 @@ export function createHotspots(
             <p id="census-progress"></p><progress id="census-bar" max="12" value="0"></progress>
             <div id="census-list"></div>
             <p id="census-instruction"></p>
-            <p>Le immagini di riferimento non sono incluse in questo pacchetto sorgente.</p>
+            <p><a href="${import.meta.env.BASE_URL}census/legend.webp" target="_blank" rel="noopener">Legenda originale</a> · <a href="${import.meta.env.BASE_URL}census/map.webp" target="_blank" rel="noopener">Mappa originale</a></p>
             <a id="census-photo-link" target="_blank" rel="noopener" hidden><img id="census-photo" alt="Fotografia del plastico"></a>
             <button id="census-next">Prossima località mancante</button>
             <button id="census-save" disabled>Conferma posizione candidata</button>
@@ -366,6 +366,29 @@ export function createHotspots(
         }
     }
 
+    // The local-only Vite config serves the original catalog outside this repository.
+    // Preserve browser edits by UUID/label when adding the private baseline.
+    void fetch(import.meta.env.BASE_URL + 'content/catalog.local.json')
+        .then(async response => {
+            if (!response.ok) return;
+            const incoming = validateCatalog(await response.json() as Catalog);
+            if (incoming.length === 0) return;
+            const localPoints = points;
+            seed = structuredClone(incoming);
+            points = incoming.map(original => {
+                const saved = localPoints.find(point => point.id === original.id || point.label === original.label);
+                return saved ? {...original, ...saved, id: original.id} : original;
+            });
+            points.push(...localPoints.filter(point => !points.some(item => item.id === point.id || item.label === point.label)));
+            if (mode.value === 'visitor' && !new URLSearchParams(window.location.search).has('embed')) {
+                mode.value = 'editor';
+            }
+            censusRefresh();
+            refresh();
+            mode.dispatchEvent(new Event('change'));
+        })
+        .catch(() => { /* Private local catalog is optional outside local development. */ });
+
     mode.addEventListener('change', () => {
         get('poi-editor').hidden = mode.value !== 'editor';
         get('poi-actions').hidden = mode.value !== 'editor';
@@ -376,10 +399,10 @@ export function createHotspots(
         moving = false;
         if (mode.value === 'visitor') {
             if (selectedId && !visitorPoints().some(p => p.id === selectedId)) clear();
-            refresh();
             get<HTMLInputElement>('poi-occlusion').checked = false;
             renderPlaceCard(get('visitor-card'), visitorPoints().find(p=>p.id===selectedId));
         }
+        refresh();
     });
 
     get('poi-new').addEventListener('click', () => {
