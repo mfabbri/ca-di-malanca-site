@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+/public/models/
+/public/census/
+/public/media/
+*.glb
+*.gltf
+*.webp
+*.jpg
+*.jpeg
+*.png
+*.pdf
