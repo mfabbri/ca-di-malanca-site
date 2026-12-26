@@ -20,19 +20,24 @@ Aggiornamento: 15/12/2026 - documentati il trasporto REST HTTPS T04 e la procedu
 | T10 | MCP adapter (optional) | Reuse CLI service layer; narrow capabilities and explicit approval for live mutations | T09 |
 | T11 | Digital twin | Obtain and validate scaled model of 224 × 137 cm plastico, rights and performance | separate track |
 | T12 | Web 3D viewer — V08f source candidate | Browser navigation, accessible fallback including unavailable WebGL, reviewed visitor content, mobile performance and runtime asset handling | T11 |
-| T12a | Standalone package startup | Install from the package lockfile; test, build and run dev/preview from the package directory without another checkout; define reproducible local asset availability and verify fallback when assets are absent | T12 |
-| T13 | Historical timeline | Reviewed events, sources, accessible controls | T12 |
+| T12a | Functional V08f baseline — accepted by operator 26/12/2026 | Real GLB/Basis/census assets and 12 UUID-backed localities run in dev/preview; KTX2 renders; V03e calibration independently confirmed at 6 references, similarity RMS 11.3 mm / LOO 18.8 mm, affine RMS 9.7 mm / LOO 21.1 mm; no private assets or paths in Git. Residual: clean npm ci TLS, fullscreen and calibration persistence across origins | T12 |
+| T13 | Historical atlas increments | Reviewed historical map catalog and registration, overlays, timeline and sources | T12a |
+| T13a | Historical map catalog and import | Versioned local JSON catalog distinguishes originals, reproductions and derivatives; source, uncertainty and review state retained; synthetic tests only | T12a |
+| T13b | Map registration and overlay | Reuse existing Three.js viewer and local calibration; overlay with opacity control; no mesh changes or replacement of UUIDs | T13a |
 | T14 | WebAR pilot | Marker calibration, device tests, tracking accuracy and recovery measured | T11,T13 |
 | T15 | Me.Mo.Ri.A integration | Export reviewed evidence with provenance, editorial approval, no coupling to canonical profile writes | T13 |
 
-### Next increment T12a — Standalone startup for V08f
+### T12a — Functional baseline and standalone startup for V08f
 
 Make `plastico-viewer/` independently installable and runnable. Keep this work local to the source package; do not copy media with unresolved rights into the public repository.
 
 - Install dependencies from the package lockfile, then pass `npm test` and `npm run build` in the package directory.
-- Run the dev server and production preview using package scripts and normal module resolution, without temporary aliases to another checkout.
-- Define a reproducible local source for the GLB and related runtime assets. Verify model loading when approved assets are mounted and verify the accessible fallback, visitor catalog and timeline when they are absent.
-- Completion requires clean install, passing tests/build, working dev and preview commands, and verified asset-present and asset-absent states. Record the actual commands and any remaining dependency in the project status.
+- Run `npm run dev` and `npm run preview` from the package directory with `CDM_PLASTICO_PRIVATE_ROOT` set in the local shell. The local-only Vite config serves original private assets in place; it must not copy them into the checkout or production build.
+- Verify successful HTTP responses and correct MIME types for the real GLB, AprilTag metadata, Basis transcoder JavaScript/WASM, map, legend and census photos. Compare the served GLB bytes with the original.
+- Verify rendered 3D geometry and KTX2 textures in both servers; all 12 original UUIDs and coordinates in local Editor mode; visitor filtering for unreviewed content; localStorage merge without overwrite; map calibration compatibility; embedded/fullscreen behavior and navigation.
+- Completion requires the real asset/browser checks in dev and preview, passing automated tests/build, no private assets or operational paths tracked by Git, and operator acceptance of retained localStorage/calibration behavior. Interface-only or fixture-only checks do not complete T12a.
+
+Functional restoration check 2026-12-26: local Vite middleware serves existing model/Basis/census files in place and the private V09c catalog. HTTP and browser checks passed in dev and preview: model rendered with 2,000,151 triangles and 11 textures; 12 UUID-backed points appeared in Editor; visitor mode remained filtered because the source records are unreviewed. Served GLB SHA-256 matched the export and both deployment copies. The operator confirmed V08f, all 12 localities and cartographic registration; automatic calibration matched V03e at six independent references (similarity RMS 11.3 mm / LOO 18.8 mm; affine RMS 9.7 mm / LOO 21.1 mm). T12a is accepted. Residual checks: clean `npm ci` after trusted TLS is restored, fullscreen in the operator browser, and calibration persistence across different origins. Next functional work package is T13a + T13b; not started.
 
 Sono disponibili strumenti locali per il controllo dei media, l'anteprima Gutenberg e la pianificazione delle bozze. Le modalità d'uso e i limiti sono nella [guida editoriale](editorial-local.md). I gate di integrazione, revisione e promozione restano applicabili.
 

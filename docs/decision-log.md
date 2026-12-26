@@ -1,4 +1,19 @@
 # Decision log
+2026-12-26 — ripristino funzionale del viewer V08f
+- D75: Development e preview leggono modello, Basis, materiali del censimento e
+  catalogo di calibrazione dagli artefatti privati già esistenti, senza copie
+  nel checkout. Il model_id e le chiavi localStorage storiche sono conservati;
+  il catalogo locale si unisce agli eventuali record salvati senza sostituirli.
+- I 12 record di riferimento risultano non revisionati e restano disponibili
+  solo in Editor locale; il filtro Visitatore continua a richiedere revisione,
+  approvazione e fonti. Entrambi i server hanno renderizzato modello e texture.
+- D75 precede il collaudo operatore registrato in D76.
+- D76: Il collaudo operatore del 26/12/2026 accetta la baseline V08f e la
+  registrazione automatica corrisponde a V03e su sei riferimenti indipendenti:
+  similarità RMS 11,3 mm / LOO 18,8 mm; affine RMS 9,7 mm / LOO 21,1 mm.
+  Restano `npm ci` con TLS fidato, fullscreen nel browser operatore e
+  persistenza tra origin. Prossimo work package T13a + T13b, non avviato.
+
 2026-12-05 — proposed decisions (pending PR review)
 - D01: Retain WordPress as published-content authority; separate editorial production from deployment.
 - D02: CLI first, MCP adapter optional later; prefer direct REST over browser automation.

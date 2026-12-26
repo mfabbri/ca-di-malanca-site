@@ -4,9 +4,9 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --config vite.local.config.mjs",
     "build": "tsc && vite build",
-    "preview": "vite preview",
+    "preview": "vite preview --config vite.local.config.mjs",
     "test": "node --experimental-strip-types --test tests/*.test.mjs"
   },
   "devDependencies": {
