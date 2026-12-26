@@ -19,10 +19,20 @@ Aggiornamento: 15/12/2026 - documentati il trasporto REST HTTPS T04 e la procedu
 | T09 | AI editorial workflow | Repeatable Codex workflow, examples and measured editorial time versus manual baseline | T08 |
 | T10 | MCP adapter (optional) | Reuse CLI service layer; narrow capabilities and explicit approval for live mutations | T09 |
 | T11 | Digital twin | Obtain and validate scaled model of 224 × 137 cm plastico, rights and performance | separate track |
-| T12 | Web 3D viewer | Browser navigation, accessible fallback, mobile performance | T11 |
+| T12 | Web 3D viewer — V08f source candidate | Browser navigation, accessible fallback including unavailable WebGL, reviewed visitor content, mobile performance and runtime asset handling | T11 |
+| T12a | Standalone package startup | Install from the package lockfile; test, build and run dev/preview from the package directory without another checkout; define reproducible local asset availability and verify fallback when assets are absent | T12 |
 | T13 | Historical timeline | Reviewed events, sources, accessible controls | T12 |
 | T14 | WebAR pilot | Marker calibration, device tests, tracking accuracy and recovery measured | T11,T13 |
 | T15 | Me.Mo.Ri.A integration | Export reviewed evidence with provenance, editorial approval, no coupling to canonical profile writes | T13 |
+
+### Next increment T12a — Standalone startup for V08f
+
+Make `plastico-viewer/` independently installable and runnable. Keep this work local to the source package; do not copy media with unresolved rights into the public repository.
+
+- Install dependencies from the package lockfile, then pass `npm test` and `npm run build` in the package directory.
+- Run the dev server and production preview using package scripts and normal module resolution, without temporary aliases to another checkout.
+- Define a reproducible local source for the GLB and related runtime assets. Verify model loading when approved assets are mounted and verify the accessible fallback, visitor catalog and timeline when they are absent.
+- Completion requires clean install, passing tests/build, working dev and preview commands, and verified asset-present and asset-absent states. Record the actual commands and any remaining dependency in the project status.
 
 Sono disponibili strumenti locali per il controllo dei media, l'anteprima Gutenberg e la pianificazione delle bozze. Le modalità d'uso e i limiti sono nella [guida editoriale](editorial-local.md). I gate di integrazione, revisione e promozione restano applicabili.
 

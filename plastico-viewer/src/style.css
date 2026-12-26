@@ -1,0 +1,545 @@
+:root {
+    font-family: "DM Sans", Arial, sans-serif;
+    color: #f1f0eb;
+    background: #222b30;
+    font-synthesis: none;
+    --red: #a63d40;
+    --slate: #303c43;
+    --ochre: #d7ad5b;
+}
+
+.timeline { margin-top: 1rem; }
+.timeline-controls { display: grid; grid-template-columns: auto minmax(5rem, 1fr) auto; gap: .5rem; align-items: center; }
+.timeline-controls output { grid-column: 1 / -1; }
+#webgl-fallback { position: absolute; inset: auto 1rem 1rem; z-index: 3; padding: 1rem; background: #fff; color: #222; border: 2px solid #8B302C; }
+#webgl-fallback[hidden] { display: none; }
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+}
+
+header {
+    height: 100px;
+    padding: 14px 26px;
+    background: #222b30;
+    border-bottom: 3px solid var(--red);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+h1 {
+    margin: 3px 0;
+    font-size: 30px;
+}
+
+.eyebrow {
+    color: var(--ochre);
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+.subtitle {
+    color: #b7c0c5;
+    font-size: 13px;
+}
+
+.version {
+    padding: 8px 14px;
+    border: 1px solid var(--ochre);
+    border-radius: 4px;
+    color: var(--ochre);
+}
+
+main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    height: calc(100dvh - 100px);
+}
+
+#viewport {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+}
+
+canvas {
+    display: block;
+    touch-action: none;
+}
+
+#status, #stats {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    padding: 10px 14px;
+    background: rgba(25, 32, 36, 0.9);
+    border-radius: 4px;
+    font-size: 12px;
+    pointer-events: none;
+}
+
+#status {
+    top: 16px;
+}
+
+#stats {
+    bottom: 16px;
+    font-variant-numeric: tabular-nums;
+}
+
+aside {
+    padding: 22px;
+    background: var(--slate);
+    overflow: auto;
+    border-left: 1px solid #536067;
+}
+
+h2 {
+    margin: 0 0 20px;
+    font-size: 19px;
+}
+
+h3 {
+    color: var(--ochre);
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-top: 24px;
+}
+
+label, p {
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+button, select {
+    width: 100%;
+    padding: 10px;
+    margin: 4px 0;
+    color: #f1f0eb;
+    background: #222b30;
+    border: 1px solid #637078;
+    border-radius: 4px;
+    font: inherit;
+    font-size: 13px;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:hover {
+    background: var(--red);
+}
+
+.check {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin: 10px 0;
+}
+
+input {
+    accent-color: var(--ochre);
+}
+
+pre {
+    background: #222b30;
+    padding: 12px;
+    font-size: 12px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+}
+
+.note {
+    color: #b7c0c5;
+    font-size: 11px;
+}
+
+@media (max-width: 760px) {
+    main {
+        grid-template-columns: 1fr;
+        grid-template-rows: 60dvh auto;
+        height: auto;
+    }
+
+    aside {
+        border-left: 0;
+    }
+}
+
+/* V02 - Interactive points of interest */
+
+.poi-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+button.poi-marker {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    margin: 0;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    background: #a63d40;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 2px 8px #0008;
+    pointer-events: auto;
+    z-index: 5;
+}
+
+button.poi-marker:hover,
+button.poi-marker.selected {
+    background: #d7ad5b;
+    color: #222b30;
+    z-index: 6;
+}
+
+.poi-panel {
+    border-bottom: 1px solid #637078;
+    padding-bottom: 16px;
+    margin-bottom: 20px;
+}
+
+.poi-panel input:not([type="checkbox"]):not([type="file"]),
+.poi-panel textarea {
+    width: 100%;
+    padding: 9px;
+    margin: 4px 0 10px;
+    color: #f1f0eb;
+    background: #222b30;
+    border: 1px solid #637078;
+    border-radius: 4px;
+    font: inherit;
+    font-size: 13px;
+}
+
+.poi-panel textarea {
+    resize: vertical;
+}
+
+#poi-detail {
+    border-left: 3px solid #d7ad5b;
+    background: #222b30;
+    padding: 12px;
+    margin: 12px 0;
+}
+
+#poi-detail-description {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+#poi-message {
+    color: #d7ad5b;
+}
+
+#poi-list {
+    max-height: 180px;
+    overflow-y: auto;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+
+/* V02b */
+#fullscreen { width: auto; }
+#poi-actions { position: sticky; top: -22px; z-index: 10; background: var(--slate); display: flex; gap: 6px; padding: 8px 0; }
+#poi-actions button { margin: 0; }
+#poi-list { max-height: 100px; }
+.poi-panel h3 { margin-top: 0; }
+#technical { margin-top: 16px; }
+#technical summary { cursor: pointer; color: var(--ochre); }
+@media (max-width: 760px) { #poi-actions { top: 0; } }
+
+/* V02c: constrain canvas and sidebar independently */
+#viewport > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#status, #stats { z-index: 2; }
+@media (min-width: 761px) { main { grid-template-rows: minmax(0, 1fr); } aside { min-height: 0; } }
+.measure-panel { border-bottom: 1px solid #637078; padding-bottom: 12px; margin-bottom: 16px; }
+.measure-panel summary { cursor: pointer; color: var(--ochre); }
+
+/* V03b */
+#census-list {max-height: 280px; overflow-y:auto;}
+#census-list button {text-align:left; font-size:12px;}
+#census-list .census-selected {border-color:#d7ad5b;color:#d7ad5b;}
+#census-bar {width:100%;accent-color:#d7ad5b;}
+#census-photo {width:100%;height:auto;margin-top:8px;}
+#poi-census a {color:#d7ad5b;}
+#census-save:disabled {opacity:.5;}
+
+.map-overlay-panel {border-bottom:1px solid #53616a;padding-bottom:12px;margin-bottom:12px;}
+.map-overlay-panel summary {cursor:pointer;color:#d7ad5b;}
+.map-overlay-panel input[type=range] {display:block;width:100%;margin:4px 0 10px;}
+
+/* V04a */
+#visitor-card { display:none; border-left:3px solid var(--ochre); padding:14px; background:#222b30; margin:12px 0; overflow-wrap:anywhere; }
+.visitor-mode #visitor-card { display:block; }
+.visitor-mode #poi-detail, .visitor-mode #poi-occlusion-control { display:none; }
+.visitor-mode #poi-list { max-height:220px; }
+#visitor-card h2 { margin:8px 0 12px; font-size:23px; }
+#visitor-card h3 { margin:14px 0 4px; }
+#visitor-card p { margin:4px 0 10px; }
+@media (min-width: 1000px) { main:has(.visitor-mode) { grid-template-columns:minmax(0,1fr) 360px; } }
+
+.media-photo {padding:0;overflow:hidden;}
+.media-photo img {display:block;width:100%;height:auto;}
+.media-dialog {background:#222b30;color:white;border:1px solid #d7ad5b;max-width:95vw;max-height:95vh;overflow:auto;}
+.media-dialog::backdrop {background:#000c;}
+.media-dialog img {display:block;max-width:85vw;max-height:72vh;object-fit:contain;margin:auto;}
+.media-nav {display:flex;align-items:center;gap:12px;}
+.media-nav button {width:auto;flex:1;}
+#visitor-card a {color:#d7ad5b;}
+
+/* V08c.1 embedded mode */
+
+html.embedded-mode header {
+    height: 44px;
+    padding: 4px 16px;
+    justify-content: flex-end;
+    border-bottom-width: 1px;
+}
+
+html.embedded-mode header > :not(:has(#fullscreen)):not(#fullscreen) {
+    display: none;
+}
+
+html.embedded-mode #fullscreen {
+    width: auto;
+    margin: 0;
+    padding: 5px 12px;
+}
+
+@media (min-width: 761px) {
+    html.embedded-mode main {
+        height: calc(100dvh - 44px);
+    }
+}
+
+/* V08c.2 - Embedded visitor presentation */
+
+.embedded-mode #poi-mode,
+.embedded-mode label:has(+ #poi-mode),
+.embedded-mode #lighting,
+.embedded-mode label[for="lighting"],
+.embedded-mode #stats,
+.embedded-mode #technical,
+.embedded-mode #coordinate-note {
+    display: none !important;
+}
+
+.embedded-mode .visitor-mode #poi-list {
+    max-height: min(420px, 42dvh);
+}
+
+.embedded-mode #poi-list button {
+    text-align: left;
+    padding: 9px 12px;
+}
+
+.embedded-mode #visitor-card {
+    margin-top: 6px;
+}
+
+
+/* V08c.3 - Responsive embedded viewer */
+
+@media (max-width: 760px) {
+
+    .embedded-mode main {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: clamp(280px, 52dvh, 520px) auto;
+        height: auto;
+        min-height: 0;
+    }
+
+    .embedded-mode #viewport {
+        width: 100%;
+        min-width: 0;
+        min-height: 0;
+    }
+
+    .embedded-mode aside {
+        min-width: 0;
+        min-height: 0;
+        overflow: visible;
+        padding: 16px;
+        border-left: 0;
+        border-top: 1px solid #536067;
+    }
+
+    .embedded-mode header {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .embedded-mode .visitor-mode #poi-list {
+        max-height: 280px;
+        overflow-y: auto;
+    }
+
+    .embedded-mode aside button,
+    .embedded-mode aside select {
+        min-height: 44px;
+        font-size: 14px;
+    }
+
+    .embedded-mode #visitor-card h2 {
+        font-size: 21px;
+    }
+
+    .embedded-mode #visitor-card p {
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .embedded-mode button.poi-marker {
+        width: 34px;
+        height: 34px;
+        font-size: 13px;
+    }
+
+    .embedded-mode .media-dialog {
+        max-width: 94vw;
+        max-height: 90dvh;
+    }
+
+    .embedded-mode .media-dialog img {
+        max-width: 100%;
+        max-height: 65dvh;
+    }
+}
+
+@media (min-width: 761px) and (max-width: 1100px) {
+
+    .embedded-mode main,
+    .embedded-mode main:has(.visitor-mode) {
+        grid-template-columns: minmax(0, 1fr) 280px;
+    }
+
+    .embedded-mode aside {
+        padding: 14px;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 550px)
+       and (min-width: 600px) {
+
+    .embedded-mode main,
+    .embedded-mode main:has(.visitor-mode) {
+        grid-template-columns: minmax(0, 1fr) 250px;
+        grid-template-rows: minmax(0, 1fr);
+        height: calc(100dvh - 48px);
+    }
+
+    .embedded-mode aside {
+        overflow-y: auto;
+        min-height: 0;
+        padding: 12px;
+    }
+
+    .embedded-mode .visitor-mode #poi-list {
+        max-height: 35dvh;
+    }
+}
+
+@media (pointer: coarse) {
+
+    .embedded-mode aside button,
+    .embedded-mode aside select {
+        min-height: 44px;
+    }
+
+    .embedded-mode #fullscreen {
+        min-height: 36px;
+    }
+}
+
+
+/* V08c.4 - Mobile framing and markers */
+
+@media (max-width: 760px) {
+
+    .embedded-mode main {
+        grid-template-rows:
+            clamp(280px, 42dvh, 420px) auto;
+    }
+
+    .embedded-mode button.poi-marker {
+        width: 26px;
+        height: 26px;
+        font-size: 11px;
+        border-width: 1.5px;
+    }
+
+    .embedded-mode button.poi-marker.selected {
+        width: 32px;
+        height: 32px;
+        font-size: 13px;
+    }
+}
+
+
+
+/* V08c.5 - Mobile hotspot decluttering */
+.poi-leaders {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+}
+
+@media (max-width: 760px) {
+    .embedded-mode button.poi-marker {
+        width: 26px;
+        height: 26px;
+        min-height: 0;
+        font-size: 11px;
+        touch-action: manipulation;
+    }
+
+    .embedded-mode button.poi-marker.selected {
+        width: 32px;
+        height: 32px;
+        z-index: 7;
+    }
+
+    .embedded-mode #poi-list button {
+        min-height: 44px;
+    }
+}
+
+/* V08c.6 - Touch navigation */
+.touch-navigation, #poi-back-model { display: none; }
+@media (pointer: coarse) {
+    .mouse-navigation { display: none; }
+    .touch-navigation { display: block; }
+}
+@media (max-width: 760px) {
+    .embedded-mode .visitor-mode #poi-back-model:not([hidden]) { display: block; width: 100%; margin: 8px 0 14px; }
+    .embedded-mode #visitor-card { scroll-margin-top: 12px; }
+    .embedded-mode #viewport { scroll-margin-top: 8px; }
+}
+.timeline { margin-top: 1rem; }
+.timeline-controls { display: grid; grid-template-columns: auto minmax(5rem, 1fr) auto; gap: .5rem; align-items: center; }
+.timeline-controls output { grid-column: 1 / -1; }
+#webgl-fallback { position: absolute; inset: auto 1rem 1rem; z-index: 3; padding: 1rem; background: #fff; color: #222; border: 2px solid #8B302C; }
+#webgl-fallback[hidden] { display: none; }
