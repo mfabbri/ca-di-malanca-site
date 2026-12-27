@@ -6,7 +6,7 @@ The operator accepted real-card catalog and comparison M01–M07, Editor-only
 provisional overlays, homologous-reference entry and similarity/affine fitting,
 non-destructive crop/mask, polygon confirmation and storage, v2 JSON export,
 origin-scoped localStorage, and JSON import plus replay/persistence on the second
-origin. The operator also reviewed the real OpenCV pilot previews. The triangular
+origin. The operator also reviewed the experimental preprocessing previews. The triangular
 M06 mask is a test artifact only; it is not historical interpretation or an
 approved spatial registration.
 
@@ -22,8 +22,7 @@ its canonical similarity references. v2 imports require the expected catalog and
 matching source hashes; polygon masks are validated. v1 compatibility remains.
 Per-map masks persist and export independently from spatial transforms.
 
-Automated checks: viewer 24/24; repository Python suite 255/255; private pilot
-CLI suite 5/5; viewer production build passed; git diff --check passed. Build
+Automated checks: viewer 24/24; repository Python suite 255/255; preprocessing CLI suite 5/5; viewer production build passed; git diff --check passed. Build
 reports the existing large JavaScript chunk warning. The independent read-only review found a real M05 import overwrite path; it was
 corrected, and the final pass found no remaining blocker in the reviewed scope.
 
@@ -33,55 +32,60 @@ with trusted TLS, operator fullscreen check, and the bundle-size warning. The
 operator's mask cross-origin test does not close the separate T12a calibration
 persistence check.
 
-T13a, T13b and T13b.1 are complete and operator accepted. T13c has not started.
-The parent T13 roadmap still includes timeline/source work and has no detailed
-T13c exit criteria. T14 also depends on T11, which remains partial; T15 depends
-on completion of T13. No later implementation increment is eligible until a
-separate roadmap decision defines the remaining T13 scope.
+T13a, T13b and T13b.1 are complete and operator accepted; do not reopen them.
+The operator defined T13c (surface projection), T13d (timeline/card selection),
+T13e (source provenance/event links), residual T11 closure from existing model
+evidence, T15 (controlled Me.Mo.Ri.A integration) and T14 (WebAR after T13e).
+The authoritative roadmap records dependencies and exit criteria.
+
+The operator approved the independent architecture recommendation and resumed
+T13c with GPU projection integrated into cloned Three.js materials. The repeated
+raycast terrain mesh and its tests have been removed; viewer selection and
+hotspot raycasts remain. Crop, mask alpha, UV orientation, canonical-M05
+immutability and material restore/reuse have automated coverage. Viewer tests
+pass 32/32 and the production build passes. On 27/12/2026 the operator completed
+the visual check with the real local model/card and reported “tutto a posto”; the
+projection did not block the browser. T13c is operator-accepted for visual
+behavior. A later code review confirmed the zenithal 2D overlay regression: the projection branch had changed its plane height, depth test and draw order. These settings were restored to V08f behavior; automated tests cover the material/order and calibration-plane height, and an A/B on the real local M05 map/model showed the card visible in both baseline and candidate at the same zenithal view. This is a targeted regression correction, not a new operator acceptance. Viewer tests and build were rerun after it.
+
+The independent architect's revised decision, explicitly approved by the operator on 27/12/2026, is GO for repository integration of functionally accepted T13c after final repository checks, and NO-GO for public release until advanced certification passes. Acquired desktop evidence: five-run load medians baseline/candidate 1.72/1.34 s (PASS, ≤+5%); FPS 54.7/51.5 (94.1%, PASS, ≥90%); triangles 2,000,151 and draw calls 11 unchanged; texture counters stable across 20 toggles. The real-model zenithal overlay regression was corrected to V08f parameters and verified by focused tests and baseline/candidate A/B; no additional operator check is required. M05 V03e is preserved, M06 remains unapproved, and Editor/Visitor gates remain intact. Viewer tests pass 32/32, build and `git diff --check` pass. No dependencies or persistent setup changes were made.
+
+Frame-time p95, exact first and subsequent activation latency, attribution of historical page-wide long tasks (127/142 ms), GPU memory bytes and physical-mobile performance remain UNVERIFIED; the prior DevTools attempt was invalid and is not treated as a viewer failure. These are mandatory before public release under the new T13f release-certification increment, not blockers for T13d, T13e or T15. T13d remains defined and has not started. T13e remains dependent on T13d; T15 remains dependent on T13e and provenance/editorial approval. No public deployment is authorized.
 
 ## T12a — baseline funzionale V08f
 
-Il package locale ora serve in development e preview gli asset privati esistenti
-senza copiarli nel repository. Test e build passano; i controlli HTTP hanno
-confermato GLB, Basis JS/WASM, mappa, legenda, foto e catalogo reale. Il browser
-ha renderizzato il modello con 2.000.151 triangoli e 11 texture e ha mostrato
-12 punti in Editor. Visitatore resta filtrato perché i record della fonte sono
-non revisionati. UUID, coordinate, chiave localStorage e chiave calibrazione
-sono conservati; il caricamento locale unisce i dati salvati senza sostituirli.
+Il viewer carica localmente gli asset senza copiarli nel repository. Test e
+build passano; il browser ha renderizzato il modello con 2.000.151 triangoli
+e 11 texture e ha mostrato 12 punti in Editor. Visitatore resta filtrato perché
+i record della fonte non sono revisionati. Il caricamento locale unisce i dati
+salvati senza sostituire i riferimenti canonici; la persistenza resta separata
+per origin.
 
-T12a è accettato dall’operatore. Restano da verificare un `npm ci` pulito dopo
-il ripristino del TLS npm fidato, fullscreen nel browser dell’operatore e la
-persistenza della calibrazione tra origin differenti. Per development e
-preview impostare localmente `CDM_PLASTICO_PRIVATE_ROOT` e avviare `npm run dev`
-e `npm run preview` in `plastico-viewer/`. Il prossimo work package funzionale
-è il collaudo visuale operatore e l’accettazione T13a + T13b; T13c resta
-bloccato fino a tale accettazione.
+T12a è accettato dall’operatore. Restano da verificare installazione pulita
+con TLS fidato, fullscreen e persistenza della calibrazione tra origin.
+T13c è funzionalmente accettato e il candidato è autorizzato all’integrazione
+dopo i check repository. I gate avanzati sono obbligatori prima del rilascio
+pubblico tramite T13f, non prerequisiti per T13d, T13e o T15. T13d non è avviato.
 
 ## Colori del marchio e del footer
 
 La modifica richiesta usa il rosso della palette `#8B302C` per titolo,
-sottotitolo e sfondo del footer. La copia XAMPP è distinta dal checkout Git.
-Nella Home il footer usa `legal-footer`; la regola per `cdm-footer`
-da sola non lo raggiunge. Il CSS locale include entrambi i selettori.
+sottotitolo e sfondo del footer. La copia di prova è separata dal checkout Git.
+Il CSS locale include i selettori necessari per i footer interessati.
 
-Per il rilascio del CSS confrontare il sorgente corrente, verificare un backup
-per file e controllare l’hash dopo la sostituzione. Manifest, esito e audit
-operativi restano nel registro privato. La verifica visiva richiede una
-sessione staging autorizzata.
-
-Per riprendere gli accessi FTP usare la custodia indicizzata nel registro
-privato. I vecchi helper possono puntare a una configurazione storica.
-Il consenso al trasporto in chiaro va circoscritto al rilascio autorizzato.
+Per il rilascio del CSS confrontare il sorgente corrente, verificare la
+possibilità di ripristino e controllare l’esito. Ogni verifica visiva richiede
+una sessione autorizzata. Le prove precedenti valgono soltanto per il perimetro
+esaminato; eventuali metodi di trasporto richiedono approvazione specifica.
 
 ## T04 — lettura paginata dell’inventario media
 
-Il servizio locale `WordPressMediaInventory` verifica identità e capability,
-legge le pagine REST in ordine di ID e controlla totali e metadati prima di
-restituire lo snapshot al pianificatore. Rifiuta scritture, pagine incomplete,
-duplicati e variazioni dei totali. La prova usa solo HTTP simulato.
-La completezza riguarda gli allegati visibili all’account e non attesta i byte.
-Restano aperti la verifica del backend reale, la custodia del ledger e i gate
-per gli accessi e le scritture live. Nessuna operazione live eseguita.
+Il servizio legge le pagine REST in ordine e controlla totali e metadati prima di
+restituire uno snapshot. Rifiuta risultati incompleti, duplicati e variazioni
+dei totali. La prova usa HTTP simulato. La completezza riguarda soltanto i
+record disponibili al test e non attesta i byte effettivi. Restano aperti la
+verifica del backend e i gate per eventuali scritture. Nessuna operazione
+remota eseguita.
 
 ## T07 — autorizzazione della creazione bozza
 
@@ -96,74 +100,34 @@ scrittura e l’isolamento dei dati passati all’autorizzatore. `git diff --che
 è riuscito. Nessuna operazione live eseguita. Restano aperti i gate operativi
 T07 descritti sotto, inclusi i consensi separati per bozza e pubblicazione.
 
-## Sintesi tecnica T07 — rilascio e DriveHub
+## Sintesi tecnica T07 — rilascio media
 
-Il renderer di promozione supporta mapping DriveHub espliciti nel manifest.
-L’inventario di destinazione deve concordare su ID, hash del file, stato attivo
-e riferimenti alle prove di accesso e recupero. Diritti e provenienza sono
-vincolati al manifest approvato. Gli shortcode semplici vengono riscritti con
-gli ID di destinazione. Sintassi non supportata, mapping mancanti o inutilizzati
-e riferimenti discordanti bloccano il piano.
+Il renderer di promozione supporta mapping espliciti nel manifest. Il controllo
+confronta identità, stato, diritti e provenienza con il piano approvato. I
+riferimenti mancanti o discordanti bloccano la preparazione.
 
 Il pacchetto congelato comprende piano, contenuto e inventario. Il controllo
-richiede un hash atteso conservato separatamente e rivalida le osservazioni
-correnti con tipi rigorosi per gli ID. Il controllo dei riferimenti staging
-negli attributi Gutenberg gestisce anche prefissi URL maiuscoli. Un genitore
-previsto dal manifest deve essere presente nella verifica della bozza.
+confronta il digest atteso, conservato separatamente, e rivalida le osservazioni
+correnti e i riferimenti dichiarati nel contenuto. Un genitore previsto dal
+manifest deve essere presente nella verifica della bozza.
 Vedi [pacchetto congelato](release-freeze.md).
 
 La suite Python locale ha superato 224 test, inclusa la simulazione di
-promozione e pubblicazione con risposte perse. Il controllo delle evidenze
-fornite non autentica i revisori, non misura i byte remoti e non autorizza
-scritture. Per gli esiti staging e le revisioni effettive consultare il registro
-privato dell’operatore. Non ripetere sostituzioni già riconciliate.
-
-Prima di un rilascio restano necessari riscontri aggiornati su identità,
-diritti, accesso e recuperabilità, trasporto condizionale verificato, audit
-durevole e consensi distinti per creazione della bozza e pubblicazione.
-Il prossimo passo operativo è verificare questi gate nel perimetro autorizzato.
+promozione e pubblicazione con risposte perse. I test sintetici non attestano
+identità, diritti o autorizzazione di scritture remote. Prima di un rilascio
+restano necessari trasporto verificato, recuperabilità e consensi distinti.
 
 ## Revisione visuale e strategia media
 
-L’operatore ha confermato link, grafica e testi delle quattro proposte.
-Ha dichiarato utilizzabili dall’associazione le immagini provenienti dal
-vecchio sito. La dichiarazione riguarda le immagini esaminate e non attesta
-i diritti del PDF. Le revisioni approvate sono state rilette e associate
-privatamente agli snapshot. Il mapping storico divergente resta conservato.
-
-Il backup cifrato dei contenuti e dei file staging nel perimetro è stato
-riletto con verifica SHA-256. Il PDF esterno è escluso dal backup binario.
-L’operatore ha caricato le copie delle immagini in una nuova cartella DriveHub.
-Nomi e dimensioni corrispondono alle copie locali. Nei permessi consultati
-non risultano accessi pubblici. L’identità SHA-256 dei byte su Drive resta
-da verificare. Il mapping privato associa le immagini ai punti d’uso.
-
-La prova DriveHub sulla Home privata è stata verificata dall’operatore su
-desktop e telefono. Le fotografie sono visibili; il logo era già corretto.
-La resa delle copie usa un adattamento circoscritto per evitare la barra
-della galleria. La conferma visiva riguarda la prova effettuata.
-
-Le quattro pagine editoriali staging sono state poi confermate dall’operatore.
-Il confronto REST aveva rilevato revisioni diverse dalla precedente base.
-Dopo la conferma sono stati rimossi i blocchi di lavorazione dalla pagina
-Associazione, conservando lo stato privato. La rilettura ha verificato la
-correzione e l’invarianza delle altre tre pagine. La nuova base è registrata
-privatamente insieme al backup recuperabile e all’audit cifrato.
-
-Per lo stato delle sostituzioni media consultare l’ultima riconciliazione nel
-registro privato. Confrontare il candidato con il contenuto corrente prima di
-qualsiasi scrittura per evitare sostituzioni duplicate. Rimozione degli
-originali e pubblicazione richiedono decisioni separate. Il risparmio netto
-hosting resta da misurare su un perimetro comparabile, includendo cache e anteprime.
-Il collaudo FTP storico copre due directory e non misura il delta netto totale.
-Conservare mapping, hash e journal nel registro privato.
-
-Il controllo locale delle note usa blocchi espliciti e hash della revisione.
-Il flusso REST ha salvato il backup prima della scrittura e verificato il
-contenuto riletto. La rimozione ha incluso i dati provvisori del blocco RUNTS,
-che richiedono verifica prima di un eventuale reinserimento pubblico.
-La suite Python della sessione ha superato 194 test. Il controllo REST non
-certifica l’assenza di modifiche concorrenti future.
+L’operatore ha confermato la revisione visuale delle proposte esaminate. La
+conferma sui diritti riguarda soltanto i materiali esaminati e non attesta i
+diritti del PDF. Una prova media circoscritta ha avuto esito visivo positivo su
+desktop e telefono; identità dei byte e risparmio netto restano da verificare.
+La revisione successiva ha confermato le correzioni entro il perimetro esaminato.
+L’approvazione non si estende ad altri materiali o revisioni, alla rimozione
+degli originali o alla pubblicazione. La suite Python della sessione ha
+superato 194 test. Il controllo REST non certifica l’assenza di modifiche
+concorrenti future.
 
 ## Cinque incrementi offline T07–T09
 
@@ -179,8 +143,8 @@ la raccolta di misure reali T09. Questi incrementi non hanno richiesto
 operazioni live.
 
 La suite Python completa è stata rieseguita durante il collaudo media con
-182 test superati. Il collaudo staging della copia privata resta distinto
-dai test offline.
+182 test superati. Il collaudo della copia di prova resta distinto dai test
+offline.
 
 ## T07 — collaudo congiunto offline
 
@@ -193,30 +157,25 @@ Restano aperti verifica del trasporto sul target, backup recuperabile, audit
 privato durevole, revisione e consensi distinti per promozione e pubblicazione.
 Nessuna operazione live è stata eseguita.
 
-## Verifiche della sessione — ambiente locale e lettura staging
+## Verifiche della sessione — ambiente locale e prove precedenti
 
-- Il controllo staging autorizzato in sola lettura ha verificato identità HTTPS,
-  autenticazione REST e capability `edit_pages`. Non ha letto pagine né
-  verificato permessi di pubblicazione, isolamento SQL o scritture.
-- WordPress locale 7.2, PHP 8.3, WP-CLI, Python 3.13 e Node 22 sono stati
-  verificati. Il database e gli URL locali risultavano loopback. Il routing
-  REST locale ha risposto correttamente nel processo WP-CLI.
-- Il test DriveHub locale autorizzato ha completato backup privato,
-  attivazione temporanea, verifiche e ripristino. Il plugin è stato
-  riconfermato inattivo. Il backup resta in custodia privata.
-- Il test Gutenberg ora gestisce le impronte note degli errori CSS di jsdom.
-  La verifica riguarda serializzazione e struttura. La resa visiva resta
+- Le verifiche circoscritte hanno controllato identità e lettura; non attestano
+  permessi di pubblicazione, isolamento SQL o capacità di scrittura.
+- Gli strumenti locali e il routing REST sono stati verificati nel perimetro
+  di sviluppo; questi riscontri non certificano un ambiente remoto.
+- La prova locale del backend media è stata completata e ripristinata. Il
+  risultato non autorizza adozione o pubblicazione.
+- Il test Gutenberg verifica serializzazione e struttura; la resa visiva resta
   da controllare separatamente.
-- Suite Python principale con 175 test superati. Test degli strumenti con
-  41 superati e uno saltato. Contratti PHP/TT3, DriveHub simulato,
-  JavaScript e controlli PowerShell simulati superati.
+- Suite Python principale: 175 test superati. Test degli strumenti: 41
+  superati e uno saltato. Contratti PHP/TT3, parser, JavaScript e controlli
+  simulati superati.
 
 Vedi [serializzazione Gutenberg](serializzazione-gutenberg.md) e
-[verifiche DriveHub](drivehub-rest-offline.md). Restano aperti il collaudo
-visivo su dispositivi reali e i test di scrittura sul target autorizzato.
-La pubblicazione condizionale T07 richiede ancora un trasporto verificato,
-backup recuperabile e consenso circoscritto. Nessuna scrittura staging o
-produzione è stata eseguita nella sessione.
+[verifiche media](architecture.md). Restano aperti il collaudo
+visivo su dispositivi reali e i test di scrittura. La pubblicazione
+condizionale T07 richiede ancora trasporto verificato, ripristinabilità e
+consenso circoscritto. Nessuna pubblicazione è stata eseguita.
 
 ## T07 — pubblicazione revisionata in simulazione
 
@@ -257,16 +216,11 @@ la bozza e l’inventario dopo l’operazione. Gli esiti incerti richiedono
 riconciliazione esplicita. Il manifest può indicare l’immagine in evidenza
 tramite l’identità del media, verificata anche sulla bozza.
 
-162 test Python superati su fixture. Restano da verificare custodia e
-serializzazione operative del journal, autenticità delle approvazioni e
-completezza degli inventari. Nessun trasporto live collegato o eseguito.
-Il collaudo operativo T07 richiede i prerequisiti e i consensi previsti.
+162 test Python superati su fixture. Restano da verificare persistenza, autenticità delle approvazioni e completezza degli inventari. Nessun trasporto live collegato o eseguito. T07 richiede i prerequisiti e i consensi previsti.
 
 Per la procedura concordata e le lacune di implementazione consultare
 [Flusso editoriale tra gli ambienti](flusso-editoriale-ambienti.md).
-Le identità, le revisioni effettive e le ricevute di allineamento restano
-nel registro privato. Prima di ulteriori scritture verificare la baseline
-e ottenere il consenso per il target interessato.
+Prima di ulteriori scritture verificare la baseline e ottenere consenso per il perimetro interessato.
 
 ## Ripresa T07
 
@@ -291,19 +245,35 @@ T11 e T12 seguono la pista 3D separata e differita.
 
 Suite Python con 152 test superati e confronto sintetico eseguito. Nessuna misura editoriale reale, promozione o pubblicazione. Il pilota T08 resta subordinato a T07 e alla revisione umana.
 
-## Ripresa DriveHub
+## Ripresa media
 
-Tre incrementi locali successivi
+Tre incrementi locali successivi:
 
 - T05 limita la lettura del piano media e rifiuta chiavi JSON duplicate.
-- T06 gestisce i link di navigazione con destinazioni ambigue usando il fallback alla home. Il candidato child già preparato per staging richiede riconciliazione prima di un eventuale rilascio.
-- T07 rileva anche i riferimenti staging relativi alla radice quando staging è in una sottocartella.
+- T06 gestisce i link di navigazione con destinazioni ambigue usando il fallback
+  alla home; un candidato di template richiede riconciliazione prima del rilascio.
+- T07 riconosce riferimenti relativi alla radice anche in installazioni con
+  percorsi annidati.
 
-Verificati 148 test Python, parser e contratti editoriali PHP, regressione TT3 con 18 casi negativi e diff check. Nessuna operazione live. T04–T07 restano parziali, con revisione visuale, mapping e consensi operativi ancora da verificare.
+Verificati 148 test Python, parser e contratti editoriali PHP, regressione TT3
+con 18 casi negativi e diff check. Nessuna operazione live. T04–T07 restano
+parziali, con revisione visuale, mapping e consensi ancora da verificare.
 
-Incremento locale T05 — l’anteprima distingue immagini e PDF tramite MIME. I PDF riusabili diventano collegamenti, le immagini mantengono i blocchi Gutenberg. I test sintetici non attestano un’integrazione dei moduli DriveHub con gli allegati WordPress. Restano da definire il mapping e la verifica dei diritti per l’uso operativo.
+L’anteprima locale distingue immagini e PDF tramite MIME: i PDF riusabili
+diventano collegamenti, le immagini mantengono i blocchi Gutenberg. I test
+sintetici non attestano l’integrazione del backend media con gli allegati
+WordPress; mapping e verifica dei diritti restano da definire. La revisione
+visuale ha confermato immagini e video nel visualizzatore;
+la miniatura video resta grigia e rinviata. T05 può proseguire offline sui media
+idonei; per T06 e T07 restano validi i prerequisiti e i consensi distinti.
 
-L’operatore conferma la foto visibile e il video nel lightbox. La miniatura video resta grigia e viene rinviata. Proseguire con i flussi verificati di foto e PDF nel perimetro T04, mantenendo aperti i criteri residui. T05 può proseguire offline sui media idonei. Per T06 e T07 restano validi i prerequisiti e i consensi distinti della roadmap.
+La verifica visiva di immagini e documenti ha avuto esito positivo nel
+perimetro esaminato; una funzione video resta incompleta. Le prove non
+certificano integrazione, diritti o prestazioni del backend. T04–T07 restano
+parziali, con revisione umana e criteri di adozione ancora da completare.
+
+Suite Python con 148 test superati, parser e contratti PHP, regressione TT3 con
+18 casi negativi e diff check. Nessuna pubblicazione è stata eseguita.
 
 ## Sintesi della sessione — 19/12/2026
 
@@ -323,22 +293,23 @@ Ultima suite locale Python su fixture: 138 test superati. Il contratto PHP del b
 
 ### Prossimo passo
 
-Verificare il perimetro necessario per i gate T02a e T04/T05, inclusi custodia e recuperabilità di audit/mapping, prima di proporre scritture circoscritte autorizzate. Per T06 riusare le demo e le evidenze private esistenti, completando la revisione visuale/editoriale e le prove pertinenti. Non ripetere accessi già verificati. T07 resta in attesa dei prerequisiti. Per ogni operazione live serve consenso specifico.
+Verificare i gate T02a e T04/T05 e la recuperabilità delle evidenze prima di
+eventuali scritture autorizzate. Per T06 completare revisione visuale/editoriale
+e prove pertinenti. T07 resta in attesa dei prerequisiti; ogni operazione live
+richiede consenso specifico.
 
 ## Gate operativi — verifica aggiornata
 
-- T02a: verifica GitHub in sola lettura completata. Ruleset attivo, check obbligatorio e strict, nessun bypass rilevato. Entrambi gli ambienti limitati a main, bypass amministrativo disabilitato. Production richiede un revisore e consente la self-review prevista dalla decisione operativa.
-- Il probe senza deploy è riuscito per staging. Il run production è stato avviato e risulta ancora pending, senza job o approvazioni pendenti esposti dall’API all’ultima lettura. Non è stato approvato dall’agente. Verificare l’esito dalla sessione dell’operatore.
-- Nessun segreto risulta configurato negli ambienti o nel repository. Metodo di deploy, custodia separata delle credenziali e backend operativo di audit/mapping restano da definire e verificare. Nessun deploy eseguito.
-- T01b: la documentazione e le sessioni precedenti confermano l’accesso REST e il vincolo del database condiviso. Le evidenze reperite lasciano aperti routing effettivo e privilegi SQL. Non è stato reperito un rapporto successivo che attesti la chiusura. Nessuna nuova query SQL eseguita. Per la normale editoria REST non ripetere i grant a ogni modifica.
-
-Il gate complessivo resta aperto. Per le operazioni che dipendono dall’isolamento occorre l’evidenza privata pertinente. Le scritture richiedono i controlli circoscritti e il consenso già previsti.
+T02a documenta i controlli CI e i gate di rilascio; il metodo di deployment
+resta da verificare. T01b lascia aperti i controlli di isolamento SQL. Il gate
+complessivo resta aperto. Ogni scrittura richiede verifica del target e
+consenso circoscritto.
 
 ## Collaudo T03a della pagina autorizzata
 
-La lettura HTTPS della sola pagina principale di prova staging è riuscita con Python 3.13 nel contesto autorizzato esterno alla sandbox. Il mapping privato è stato confrontato con il target indipendente e la fonte attesa. Identità, account, capability `edit_pages` e contenuto raw della pagina sono stati verificati. Il comando restituisce solo esiti redatti.
-
-Non sono state elencate altre pagine né effettuate scritture editoriali. Il controllo non certifica rendering, isolamento SQL o permessi di pubblicazione. Restano aperti i gate T02a e T01b pertinenti alle operazioni successive.
+T03a ha verificato la lettura circoscritta con controllo di identità. La prova
+non certifica rendering, isolamento SQL o permessi di pubblicazione. Restano
+aperti i gate T02a e T01b pertinenti alle operazioni successive.
 
 ## Ultimo ciclo locale T05–T07
 
@@ -350,104 +321,99 @@ Non sono state elencate altre pagine né effettuate scritture editoriali. Il con
 
 ## Ciclo locale precedente
 
-1. T03a — aggiunto `staging-page-check` per una sola pagina identificata, con target indipendente e consenso live esplicito. Test su HTTP simulato. La lettura live resta da autorizzare.
+1. T03a — test locali per letture circoscritte e controllo d’identità. Le verifiche remote restano soggette ai gate applicabili.
 2. T02a — rafforzati i test statici del probe per destinazioni, concorrenza e assenza di deployment. Nessuna run GitHub avviata. Gate remoti e metodo di deploy restano da verificare.
 3. T04 — la riconciliazione rifiuta anche un URL cambiato per un allegato riusato. Test su snapshot sintetici. Nessun upload eseguito.
 
 I tre interventi sono preparazioni locali. Restano aperti i criteri operativi dei rispettivi pacchetti.
 
-## Ripresa del controllo staging
+## Ripresa delle verifiche precedenti
 
-Il riferimento locale è risolvibile tramite `CDM_SESSION_INDEX` nel processo. Verificarne l’esistenza senza esporre il percorso. La CLI lo usa come alternativa a `--session-index`. Il target richiede ancora verifica indipendente tramite il vincolo dell’helper privato. Vedi il [playbook CLI](../.codex/playbooks/cli-editoriale.md).
-
-Il controllo autorizzato `staging-check` è riuscito con Python 3.13 nel contesto esterno alla sandbox. Nella sandbox il processo Python ha restituito I/O codice 13 durante la richiesta iniziale; PowerShell ha verificato sito e account anche nel contesto iniziale. Il controllo Python esterno ha verificato sito, account e `edit_pages`. Nessuna pagina letta o scritta. Resta distinto il collaudo T03a della lettura di una pagina autorizzata.
+Le verifiche precedenti hanno controllato identità e lettura in un perimetro
+circoscritto. Restano separati i gate di isolamento, rendering e autorizzazione
+delle scritture. Vedi il [playbook CLI](../.codex/playbooks/cli-editoriale.md).
 
 ## Ripresa corrente — 19/12/2026
 
-La roadmap resta autorevole. Il checkout Git contiene modifiche locali e file non tracciati da preservare. Verificare la root con `git rev-parse --show-toplevel` e lo stato con `git status --short --branch`. Il checkout e l’installazione WordPress XAMPP sono distinti. Non usare la root Git come `wp --path`.
+La roadmap resta autorevole. Il checkout e l’installazione WordPress sono
+ambienti distinti. I risultati storici valgono solo per il perimetro verificato.
 
 | Area | Stato utile alla ripresa |
 |---|---|
-| REST | Il controllo PowerShell ha verificato sito e account. L’indice anonimo può rispondere `401 rest_not_logged_in`. La password applicazione custodita è stata importata localmente. Non ripetere creazione, rotazione o login senza una lacuna concreta. |
-| CLI | `staging-check` verifica sito, account e `edit_pages` con GET. Il collaudo live dell’identità è riuscito nel contesto autorizzato esterno alla sandbox. `doctor` e `pages list/get` restano su fixture. |
-| T02a | Configurazione GitHub verificata, probe staging riuscito e production pending all’ultima lettura. Metodo di deploy e custodia restano aperti. |
-| T04/T05 | Ledger media vincolato al target e journal bozze con intenti e riconciliazione locali. Backend operativo, custodia, diritti e autorizzazioni di scrittura restano aperti. Nessuna scrittura staging eseguita in questa sessione. |
+| REST/CLI | Verificate identità del sito e lettura circoscritta di una pagina. Le prove sintetiche restano distinte dalle verifiche live. |
+| T02a | I controlli CI sono documentati; metodo di rilascio e verifiche dei gate restano separati. |
+| T04/T05 | Flussi locali di pianificazione e riconciliazione disponibili; persistenza, diritti e autorizzazioni di scrittura restano gate distinti. |
 | T06–T11 | Preparazioni locali per template, rilascio, pilota, misure, MCP e GLB. Restano revisione visuale/editoriale, promozione/pubblicazione, misure reali, interoperabilità MCP e modello verificato. T10 è opzionale e T11 segue un percorso separato. |
 
 ### Prossimo passo
 
-1. Riusare il controllo di identità e della pagina di prova già riuscito. Per eventuali nuove verifiche autorizzate seguire la [diagnosi del contesto Python](../.codex/playbooks/cli-editoriale.md#diagnosi-del-diniego-io-python-su-windows). Ogni altra pagina richiede un perimetro separato.
-2. Verificare dalla sessione operatore l’esito del probe production. Restano da validare metodo di deployment e custodia dei segreti. Il probe non esegue deploy. T01b e isolamento SQL conservano evidenze e limiti distinti.
-3. Prima di scritture T04/T05 verificare backup recuperabile, mapping/audit persistenti, target e conflitti. Le scritture richiedono consenso circoscritto. Promozione e pubblicazione restano autorizzazioni distinte.
+1. Riusare le verifiche di identità e lettura nel perimetro già autorizzato. Ogni ulteriore target richiede una verifica circoscritta.
+2. T01b e isolamento mantengono evidenze e limiti distinti; il probe CI non equivale a un rilascio.
+3. Prima di scritture T04/T05 verificare recuperabilità, mapping, target e conflitti. Le scritture richiedono consenso circoscritto; promozione e pubblicazione restano autorizzazioni distinte.
 
-Per REST usare il [playbook](../.codex/playbooks/wordpress-rest-sola-lettura.md). Per le prove locali usare HTTP simulato. Il registro privato indicizzato contiene credenziale, target e riferimenti operativi. Non copiarne percorsi, account, URL, ID, hash o contenuti in Git. Consultare solo le voci pertinenti e riusare i risultati ancora validi.
+Per REST usare il [playbook](../.codex/playbooks/wordpress-rest-sola-lettura.md). Per le prove locali usare HTTP simulato. Non includere nel repository dati di accesso, identificatori o risultati riferiti a singoli target.
 
 ### Verifiche del ciclo storico
 
-117 test Python superati con Python 3.11 e 3.13, 4 controlli PowerShell simulati e `git diff --check` riuscito. L’importazione DPAPI è stata verificata senza esporre il segreto. Nessun nuovo accesso live Python, deploy o modifica WordPress. I risultati storici sotto sono conservati come contesto.
-
-## Contesto delle sessioni precedenti
-
-Aggiornato al 16/12/2026 - baseline Git `71a7644`; stato codice e gate redatti. La [roadmap](roadmap.md) resta il piano autorevole; lo stato distingue codice integrato, risultati verificati e controlli ancora aperti.
+117 test Python superati con Python 3.11 e 3.13, 4 controlli PowerShell simulati e `git diff --check` riuscito. Nessun deploy o modifica WordPress. I risultati storici sotto sono conservati come contesto.
 
 ### Stato riportato nelle sessioni precedenti
 
-- Il controllo PowerShell di identità REST può usare l’indice autenticato quando la discovery anonima restituisce `401 rest_not_logged_in`. La procedura e il troubleshooting sono nel [playbook REST](../.codex/playbooks/wordpress-rest-sola-lettura.md). Il controllo verifica sito e account, senza chiudere T03a Python o i gate di capability e isolamento.
-
-- T03 integrato; T03a candidato HTTPS GET con fallback `?rest_route=`, non comando CLI live. Gate identità/isolamento/custodia/consenso aperti.
-- T04/T05: la CLI locale supporta `media check`, `media plan --dry-run`, anteprima e draft dry-run; il bridge WP-CLI è verificato su bozza sintetica. L'adattatore WP REST HTTPS introdotto in questo incremento non è collegato alla CLI; 19 test mirati coprono trasporto, apply e plan/reconciliation con HTTP simulato. Nessun upload/apply live. Restano backend e metadati per la riconciliazione, custodia del ledger, diritti e gate operativi. DriveHub trial parziale (routing server, audio/seek, accesso/revoca, cache/banda, editing, diritti). [Criteri](roadmap.md#t04--prova-di-fattibilità-google-drive).
-- Avanzamento T04/T05 (13/12): il flusso CLI end-to-end passa su fixture sintetiche. `media reconcile` marca creazioni persistite come recuperate, elenca elementi mancanti e fallisce su drift o riuso scomparso. WP-CLI locale ha verificato una nuova bozza e il suo aggiornamento senza duplicazione, con mapping, fingerprint e due audit persistiti; il piano successivo non applicato risulta `unchanged`. Nessun accesso o write staging/produzione; dettagli identificativi e snapshot restano locali.
-- Verifiche offline 15/12: 78 test Python superati per CLI, media, bozze, anteprima e staging simulato. Contratto TT3 PHP, parser locale e lint superati. Il test JavaScript Gutenberg non è stato rieseguito perché manca la copia locale di jsdom 29.1.1 richiesta dal playbook. Resta valido l'esito storico documentato, senza attestare una nuova verifica.
-- T06: sei template in Git 1.1.0; trial staging 1.1.1 D41/D42, parità non dimostrata. Revisione visuale post-trasferimento, demo ed editing aperti; non ricreare proposte già esistenti. Home/Associazione/approfondimenti privati: ultima revisione, accessi validatori, orari/periodo, fonti e diritti pendenti. [Evidenze](assessment.md#revisione-privata-di-home-e-associazione).
-- Decisione D69: niente upgrade del controllo accessi staging; i revisori accedono con i propri account e consultano manualmente una pagina alla volta dalla console WordPress. Modalità accettata. La diagnosi dei preview frontend resta nel registro privato e non blocca questo flusso. [Dettagli e limiti](environments.md).
-- Operazioni editoriali ordinarie: usare le API REST dello staging documentato con controlli mirati al record, backup, confronto e audit; non richiedere connessioni DB dirette o nuove verifiche dei grants per ogni modifica. Il controllo SQL resta separato per le operazioni che dipendono dall’isolamento. Dati e risultati operativi restano nel registro privato. [Procedura e decisione](environments.md).
-- T01/T01a/T01b/T03a restano parziali e richiedono le prove pertinenti prima di integrazione live. La base CI T02a e integrata; metodo di deployment, gestione separata dei segreti e verifica dei gate restano controlli distinti. T07/T08/T09 sono aperti; T10-T15 non bloccanti.
+- T03 è integrato; T03a resta un candidato HTTPS GET con fallback REST e non è
+  un comando CLI live. I gate di identità, isolamento e consenso restano aperti.
+- T04/T05: la CLI locale supporta controllo, piano, anteprima e dry-run delle
+  bozze. L’adattatore WP REST HTTPS non è collegato alla CLI; 19 test mirati
+  coprono trasporto, apply e riconciliazione con HTTP simulato. Nessun upload
+  live; backend, metadati, persistenza, diritti e gate operativi restano aperti.
+- Verifiche offline del 15/12: 78 test Python superati per CLI, media, bozze,
+  anteprima e ambienti simulati. Contratto PHP TT3, parser locale e lint superati.
+  Il test JavaScript Gutenberg non è stato rieseguito perché manca la copia
+  locale di jsdom 29.1.1 richiesta dal playbook; resta valido solo l’esito
+  storico già documentato.
+- T06: sei template sono disponibili nella baseline Git 1.1.0; il candidato
+  1.1.1 non dimostra parità. Revisione visuale, demo ed editing restano aperti.
+- Decisione D69: la revisione resta protetta e distinta dalla pubblicazione.
+  L’accettazione del metodo non autorizza modifiche o pubblicazione.
+- Le modifiche editoriali ordinarie richiedono confronto circoscritto, backup
+  recuperabile e rilettura; l’isolamento SQL resta una verifica distinta.
+- T01/T01a/T01b/T03a restano parziali e richiedono le prove pertinenti prima
+  dell’integrazione live. T02a è integrato; metodo di deployment e gate restano
+  distinti. T07/T08/T09 sono aperti; T10–T15 non bloccano il percorso MVP.
 
 ### Work package precedenti
 
 Avanzamento locale T09/T10/T11. Aggiunti confronto delle durate editoriali, adattatore MCP stdio per anteprime locali e controllo preliminare GLB con riferimenti di revisione. [Istruzioni e limiti](optional-tracks.md). Restano da raccogliere misure editoriali reali, verificare l’interoperabilità MCP e acquisire un modello con scala, diritti e prestazioni verificati. T10 è facoltativo e T11 rimane separato dal percorso editoriale.
 
-Avanzamento locale T06/T07/T08. Il child aggiunge gestione del testo lungo e del focus in colori forzati. La riscrittura T07 limita la sostituzione ai collegamenti degli elementi `a`. Il controllo offline T08 verifica i riferimenti di revisione legati al manifest, senza attestare l’approvazione umana. [Procedura pilota](pilot-readiness.md). Il collaudo visuale staging, la promozione e la pubblicazione restano aperti.
+Avanzamento locale T06/T07/T08. I test sintetici coprono i collegamenti dichiarati e i riferimenti di revisione. Le verifiche visuali, la revisione umana e l’eventuale pubblicazione restano distinte.
 
-Avanzamento locale T03a/T04/T05. Il candidato staging e l’adattatore media gestiscono l’indice REST protetto con controllo di identità e capability. La riconciliazione bozze rifiuta proposte malformate anche con digest coerente. Suite Python e diagnostica PowerShell superate su fixture. Le prove live del candidato e degli upload restano aperte. Il prossimo controllo utile è T03a sul perimetro autorizzato, dopo verifica delle evidenze T01b pertinenti. T04/T05 live richiedono approvazione circoscritta e audit recuperabile.
+Avanzamento locale T03a/T04/T05. I test sintetici coprono letture circoscritte, riconciliazione e rifiuto di proposte malformate. Le prove remote restano aperte. T04/T05 richiedono verifica di persistenza, diritti e autorizzazione.
 
 Il quadro T04 precedente rimane valido per i gate operativi.
 
-**T04 - trasporto offline verificato e gate operativi aperti.** L'adattatore WP REST HTTPS verifica l'identità del sito, l'account e la capability `upload_files`, quindi invia multipart senza seguire redirect. I test HTTP simulati coprono successo, mismatch identità/capability, redirect, URL risposta non coerenti e metadati rifiutati prima della rete. Nessun upload live. Restano da verificare backend e metadati per la riconciliazione, custodia effettiva del ledger, diritti e gate T01/T01a/T01b/T02a/T03a.
+**T04 - trasporto offline verificato e gate separati aperti.** L’adattatore è coperto da test HTTP simulati per successi ed errori. Nessun upload remoto. Restano da verificare backend, diritti e i gate T01/T01a/T01b/T02a/T03a.
 
-Prossimo passo gate: riusare evidenze già archiviate e colmare i controlli T01/T01a/T01b/T03a e i gate T02a pertinenti prima delle scritture staging. Il metodo di deployment e la custodia dei segreti restano da validare. Revisione staging, promozione a bozza e pubblicazione production mantengono autorizzazioni distinte.
+Prossimo passo gate: colmare le verifiche T01/T01a/T01b/T03a e T02a pertinenti prima di ogni scrittura. Revisione, promozione a bozza e pubblicazione mantengono autorizzazioni distinte.
 
 ### Fonti e custodia
 
-I dettagli operativi e le evidenze sensibili restano nel registro privato; questo documento riporta solo stato redatto e criteri generali.
-
-Nel registro privato `session-index.json`, fuori checkout/webroot, riusare i riferimenti per il proprio perimetro:
-
-| Voce | Uso e autorità |
-|---|---|
-| `homepage_trial` | Manifest, mapping e artefatti D25; approvazione visuale del design precedente al trasferimento. Non è il manifest del child installato |
-| `theme_trial_preparation` | Confronto ed export logico REST precedenti: evidenza storica, non backup esatto del filesystem né stato corrente |
-| `theme_source_reconciliation` | ZIP sorgenti dell’operatore, parent header, candidato riconciliato e piani; il manifest aggiornato conserva il precedente. Non rifare la riconciliazione |
-| `theme_transport_check` | Sola negoziazione TLS iniziale rifiutata, senza autenticazione: non è il risultato della prova FTP successiva |
-| `theme_ftp_trial` | **Esito corrente della prova child:** manifest completato, backup, audit cumulativo/ricostruito e snapshot prima/dopo; revisione visiva post-trasferimento pendente |
-| `association_review` | **Proposte editoriali correnti:** mapping e hash aggiornati, collegamenti di anteprima, fonti e revisioni, riscontri di accesso e consegna privata corrente. Le bozze locali e gli HTML iniziali non sono sincronizzati con le successive revisioni staging |
-| `drive_storage_trial` | Confronto iniziale Drive e mapping della pagina privata di collaudo; non ricreare pagina o campioni |
-| `drivehub_trial` | Plugin/versione, moduli correnti, stato della sola copia PDF pubblica, riscontri operatore, misura FTP e audit privati; gli stati intermedi non sostituiscono i mapping aggiornati |
-
-Il registro conserva inoltre credenziale REST, inventario/analisi precedenti e archivio documentale privato. Recuperare dalla chat soltanto il riferimento mancante; non enumerare credenziali o chiedere nuovamente schermate. Nel Git pubblico decisioni, metodo, progressi e limiti; percorsi concreti, configurazioni reali, hash operativi, raw, ID, audit e materiale non approvato restano privati.
+Le evidenze specifiche dei target e dei materiali non sono riportate qui. Questo
+documento riporta stato redatto e criteri generali; per i criteri di ambiente e rilascio
+consultare [ambienti](environments.md) e [deployment](deployment.md).
 
 ### Vincoli e metodo già documentati
 
-- Browser dell’agente escluso. D41 riguarda la sola prova child conclusa; la successiva misura FTP media ha un consenso distinto in D56, limitato alla lettura di due directory staging. Nessuna estensione automatica a rilasci, produzione o scritture editoriali. [Decisioni D34–D42](decision-log.md).
-- WordPress resta autorità del pubblicato; T06/T07, diritti media, editing visuale e gate della pipeline restano aperti. Nessun ripristino dell’intero DB condiviso; D17 e gli accessi già verificati non vanno ridiscussi senza una lacuna concreta.
-- Per il metodo usare [prova child staging](../.codex/playbooks/wordpress-prova-child-staging.md), [rilascio](../.codex/playbooks/wordpress-modifica-rilascio.md), [REST in lettura](../.codex/playbooks/wordpress-rest-sola-lettura.md) e [homepage D25](../.codex/playbooks/wordpress-homepage-rest.md) secondo il perimetro. Una correzione locale dei rapporti non giustifica nuove letture live o scritture remote.
-- Cronologia e limiti precedenti sono nella [relazione template](template-editoriali.md), nella [serializzazione](serializzazione-gutenberg.md), nel [contratto TT3](contratto-regressione-tt3.md) e nell’[assessment](assessment.md). Non riprendere come attuali i loro prossimi passi storici; prevalgono questo stato e la roadmap.
+- Le prove precedenti valgono solo per il perimetro esaminato e non estendono automaticamente autorizzazioni a nuovi rilasci, produzione o scritture editoriali. [Decisioni D34–D42](decision-log.md).
+- WordPress resta autorità del pubblicato; T06/T07, diritti media, editing visuale e gate della pipeline restano aperti.
+- Per i criteri generali consultare [architettura](architecture.md), [deployment](deployment.md) e [assessment](assessment.md).
+- Cronologia e limiti precedenti sono nella [relazione template](template-editoriali.md), nella [serializzazione](serializzazione-gutenberg.md), nel [contratto TT3](contratto-regressione-tt3.md) e nell’[assessment](assessment.md). Prevalgono lo stato corrente e la roadmap.
 
-La procedura per la ricognizione manuale del pannello provider è nel [playbook staging/CI-CD](../.codex/playbooks/staging-ci-cd.md). In questa sessione non sono state modificate impostazioni, file o contenuti. Le schermate di login e di contenuto non permettono di concludere se la seconda fosse anonima, perché lo stato della sessione browser non è stato registrato. Riutilizzare le prove REST storiche dell’[assessment](assessment.md), senza ripetere accessi o predisposizione credenziali.
+La verifica manuale del provider e i risultati storici non attestano da soli
+identità della sessione, rendering o permessi di pubblicazione. Riutilizzare
+solo verifiche ancora pertinenti senza estenderne il perimetro.
 
-Incremento offline successivo T04: marcatore CDM1 e conversione dei record REST simulati in snapshot implementati. Suite Python 82 test PASS, incluso upload simulato e riuso. Restano da verificare su backend autorizzato persistenza dei campi, completezza inventario e custodia ledger. Nessun accesso live o scrittura WordPress. I gate operativi sopra restano aperti.
+Incremento offline T04: marcatore CDM1 e conversione dei record REST simulati in snapshot implementati. Suite Python 82 test PASS, incluso upload simulato e riuso. Restano da verificare persistenza dei campi e completezza dell’inventario. Nessuna scrittura WordPress live. I gate sopra restano aperti.
 
-Incremento offline T04 successivo: importazione CLI di export REST paginati con verifica di totali, ID, origine e metadati CDM1. Test sintetici per export incompleto, duplicati e drift. La completezza dipende dai permessi e dagli header acquisiti; nessuna verifica live. Restano custodia ledger, persistenza backend e gate operativi.
+Incremento offline T04 successivo: importazione CLI di export REST paginati con verifica di totali, origine e metadati CDM1. Test sintetici per export incompleto, duplicati e drift. Nessuna verifica live. Restano persistenza backend e gate operativi.
 
 ## Incrementi offline successivi T05 e T07
 
@@ -467,28 +433,25 @@ audit durevole e gate live restano da verificare.
 
 ## Esito revisione architetturale
 
-Baseline del checkout `71a7644` con incrementi locali non integrati.
-Corretti il recupero T04 su hash divergente, i conflitti di ID T07,
-la validazione dei target e i riferimenti staging residui negli attributi HTML.
-I workflow CI e probe sono presenti nel checkout. Il loro stato remoto
-e la custodia effettiva restano da verificare con le evidenze private.
-T01/T01a/T01b/T03a e T02a mantengono i gate aperti prima delle operazioni live.
-Il prossimo passo è riconciliare le evidenze già disponibili e isolare le
-sole verifiche mancanti, con consenso specifico per eventuali accessi live.
+Baseline del checkout `71a7644` con incrementi locali non integrati. Corretti
+il recupero T04 su hash divergente, i conflitti di ID T07, la validazione dei
+target e i riferimenti residui negli attributi HTML. I workflow CI e probe sono
+presenti nel checkout; i relativi gate remoti restano da verificare. T01/T01a/
+T01b/T03a e T02a mantengono i gate aperti prima delle operazioni live.
 
 ## Ripresa dopo i controlli del trasporto
 
-Le verifiche locali del candidato T03a passano. Il controllo REST live non è
-stato completato per limiti del runtime. L'impostazione di rete Work risulta
-abilitata secondo l'operatore, mentre il processo ha segnalato rete disabilitata.
-La causa specifica del disallineamento resta da accertare. Nessuna modifica
-a DNS, credenziali o WordPress. Procedura di diagnosi in [environments](environments.md).
+Le verifiche locali del candidato T03a passano. I limiti dei controlli live
+restano distinti dalle prove locali. Il vincolo SQL condiviso è documentato
+separatamente. CI e protezioni GitHub vanno verificate per la procedura
+applicabile; i gate del rilascio restano aperti.
 
-Riusare il registro privato indicizzato prima di qualsiasi ulteriore controllo.
-Il vincolo SQL condiviso resta documentato separatamente. La verifica GitHub
-in sola lettura ha confermato CI e ruleset richiesto al momento del controllo.
-I gate environment, il metodo di deployment e la custodia richiedono ancora
-verifiche pertinenti. Il probe non è stato avviato.
+Correzione successiva della persistenza maschera: “Conferma e salva maschera”
+scrive la maschera per carta in localStorage con identità/hash e crop, senza
+creare o modificare una registrazione spaziale. Export/import JSON include
+maschere autonome e convalida hash e poligono. Sono coperti round-trip mask-only
+e rifiuto di hash/poligono non validi. Un’istruzione precedente indicava per
+errore “Conferma e salva registrazione” per M06 senza trasformazione: il click
+non ha salvato né approvato una registrazione. L’accettazione browser di questa
+correzione era ancora pendente nel checkpoint storico.
 
-
-Correzione successiva della persistenza maschera: “Conferma e salva maschera” ora scrive la maschera per carta in localStorage con identità/hash e crop, senza creare o modificare una registrazione spaziale. Export/import JSON include anche maschere autonome e convalida hash e poligono. Sono stati aggiunti test di round-trip mask-only e rifiuto di hash/poligono non validi. La precedente istruzione che indicava “Conferma e salva registrazione” era errata per M06 senza trasformazione: il click non ha salvato né approvato una registrazione. Nuova accettazione browser della maschera e del round-trip ancora necessaria.
