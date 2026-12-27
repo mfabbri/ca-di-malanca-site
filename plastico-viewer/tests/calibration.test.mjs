@@ -34,3 +34,11 @@ test('crop composition preserves original image coordinates', () => {
   assert.ok(Math.hypot(a[0]-b[0],a[1]-b[1])<1e-12);
   assert.throws(()=>composeCrop(transform,[.8,0,.2,1]),/Ritaglio non valido/);
 });
+
+test('canonical M05 transform remains read-only when projection is composed', () => {
+  const canonical = Object.freeze([1.25,0,.2,0,1.25,-.1]);
+  const before = [...canonical];
+  const projected = composeCrop(canonical,[.1,.2,.9,.8]);
+  assert.deepEqual(canonical,before);
+  assert.notDeepEqual(projected,canonical);
+});

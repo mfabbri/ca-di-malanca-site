@@ -173,6 +173,7 @@ const lighting = document.querySelector<HTMLSelectElement>('#lighting')!;
 const originalMaterials = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
 const flatMaterials = new Map<THREE.Material, THREE.MeshBasicMaterial>();
 function restoreMaterials() {
+    mapOverlay.releaseProjectionMaterials();
     originalMaterials.forEach((mat, mesh) => { mesh.material = mat; });
     originalMaterials.clear();
     flatMaterials.forEach(mat => mat.dispose());
@@ -542,7 +543,7 @@ const mapOverlay = createMapOverlay(scene, document.querySelector<HTMLElement>('
         if (!current || loading || measurements.active()) return null;
         const ray = new THREE.Raycaster(new THREE.Vector3(x, 2, z), new THREE.Vector3(0,-1,0));
         return ray.intersectObject(current,true)[0]?.point ?? null;
-    }, p => hotspots.mapCandidate(p), hotspots.references, hotspots.mapTargets);
+    }, p => hotspots.mapCandidate(p), hotspots.references, hotspots.mapTargets, () => current);
 
 const selectedPoint = new THREE.Mesh(
     new THREE.SphereGeometry(0.008, 12, 8),
@@ -677,8 +678,26 @@ perspective();
 
 let frames = 0;
 let lastStats = performance.now();
+let lastFrameAt = performance.now();
+const frameTimes: number[] = [];
+let projectionLongTaskMax = 0;
+let projectionLongTaskSupported = false;
+if (typeof PerformanceObserver !== 'undefined' && PerformanceObserver.supportedEntryTypes.includes('longtask')) {
+    projectionLongTaskSupported = true;
+    new PerformanceObserver(entries => {
+        if (!document.querySelector<HTMLInputElement>('#map-terrain')?.checked) return;
+        for (const entry of entries.getEntries()) projectionLongTaskMax = Math.max(projectionLongTaskMax, entry.duration);
+    }).observe({ type: 'longtask', buffered: false });
+}
+document.querySelector<HTMLInputElement>('#map-terrain')?.addEventListener('change', event => {
+    if ((event.currentTarget as HTMLInputElement).checked) projectionLongTaskMax = 0;
+});
 
 renderer.setAnimationLoop(() => {
+    const frameNow = performance.now();
+    frameTimes.push(frameNow - lastFrameAt);
+    lastFrameAt = frameNow;
+    if (frameTimes.length > 120) frameTimes.shift();
     controls.update();
     mapOverlay.update();
     renderer.render(scene, camera);
@@ -690,15 +709,22 @@ renderer.setAnimationLoop(() => {
 
     if (now - lastStats >= 1000) {
         const fps = frames * 1000 / (now - lastStats);
+        const sortedFrameTimes = [...frameTimes].sort((a, b) => a - b);
+        const frameP95 = sortedFrameTimes[Math.floor((sortedFrameTimes.length - 1) * 0.95)] ?? 0;
+        const projectionInput = document.querySelector<HTMLInputElement>('#map-terrain');
+        const projectionTasks = projectionInput?.checked
+            ? ` | Long task pagina (proiezione attiva) max: ${projectionLongTaskSupported ? projectionLongTaskMax.toFixed(1) + ' ms' : 'n/d'}`
+            : '';
 
         stats.textContent =
             'FPS: ' + fps.toFixed(1) +
+            ' | Frame p95: ' + frameP95.toFixed(1) + ' ms' +
             ' | Triangoli: ' +
             renderer.info.render.triangles.toLocaleString('it-IT') +
             ' | Draw calls: ' +
             renderer.info.render.calls +
             ' | Texture: ' +
-            renderer.info.memory.textures;
+            renderer.info.memory.textures + projectionTasks;
 
         frames = 0;
         lastStats = now;
@@ -712,6 +738,7 @@ function syncMode() {
         document.querySelector<HTMLElement>(selector)!.hidden = !editor;
     }
     if (!editor) {
+        mapOverlay.disableProjection();
         document.querySelector<HTMLInputElement>('#map-on')!.checked = false;
         document.querySelector<HTMLInputElement>('#measure-active')!.checked = false;
         measurements.clear();
