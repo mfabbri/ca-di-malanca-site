@@ -13,6 +13,26 @@
   similarità RMS 11,3 mm / LOO 18,8 mm; affine RMS 9,7 mm / LOO 21,1 mm.
   Restano `npm ci` con TLS fidato, fullscreen nel browser operatore e
   persistenza tra origin. Prossimo work package T13a + T13b, non avviato.
+- D77: Il successivo collaudo operatore conferma la consultazione/sovrapposizione
+  M06 e il calcolo: similitudine RMS/LOO 82,7/196,9 mm; affine 24,7/388,7 mm;
+  quattro riferimenti (due indipendenti, due derivati). Il risultato è
+  inaffidabile alla luce di etichette sovrapposte, discontinuità tra sezioni e
+  possibile deformazione fotografica. Nessuna registrazione M06 è approvata.
+  M05 similitudine resta 11,3/18,8 mm; il suo asset V03e e la calibrazione non
+  sono stati cambiati. È autorizzato un pilot locale di preprocessing assistito
+  separato dalla registrazione spaziale; i risultati privati sono diagnostici,
+  non approvano carte o contenuti storici. T13a/T13b restano in attesa di
+  accettazione operatore; T13c non è iniziato.
+- D78: Il pilot assistito usa OpenCV 4.12 in un virtualenv Python 3.13 privato
+  e ha processato M01–M07. M05 originale→derivata V03e: 1.598 ratio match,
+  1.585 inlier, RMS di reproiezione immagine 1,11 px e copertura circa 50,7%;
+  è emessa una preview di omografia immagine, senza toccare la calibrazione.
+  M05→M06: 20 match, 5 inlier, copertura target circa 5,5%; CLAHE ha 16 match,
+  5 inlier e copertura circa 1,1%. Nessun miglioramento spaziale è misurato.
+  Hash di tutti i sette originali e del derivative M05 invariati. Esito
+  diagnostico e manifest sono privati, senza asset/coordinate reali in Git.
+  Cinque test Python e 18 test viewer, build, passano; verifica UI operatore
+  di maschere/crop/export/import resta separata dall’accettazione automatica.
 
 2026-12-05 — proposed decisions (pending PR review)
 - D01: Retain WordPress as published-content authority; separate editorial production from deployment.
@@ -200,3 +220,16 @@
 - Il rilascio del CSS richiede confronto della baseline, backup per file e
   verifica dell’hash dopo la sostituzione. Esito, manifest e audit sono
   custoditi privatamente. Il consenso riguarda soltanto il target indicato.
+
+
+2026-12-26 — correzione interazione maschera T13b
+- D79: L’operatore segnala che ogni clic in modalità maschera aggiornava soltanto il marker giallo del picking omologo; il crop rettangolare M06 è superato, maschera, export/import e persistenza tra origin restano da collaudare. Il click handler aggiornava sempre il punto omologo e la bozza non distingueva visivamente in modo netto polilinea/vertici. Corretto con modalità disegno esplicita, sospensione del picking, accumulo dei vertici, preview di polilinea/marker, validazione di vertici distinti/area/incroci e annullamento della bozza. Aggiunto test della sequenza interattiva. 20 test viewer, build e git diff --check superati. Nessun dato spaziale, hotspot, asset originale o stato di revisione modificato. T13a/T13b restano in attesa di accettazione operatore; T13c non avviato.
+
+
+2026-12-27 — persistenza autonoma delle maschere T13b
+- D80: L’operatore ha premuto “Conferma e salva registrazione” seguendo l’istruzione ricevuta; M06 non aveva una trasformazione pendente, quindi il salvataggio non poteva procedere. Corretta l’istruzione e aggiunta persistenza autonoma della maschera per carta, con crop e hash identitari, senza creare o modificare la registrazione spaziale. Export/import JSON trasporta maschere autonome e convalida identità e geometria. Test viewer 22/22 e build superati; browser round-trip ancora da accettare. La pressione del pulsante rosso non ha approvato né creato una trasformazione M06. T13a/T13b restano in attesa di accettazione operatore; T13c non avviato.
+
+
+2026-12-27 — accettazione operatore T13a/T13b/T13b.1 e hardening import
+- D81: L’operatore conferma PASS per catalogo/confronto M01–M07, overlay provvisorio Editor, acquisizione riferimenti e fit similarity/affine, crop, maschera poligonale, Ctrl+F5, export v2, separazione origin localhost/127.0.0.1, import/riproduzione/persistenza maschera e revisione visuale del pilot OpenCV. Il triangolo M06 è solo test. M05 resta V03e similarity 11,3/18,8 mm; M06 similarity 82,7/196,9 mm e affine 24,7/388,7 mm con quattro riferimenti (due indipendenti, due derivati), senza registrazione approvata. Il pilot non dimostra matching spaziale affidabile M05–M06. T13a, T13b e T13b.1 chiusi; nessuna promozione automatica. Restano come miglioramenti non bloccanti persistenza dell’ultima carta e feedback import più visibile.
+- D82: La revisione indipendente ha riprodotto che un import v2 poteva sovrascrivere M05 e impostare `reviewed`; inoltre ha trovato duplicazione coppie in edit, crop invalido esportabile e trasformazione anteprima annullabile. Corretto: M05 è protetta da import e save manuale, si ricostruisce solo per similitudine dai riferimenti canonici; import esterno declassa a non revisionato e valida catalogo/hash/geometria; v1 compat resta; riferimenti edit non duplicati; crop controllato; trasformazione applicata senza sync successivo. I test verificano i casi parser e merge. Final independent second-pass review found no remaining blocker in the reviewed scope; GitHub required checks remain the release gate.

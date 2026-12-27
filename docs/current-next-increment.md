@@ -1,5 +1,44 @@
 # Incremento corrente e prossimo passo
 
+## T13a + T13b + T13b.1 — accepted and closed 27/12/2026
+
+The operator accepted real-card catalog and comparison M01–M07, Editor-only
+provisional overlays, homologous-reference entry and similarity/affine fitting,
+non-destructive crop/mask, polygon confirmation and storage, v2 JSON export,
+origin-scoped localStorage, and JSON import plus replay/persistence on the second
+origin. The operator also reviewed the real OpenCV pilot previews. The triangular
+M06 mask is a test artifact only; it is not historical interpretation or an
+approved spatial registration.
+
+Results retained: M05 V03e similarity RMS/LOO 11.3/18.8 mm. M06 similarity
+82.7/196.9 mm and affine 24.7/388.7 mm from four references (two independent,
+two derived). M06 remains without an approved spatial registration. The pilot
+did not establish reliable automatic registration from M05 to M06. No experimental
+record is promoted automatically.
+
+Release hardening preserves canonical M05: external imports cannot approve a
+registration, M05 registration imports are ignored, and M05 V03e is rebuilt from
+its canonical similarity references. v2 imports require the expected catalog and
+matching source hashes; polygon masks are validated. v1 compatibility remains.
+Per-map masks persist and export independently from spatial transforms.
+
+Automated checks: viewer 24/24; repository Python suite 255/255; private pilot
+CLI suite 5/5; viewer production build passed; git diff --check passed. Build
+reports the existing large JavaScript chunk warning. The independent read-only review found a real M05 import overwrite path; it was
+corrected, and the final pass found no remaining blocker in the reviewed scope.
+
+Non-blocking improvements recorded: persist the last selected card, and make
+import completion/error feedback more visible. Residuals remain: clean `npm ci`
+with trusted TLS, operator fullscreen check, and the bundle-size warning. The
+operator's mask cross-origin test does not close the separate T12a calibration
+persistence check.
+
+T13a, T13b and T13b.1 are complete and operator accepted. T13c has not started.
+The parent T13 roadmap still includes timeline/source work and has no detailed
+T13c exit criteria. T14 also depends on T11, which remains partial; T15 depends
+on completion of T13. No later implementation increment is eligible until a
+separate roadmap decision defines the remaining T13 scope.
+
 ## T12a — baseline funzionale V08f
 
 Il package locale ora serve in development e preview gli asset privati esistenti
@@ -15,7 +54,8 @@ il ripristino del TLS npm fidato, fullscreen nel browser dell’operatore e la
 persistenza della calibrazione tra origin differenti. Per development e
 preview impostare localmente `CDM_PLASTICO_PRIVATE_ROOT` e avviare `npm run dev`
 e `npm run preview` in `plastico-viewer/`. Il prossimo work package funzionale
-è T13a + T13b (catalogo/import e registrazione/overlay); non è iniziato.
+è il collaudo visuale operatore e l’accettazione T13a + T13b; T13c resta
+bloccato fino a tale accettazione.
 
 ## Colori del marchio e del footer
 
@@ -449,3 +489,6 @@ Il vincolo SQL condiviso resta documentato separatamente. La verifica GitHub
 in sola lettura ha confermato CI e ruleset richiesto al momento del controllo.
 I gate environment, il metodo di deployment e la custodia richiedono ancora
 verifiche pertinenti. Il probe non è stato avviato.
+
+
+Correzione successiva della persistenza maschera: “Conferma e salva maschera” ora scrive la maschera per carta in localStorage con identità/hash e crop, senza creare o modificare una registrazione spaziale. Export/import JSON include anche maschere autonome e convalida hash e poligono. Sono stati aggiunti test di round-trip mask-only e rifiuto di hash/poligono non validi. La precedente istruzione che indicava “Conferma e salva registrazione” era errata per M06 senza trasformazione: il click non ha salvato né approvato una registrazione. Nuova accettazione browser della maschera e del round-trip ancora necessaria.
