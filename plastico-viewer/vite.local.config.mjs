@@ -12,6 +12,7 @@ const sources = {
     basis: path.join(privateRoot, 'viewer/public/basis'),
     census: path.join(privateRoot, 'viewer/public/census'),
     catalog: path.join(privateRoot, 'deployment/v09c_review/src/catalogSeed.ts'),
+    historicalMaps: path.join(privateRoot, 'cartografia/originali'),
 };
 const modelFiles = new Set([
     'CaDiMalanca_Plastico_v08_WebHD_etc1s_final.glb',
@@ -20,7 +21,12 @@ const modelFiles = new Set([
 ]);
 const basisFiles = new Set(['basis_transcoder.js', 'basis_transcoder.wasm']);
 const censusFiles = new Set(['map.webp', 'legend.webp', '2.webp', '3.webp', '3-6.webp', '4.webp', '4-8.webp', '5-10.webp', '7.webp', '11.webp', '12.webp']);
-const mime = { '.glb': 'model/gltf-binary', '.json': 'application/json; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.wasm': 'application/wasm', '.webp': 'image/webp' };
+const historicalMapFiles = new Set([
+    'M01-carta-territoriale.jpeg', 'M02-riepilogo-manoscritto.jpeg', 'M03-riepilogo-dettaglio.jpeg',
+    'M04-valle-purocielo.jpeg', 'M05-carta-12-localita.jpeg', 'M06-carta-topografica-annotata.jpeg',
+    'M07-purocielo-zona-operazioni.pdf',
+]);
+const mime = { '.glb': 'model/gltf-binary', '.json': 'application/json; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.wasm': 'application/wasm', '.webp': 'image/webp', '.jpeg': 'image/jpeg', '.pdf': 'application/pdf' };
 
 function localAssets() {
     function serve(req, res, next) {
@@ -50,7 +56,11 @@ function localAssets() {
             return;
         }
         const parts = relative.split('/');
-        if (parts.length !== 2 || parts.some(part => !part || part === '.' || part === '..')) return next();
+        if (parts.some(part => !part || part === '.' || part === '..')) return next();
+        if (parts.length === 2 && parts[0] === 'cartografia' && historicalMapFiles.has(parts[1])) {
+            file = path.join(sources.historicalMaps, parts[1]);
+        }
+        if (parts.length !== 2) return next();
         const [kind, name] = parts;
         if (kind === 'models' && modelFiles.has(name)) file = path.join(sources.model, name);
         if (kind === 'basis' && basisFiles.has(name)) file = path.join(sources.basis, name);

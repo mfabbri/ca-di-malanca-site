@@ -708,7 +708,7 @@ export function createHotspots(
             'Catalogo locale non leggibile: ' + storageError;
     }
 
-    return { capture, update, references: () => points.filter(p=>p.position_origin==='manual_reference' && seed.some(q=>q.id===p.id && q.label===p.label && q.position_origin==='manual_reference' && q.position.every((v,i)=>v===p.position[i]))).map(p=>({label:p.label,position:[...p.position] as XYZ})), mapCandidate(p: THREE.Vector3) {
+    return { capture, update, references: () => points.filter(p=>p.position_origin==='manual_reference' && seed.some(q=>q.id===p.id && q.label===p.label && q.position_origin==='manual_reference' && q.position.every((v,i)=>v===p.position[i]))).map(p=>({label:p.label,position:[...p.position] as XYZ})), mapTargets: () => points.map(p=>({id:p.id,label:`${p.label} — ${p.title}`,position:[...p.position] as XYZ,origin:p.position_origin??'legacy_derived_or_uncertain'})), mapCandidate(p: THREE.Vector3) {
         if (mode.value !== 'census' || !censusLabel || points.some(q=>q.label===censusLabel)) return false;
         candidateOrigin='map_derived'; censusPending = [p.x,p.y,p.z]; censusRefresh(); return true;
     } };
