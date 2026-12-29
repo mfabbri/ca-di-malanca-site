@@ -134,7 +134,52 @@ export interface TimelineOptions {
     subscribeCatalogChange: (listener: () => void) => () => void;
     subscribeModeChange: (listener: () => void) => () => void;
     canSelectMap: () => boolean;
+    canExportEvidence: () => boolean;
     selectMap: (mapId: string) => boolean;
+}
+
+/** A portable reviewed-evidence package. It does not write to a Me.Mo.Ri.A profile. */
+export function reviewedEvidenceExport(modelId: string, events: readonly TimelineEvent[], sources: readonly TimelineSource[]) {
+    const sourceById = new Map(sources.map(source => [source.id, source]));
+    const records = events.flatMap(event => {
+        const eventSources = event.source_refs.map(id => sourceById.get(id));
+        if (eventSources.some(source => !source)) return [];
+        return [{
+            id: event.id,
+            date: event.date,
+            title: event.title,
+            summary: event.summary,
+            place_refs: [...event.place_refs],
+            map_refs: [...(event.map_refs ?? [])],
+            review_status: event.review_status,
+            publication_status: event.publication_status,
+            sources: eventSources.map(source => ({
+                id: source!.id,
+                label: source!.label,
+                citation: source!.citation,
+                provenance: source!.provenance,
+                url: source!.url,
+                review_status: source!.review_status,
+                publication_status: source!.publication_status,
+            })),
+        }];
+    });
+    return { schema_version: 'cdm-reviewed-evidence/1.0', model_id: modelId, records };
+}
+
+function downloadReviewedEvidence(modelId: string, events: readonly TimelineEvent[], sources: readonly TimelineSource[]) {
+    const payload = reviewedEvidenceExport(modelId, events, sources);
+    if (!payload.records.length) return false;
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'evidenze-storiche-revisionate.json';
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+    return true;
 }
 
 export function timelineEmptyMessage(value: unknown, expectedModelId: string, events: TimelineEvent[], reviewedSourceCount: number, sourceCatalogValid = true): string {
@@ -178,8 +223,13 @@ export function renderTimeline(host: HTMLElement, events: TimelineEvent[], optio
     next.textContent = 'Evento successivo';
     const output = document.createElement('output');
     output.setAttribute('aria-live', 'polite');
+    const exportButton = document.createElement('button');
+    exportButton.type = 'button';
+    exportButton.textContent = 'Esporta evidenze revisionate';
+    exportButton.hidden = !options.canExportEvidence();
+    exportButton.title = 'Scarica un pacchetto JSON locale. Non scrive nei profili Me.Mo.Ri.A.';
     const article = document.createElement('article');
-    controls.append(previous, range, next, output);
+    controls.append(previous, range, next, output, exportButton);
     host.append(controls, article);
 
     const update = () => {
@@ -257,6 +307,14 @@ export function renderTimeline(host: HTMLElement, events: TimelineEvent[], optio
     previous.addEventListener('click', () => { index--; update(); });
     next.addEventListener('click', () => { index++; update(); });
     range.addEventListener('input', () => { index = Number(range.value); update(); });
+    exportButton.addEventListener('click', () => {
+        if (!options.canExportEvidence()) {
+            exportButton.hidden = true;
+            return;
+        }
+        exportButton.textContent = downloadReviewedEvidence(options.getCatalog().modelId, events, loadedSources)
+            ? 'Pacchetto JSON scaricato' : 'Nessuna evidenza esportabile';
+    });
     update();
 }
 
