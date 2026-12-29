@@ -3,6 +3,7 @@ import './style.css';
 import { createMeasurements } from './measurements';
 import { createHotspots } from './hotspots';
 import { mountTimeline } from './timeline';
+import { ActivationLatencyTracker } from './activationLatency';
 import { markWebglUnavailable, markModelUnavailable, markModelReady, startAccessibleShell } from './viewerFallback';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -87,6 +88,7 @@ const fallback = document.querySelector<HTMLElement>('#webgl-fallback')!;
 const statusElements = { fallback, status, stats, webglControls: document.querySelector<HTMLElement>('#webgl-controls')!, fullscreen: document.querySelector<HTMLButtonElement>('#fullscreen')! };
 const embeddedMode = new URLSearchParams(window.location.search).get('embed') === '1';
 document.documentElement.classList.toggle('embedded-mode', embeddedMode);
+let selectTimelineMap = (_mapId: string) => false;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x293238);
@@ -100,7 +102,13 @@ let camera: THREE.PerspectiveCamera | THREE.OrthographicCamera = perspectiveCame
 
 const { points: hotspots, renderer } = startAccessibleShell(
     () => createHotspots(viewport, document.querySelector<HTMLElement>('aside')!),
-    () => { void mountTimeline(document.querySelector<HTMLElement>('#timeline-content')!, import.meta.env.BASE_URL); },
+    points => { void mountTimeline(document.querySelector<HTMLElement>('#timeline-content')!, import.meta.env.BASE_URL, {
+        getCatalog: () => points.timelineCatalog(),
+        subscribeCatalogChange: listener => points.onTimelineCatalogChange(listener),
+        subscribeModeChange: listener => points.onModeChange(listener),
+        canSelectMap: () => document.querySelector<HTMLSelectElement>('#poi-mode')?.value === 'editor',
+        selectMap: mapId => selectTimelineMap(mapId),
+    }); },
     () => new THREE.WebGLRenderer({ antialias: true }),
     () => {
         markWebglUnavailable(statusElements);
@@ -538,12 +546,25 @@ async function loadTags() {
 const measurements = createMeasurements(scene, document.querySelector<HTMLElement>('aside')!, () => models[Number(selector.value)].file);
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
+const activationLatency = new ActivationLatencyTracker();
 const mapOverlay = createMapOverlay(scene, document.querySelector<HTMLElement>('aside')!, topView, () => topMode,
     (x,z) => {
         if (!current || loading || measurements.active()) return null;
         const ray = new THREE.Raycaster(new THREE.Vector3(x, 2, z), new THREE.Vector3(0,-1,0));
         return ray.intersectObject(current,true)[0]?.point ?? null;
     }, p => hotspots.mapCandidate(p), hotspots.references, hotspots.mapTargets, () => current);
+selectTimelineMap = mapId => {
+    if (document.querySelector<HTMLSelectElement>('#poi-mode')?.value !== 'editor') return false;
+    return mapOverlay.selectCard(mapId);
+};
+const terrainToggle = document.querySelector<HTMLInputElement>('#map-terrain')!;
+terrainToggle.addEventListener('change', () => {
+    if (terrainToggle.checked) activationLatency.begin(performance.now());
+    else activationLatency.cancel();
+});
+mode.addEventListener('change', () => {
+    if (mode.value !== 'editor') activationLatency.cancel();
+});
 
 const selectedPoint = new THREE.Mesh(
     new THREE.SphereGeometry(0.008, 12, 8),
@@ -699,9 +720,11 @@ renderer.setAnimationLoop(() => {
     lastFrameAt = frameNow;
     if (frameTimes.length > 120) frameTimes.shift();
     controls.update();
-    mapOverlay.update();
+    const projectionActive = mapOverlay.update();
     renderer.render(scene, camera);
     hotspots.update(camera, current);
+    if (!terrainToggle.checked) activationLatency.cancel();
+    else if (projectionActive) activationLatency.complete(performance.now());
 
     frames++;
 
@@ -715,6 +738,10 @@ renderer.setAnimationLoop(() => {
         const projectionTasks = projectionInput?.checked
             ? ` | Long task pagina (proiezione attiva) max: ${projectionLongTaskSupported ? projectionLongTaskMax.toFixed(1) + ' ms' : 'n/d'}`
             : '';
+        const activation = activationLatency.summary();
+        const activationStats = activation.firstMs === null
+            ? ''
+            : ` | Attivazione proiezione: prima ${activation.firstMs.toFixed(1)} ms; successive mediana ${activation.subsequentMedianMs?.toFixed(1) ?? 'n/d'} ms (n=${activation.subsequentCount})`;
 
         stats.textContent =
             'FPS: ' + fps.toFixed(1) +
@@ -724,7 +751,7 @@ renderer.setAnimationLoop(() => {
             ' | Draw calls: ' +
             renderer.info.render.calls +
             ' | Texture: ' +
-            renderer.info.memory.textures + projectionTasks;
+            renderer.info.memory.textures + projectionTasks + activationStats;
 
         frames = 0;
         lastStats = now;

@@ -1,5 +1,32 @@
 # Incremento corrente e prossimo passo
 
+## Prossimo passo
+
+T13d — completare e verificare la selezione temporale interattiva e il
+collegamento agli identificativi delle carte. Mostrare soltanto eventi
+revisionati e approvati; rendere chiaro lo stato vuoto e mantenere le carte non
+revisionate consultabili solo in Editor. Il dataset attuale non contiene eventi
+storici approvati: non aggiungere interpretazioni o contenuti inventati.
+
+Implementazione locale T13d: la timeline usa il catalogo sorgente revisionato,
+si aggiorna quando il catalogo arriva e al cambio modalità, accetta `map_refs`
+catalogati e nasconde i riferimenti alle carte non revisionate in Visitatore.
+I cambi carta si fermano se restano punti, maschere o registrazioni in modifica.
+T13e aggiunge un catalogo fonti distinto, con ID stabili, citazione, provenienza
+e stato separato di revisione/pubblicazione; gli eventi referenziano gli ID.
+T13f registra la latenza dalla selezione all’attivazione della proiezione, con
+prima misura e mediana successive. Test viewer 41/41 e build PASS. Eventi e
+fonti approvati sono assenti; la verifica visiva degli stati vuoti resta
+necessaria e T13d/T13e non sono ancora chiusi.
+
+T11: il modello è disponibile fuori Git e il controllo in sola lettura ha
+confermato intestazione GLB 2.0 e lunghezza dichiarata coerenti. Nel raccolto
+locale non è stato trovato il manifesto T11 né un riferimento alla tolleranza
+di scala. L’operatore, autore del modello, ha dichiarato che l’associazione di
+Ca’ di Malanca può usarlo liberamente. Le misure T12a restano riusabili; manca
+il manifesto privato di riproducibilità. Nessun percorso o hash privato è
+riportato qui.
+
 ## T13a + T13b + T13b.1 — accepted and closed 27/12/2026
 
 The operator accepted real-card catalog and comparison M01–M07, Editor-only
@@ -50,7 +77,7 @@ behavior. A later code review confirmed the zenithal 2D overlay regression: the 
 
 The independent architect's revised decision, explicitly approved by the operator on 27/12/2026, is GO for repository integration of functionally accepted T13c after final repository checks, and NO-GO for public release until advanced certification passes. Acquired desktop evidence: five-run load medians baseline/candidate 1.72/1.34 s (PASS, ≤+5%); FPS 54.7/51.5 (94.1%, PASS, ≥90%); triangles 2,000,151 and draw calls 11 unchanged; texture counters stable across 20 toggles. The real-model zenithal overlay regression was corrected to V08f parameters and verified by focused tests and baseline/candidate A/B; no additional operator check is required. M05 V03e is preserved, M06 remains unapproved, and Editor/Visitor gates remain intact. Viewer tests pass 32/32, build and `git diff --check` pass. No dependencies or persistent setup changes were made.
 
-Frame-time p95, exact first and subsequent activation latency, attribution of historical page-wide long tasks (127/142 ms), GPU memory bytes and physical-mobile performance remain UNVERIFIED; the prior DevTools attempt was invalid and is not treated as a viewer failure. These are mandatory before public release under the new T13f release-certification increment, not blockers for T13d, T13e or T15. T13d remains defined and has not started. T13e remains dependent on T13d; T15 remains dependent on T13e and provenance/editorial approval. No public deployment is authorized.
+Frame-time p95, activation samples on the exact release configuration, attribution of historical page-wide long tasks (127/142 ms), GPU memory bytes and physical-mobile performance remain UNVERIFIED; the prior DevTools attempt was invalid and is not treated as a viewer failure. They are mandatory before public release under T13f, not blockers for T13d, T13e or T15. T13d/T13e code checks pass; visual review and reviewed source/event records remain pending. T13f activation instrumentation is present, but certification measurements are absent. T15 remains dependent on T13e and provenance/editorial approval. No public deployment is authorized.
 
 ## T12a — baseline funzionale V08f
 
@@ -65,7 +92,8 @@ T12a è accettato dall’operatore. Restano da verificare installazione pulita
 con TLS fidato, fullscreen e persistenza della calibrazione tra origin.
 T13c è funzionalmente accettato e il candidato è autorizzato all’integrazione
 dopo i check repository. I gate avanzati sono obbligatori prima del rilascio
-pubblico tramite T13f, non prerequisiti per T13d, T13e o T15. T13d non è avviato.
+pubblico tramite T13f, non prerequisiti per T13d, T13e o T15. T13d è in corso;
+test e build passano, la verifica visiva e i dati revisionati restano aperti.
 
 ## Colori del marchio e del footer
 

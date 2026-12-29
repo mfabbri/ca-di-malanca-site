@@ -1,9 +1,12 @@
-import { catalogSeed } from './catalogSeed.ts';
-import { eligibleVisitorPoints } from './catalogPolicy.ts';
+import { historyMaps } from './historyMaps.ts';
 
 export interface TimelineSource {
     id: string;
     label: string;
+    citation: string;
+    provenance: string;
+    review_status: string;
+    publication_status: string;
     url?: string;
 }
 
@@ -14,22 +17,21 @@ export interface TimelineEvent {
     summary: string;
     review_status: string;
     publication_status: string;
-    source_refs: TimelineSource[];
+    source_refs: string[];
     place_refs: string[];
+    map_refs?: string[];
 }
 
-interface PlaceRecord {
+export interface TimelinePlace {
     id: string;
     label: string;
     title: string;
-    position_status: string;
-    review_status: string;
-    publication_status?: string;
-    source_refs: string[];
 }
 
-const approvedPlaces = eligibleVisitorPoints(catalogSeed.points as unknown as PlaceRecord[]);
-const approvedPlaceIds = new Set(approvedPlaces.map(place => place.id));
+export interface TimelineCatalog {
+    modelId: string;
+    places: TimelinePlace[];
+}
 
 function record(value: unknown): value is Record<string, unknown> {
     return !!value && typeof value === 'object' && !Array.isArray(value);
@@ -45,7 +47,10 @@ function validSources(value: unknown): value is TimelineSource[] {
     const ids = new Set<string>();
     return value.every(source => {
         if (!record(source) || typeof source.id !== 'string' || !source.id.trim() || ids.has(source.id) ||
-            typeof source.label !== 'string' || !source.label.trim()) return false;
+            typeof source.label !== 'string' || !source.label.trim() ||
+            typeof source.citation !== 'string' || !source.citation.trim() ||
+            typeof source.provenance !== 'string' || !source.provenance.trim() ||
+            source.review_status !== 'reviewed' || source.publication_status !== 'approved') return false;
         if (source.url !== undefined) {
             if (typeof source.url !== 'string') return false;
             try {
@@ -54,6 +59,32 @@ function validSources(value: unknown): value is TimelineSource[] {
             } catch { return false; }
         }
         ids.add(source.id);
+        return true;
+    });
+}
+
+export function isTimelineSourceCatalogValid(value: unknown, expectedModelId: string): boolean {
+    if (!record(value) || value.schema_version !== '1.0' || value.model_id !== expectedModelId || !Array.isArray(value.sources)) return false;
+    const ids = new Set<string>();
+    for (const raw of value.sources) {
+        if (!record(raw) || typeof raw.id !== 'string' || !raw.id.trim() || ids.has(raw.id)) return false;
+        ids.add(raw.id);
+    }
+    return true;
+}
+
+/** Fail closed on catalog identity and duplicate IDs, then expose reviewed sources only. */
+export function eligibleTimelineSources(value: unknown, expectedModelId: string): TimelineSource[] {
+    if (!isTimelineSourceCatalogValid(value, expectedModelId) || !record(value) || !Array.isArray(value.sources)) return [];
+    return value.sources.filter((source): source is TimelineSource => validSources([source]));
+}
+
+function validSourceRefs(value: unknown, sourceIds: ReadonlySet<string>): value is string[] {
+    if (!Array.isArray(value) || value.length === 0) return false;
+    const seen = new Set<string>();
+    return value.every(id => {
+        if (typeof id !== 'string' || !id.trim() || seen.has(id) || !sourceIds.has(id)) return false;
+        seen.add(id);
         return true;
     });
 }
@@ -68,9 +99,20 @@ function validPlaceRefs(value: unknown, placeIds: ReadonlySet<string>): value is
     });
 }
 
+function validMapRefs(value: unknown): value is string[] {
+    if (value === undefined) return true;
+    if (!Array.isArray(value)) return false;
+    const ids = new Set<string>();
+    return value.every(id => {
+        if (typeof id !== 'string' || !id.trim() || ids.has(id) || !historyMaps.some(map => map.id === id)) return false;
+        ids.add(id);
+        return true;
+    });
+}
+
 /** Fail closed on document identity or duplicate event IDs; filter unreviewed records. */
-export function eligibleTimelineEvents(value: unknown, expectedModelId: string, placeIds: ReadonlySet<string>): TimelineEvent[] {
-    if (!record(value) || value.schema_version !== '1.0' || value.model_id !== expectedModelId || !Array.isArray(value.events)) return [];
+export function eligibleTimelineEvents(value: unknown, expectedModelId: string, placeIds: ReadonlySet<string>, sourceIds: ReadonlySet<string>): TimelineEvent[] {
+    if (!record(value) || value.schema_version !== '2.0' || value.model_id !== expectedModelId || !Array.isArray(value.events)) return [];
     const ids = new Set<string>();
     for (const raw of value.events) {
         if (!record(raw) || typeof raw.id !== 'string' || !raw.id.trim()) continue;
@@ -83,14 +125,40 @@ export function eligibleTimelineEvents(value: unknown, expectedModelId: string, 
             typeof raw.title === 'string' && !!raw.title.trim() &&
             typeof raw.summary === 'string' && !!raw.summary.trim() &&
             raw.review_status === 'reviewed' && raw.publication_status === 'approved' &&
-            validSources(raw.source_refs) && validPlaceRefs(raw.place_refs, placeIds);
+            validSourceRefs(raw.source_refs, sourceIds) && validPlaceRefs(raw.place_refs, placeIds) && validMapRefs(raw.map_refs);
     }).sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
 }
 
-export function renderTimeline(host: HTMLElement, events: TimelineEvent[]) {
+export interface TimelineOptions {
+    getCatalog: () => TimelineCatalog;
+    subscribeCatalogChange: (listener: () => void) => () => void;
+    subscribeModeChange: (listener: () => void) => () => void;
+    canSelectMap: () => boolean;
+    selectMap: (mapId: string) => boolean;
+}
+
+export function timelineEmptyMessage(value: unknown, expectedModelId: string, events: TimelineEvent[], reviewedSourceCount: number, sourceCatalogValid = true): string {
+    if (!record(value) || value.schema_version !== '2.0' || !Array.isArray(value.events)) {
+        return 'Timeline non disponibile: il documento non rispetta lo schema previsto.';
+    }
+    if (value.model_id !== expectedModelId) {
+        return 'Timeline non disponibile: l’identità del modello non coincide con il catalogo attivo.';
+    }
+    if (!sourceCatalogValid) return 'Fonti non disponibili: catalogo con schema, identità o ID non validi.';
+    if (value.events.length === 0) return 'Non sono stati inseriti eventi storici approvati.';
+    if (reviewedSourceCount === 0) return 'Gli eventi presenti non sono mostrati perché non è disponibile alcuna fonte revisionata e approvata.';
+    if (events.length === 0) return 'Gli eventi presenti non sono mostrati perché non revisionati, non approvati o incompleti.';
+    return '';
+}
+
+export function visibleTimelineMapIds(mapRefs: readonly string[], canSelectMap: boolean): string[] {
+    return canSelectMap ? [...mapRefs] : [];
+}
+
+export function renderTimeline(host: HTMLElement, events: TimelineEvent[], options: TimelineOptions, emptyMessage = 'Nessun evento storico approvato disponibile.', loadedSources: TimelineSource[] = []) {
     host.replaceChildren();
     if (!events.length) {
-        host.textContent = 'Nessun evento storico approvato con fonti e località revisionate disponibile.';
+        host.textContent = emptyMessage;
         return;
     }
     let index = 0;
@@ -128,6 +196,7 @@ export function renderTimeline(host: HTMLElement, events: TimelineEvent[]) {
         const summary = document.createElement('p');
         summary.textContent = event.summary;
         const places = document.createElement('ul');
+        const approvedPlaces = options.getCatalog().places;
         for (const placeId of event.place_refs) {
             const place = approvedPlaces.find(item => item.id === placeId);
             if (!place) continue;
@@ -135,8 +204,36 @@ export function renderTimeline(host: HTMLElement, events: TimelineEvent[]) {
             item.textContent = `${place.label} — ${place.title}`;
             places.append(item);
         }
+        const cards = document.createElement('ul');
+        const visibleMapIds = visibleTimelineMapIds(event.map_refs ?? [], options.canSelectMap());
+        if (visibleMapIds.length) {
+            for (const mapId of visibleMapIds) {
+                const map = historyMaps.find(item => item.id === mapId);
+                if (!map) continue;
+                const item = document.createElement('li');
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.textContent = `${map.id} — ${map.title} (carta non revisionata)`;
+                card.addEventListener('click', () => {
+                    if (!options.canSelectMap()) {
+                        output.textContent = 'Le carte non revisionate sono disponibili solo in modalità Editor.';
+                        return;
+                    }
+                    if (!options.selectMap(map.id)) output.textContent = 'Concludi o annulla la modifica in corso prima di cambiare carta.';
+                });
+                item.append(card);
+                cards.append(item);
+            }
+        } else if ((event.map_refs ?? []).length) {
+            const item = document.createElement('li');
+            item.textContent = 'Sono associate carte non revisionate, visibili solo in modalità Editor.';
+            cards.append(item);
+        }
         const sources = document.createElement('ul');
-        for (const source of event.source_refs) {
+        const sourceCatalog = loadedSources;
+        for (const sourceId of event.source_refs) {
+            const source = sourceCatalog.find(item => item.id === sourceId);
+            if (!source) continue;
             const item = document.createElement('li');
             if (source.url) {
                 const link = document.createElement('a');
@@ -145,9 +242,15 @@ export function renderTimeline(host: HTMLElement, events: TimelineEvent[]) {
                 link.textContent = source.label;
                 item.append(link);
             } else item.textContent = source.label;
+            const provenance = document.createElement('span');
+            provenance.textContent = ` — ${source.citation} · ${source.provenance}`;
+            item.append(provenance);
             sources.append(item);
         }
-        article.append(time, title, summary, places, sources);
+        article.append(time, title, summary);
+        if (places.childElementCount) article.append(places);
+        if (cards.childElementCount) article.append(cards);
+        if (sources.childElementCount) article.append(sources);
         previous.disabled = index === 0;
         next.disabled = index === events.length - 1;
     };
@@ -157,13 +260,43 @@ export function renderTimeline(host: HTMLElement, events: TimelineEvent[]) {
     update();
 }
 
-export async function mountTimeline(host: HTMLElement, baseURL: string) {
+export async function mountTimeline(host: HTMLElement, baseURL: string, options: TimelineOptions) {
+    let data: unknown;
+    let loaded = false;
+    let loadFailed = false;
+    let loadedSources: TimelineSource[] = [];
+    let sourceCatalogValid = false;
+    const render = () => {
+        if (loadFailed) {
+            renderTimeline(host, [], options, 'Timeline non caricata. Riprova quando il contenuto è disponibile.');
+            return;
+        }
+        if (!loaded) {
+            renderTimeline(host, [], options, 'Caricamento della timeline…');
+            return;
+        }
+        const catalog = options.getCatalog();
+        const events = eligibleTimelineEvents(data, catalog.modelId, new Set(catalog.places.map(place => place.id)), new Set(loadedSources.map(source => source.id)));
+        renderTimeline(host, events, options, timelineEmptyMessage(data, catalog.modelId, events, loadedSources.length, sourceCatalogValid), loadedSources);
+    };
+    options.subscribeCatalogChange(render);
+    options.subscribeModeChange(render);
+    render();
     try {
-        const response = await fetch(`${baseURL}content/timeline.json`);
-        if (!response.ok) throw new Error(String(response.status));
-        const data = await response.json();
-        renderTimeline(host, eligibleTimelineEvents(data, catalogSeed.model_id, approvedPlaceIds));
+        const [timelineResponse, sourcesResponse] = await Promise.all([
+            fetch(`${baseURL}content/timeline.json`),
+            fetch(`${baseURL}content/sources.json`),
+        ]);
+        if (!timelineResponse.ok || !sourcesResponse.ok) throw new Error('content unavailable');
+        const [timelineData, sourceData] = await Promise.all([timelineResponse.json(), sourcesResponse.json()]);
+        data = timelineData;
+        const modelId = options.getCatalog().modelId;
+        sourceCatalogValid = isTimelineSourceCatalogValid(sourceData, modelId);
+        loadedSources = eligibleTimelineSources(sourceData, modelId);
+        loaded = true;
+        render();
     } catch {
-        renderTimeline(host, []);
+        loadFailed = true;
+        render();
     }
 }
