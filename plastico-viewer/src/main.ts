@@ -554,7 +554,7 @@ const mapOverlay = createMapOverlay(scene, document.querySelector<HTMLElement>('
         if (!current || loading || measurements.active()) return null;
         const ray = new THREE.Raycaster(new THREE.Vector3(x, 2, z), new THREE.Vector3(0,-1,0));
         return ray.intersectObject(current,true)[0]?.point ?? null;
-    }, p => hotspots.mapCandidate(p), hotspots.references, hotspots.mapTargets, () => current);
+    }, p => hotspots.mapCandidate(p), hotspots.references, hotspots.mapTargets, () => current, hotspots.hasPendingPointEdit);
 selectTimelineMap = mapId => {
     if (document.querySelector<HTMLSelectElement>('#poi-mode')?.value !== 'editor') return false;
     return mapOverlay.selectCard(mapId);
