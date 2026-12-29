@@ -77,6 +77,7 @@ export function createHotspots(
 ) {
     let points: POI[] = validateCatalog(structuredClone(catalogSeed) as unknown as Catalog);
     let seed = structuredClone(points);
+    const timelineCatalogListeners = new Set<() => void>();
     function migrate(items: POI[]) { return items.map(p => { const original = seed.find(q => q.id === p.id); return {...p, position_origin: p.position_origin ?? (original && original.label === p.label && original.position.every((v,i)=>v===p.position[i]) ? original.position_origin : 'legacy_derived_or_uncertain')}; }); }
     let selectedId: string | null = null;
     let pending: XYZ | null = null;
@@ -84,6 +85,17 @@ export function createHotspots(
     let storageError = '';
     function visitorPoints() { return eligibleVisitorPoints(seed); }
     function shownPoints() { return mode.value === 'visitor' ? visitorPoints() : points; }
+    function timelineCatalog() {
+        return { modelId: MODEL_ID, places: visitorPoints().map(({ id, label, title }) => ({ id, label, title })) };
+    }
+    function onTimelineCatalogChange(listener: () => void) {
+        timelineCatalogListeners.add(listener);
+        return () => timelineCatalogListeners.delete(listener);
+    }
+    function onModeChange(listener: () => void) {
+        mode.addEventListener('change', listener);
+        return () => mode.removeEventListener('change', listener);
+    }
 
     try {
         const saved = localStorage.getItem(STORAGE_KEY);
@@ -385,6 +397,7 @@ export function createHotspots(
             }
             censusRefresh();
             refresh();
+            for (const listener of timelineCatalogListeners) listener();
             mode.dispatchEvent(new Event('change'));
         })
         .catch(() => { /* Private local catalog is optional outside local development. */ });
@@ -708,7 +721,7 @@ export function createHotspots(
             'Catalogo locale non leggibile: ' + storageError;
     }
 
-    return { capture, update, references: () => points.filter(p=>p.position_origin==='manual_reference' && seed.some(q=>q.id===p.id && q.label===p.label && q.position_origin==='manual_reference' && q.position.every((v,i)=>v===p.position[i]))).map(p=>({label:p.label,position:[...p.position] as XYZ})), mapTargets: () => points.map(p=>({id:p.id,label:`${p.label} — ${p.title}`,position:[...p.position] as XYZ,origin:p.position_origin??'legacy_derived_or_uncertain'})), mapCandidate(p: THREE.Vector3) {
+    return { capture, update, timelineCatalog, onTimelineCatalogChange, onModeChange, references: () => points.filter(p=>p.position_origin==='manual_reference' && seed.some(q=>q.id===p.id && q.label===p.label && q.position_origin==='manual_reference' && q.position.every((v,i)=>v===p.position[i]))).map(p=>({label:p.label,position:[...p.position] as XYZ})), mapTargets: () => points.map(p=>({id:p.id,label:`${p.label} — ${p.title}`,position:[...p.position] as XYZ,origin:p.position_origin??'legacy_derived_or_uncertain'})), mapCandidate(p: THREE.Vector3) {
         if (mode.value !== 'census' || !censusLabel || points.some(q=>q.label===censusLabel)) return false;
         candidateOrigin='map_derived'; censusPending = [p.x,p.y,p.z]; censusRefresh(); return true;
     } };

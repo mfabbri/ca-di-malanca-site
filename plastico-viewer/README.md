@@ -2,7 +2,7 @@
 
 Code-only consolidation of the V09c viewer. The repository intentionally does not include the model, census scans, photos, map, legend, deployment manifest, credentials, or operator backups.
 
-The empty media, relation, and timeline data are safe placeholders. Historical map metadata is versioned in `src/historyMaps.ts`; it contains stable IDs, original SHA-256 values, source kind and review state, but no private files. A runtime release needs a separately reviewed asset package, verified rights and spatial review, a fresh manifest, the administrator-only WordPress gateway, an accessible fallback, and measured mobile performance. Do not deploy this source-only package as a replacement for the current staging build.
+Media, relation, event and source catalogs are empty safe placeholders. Timeline v2 events use stable source IDs; `content/sources.json` stores citation, provenance, source URL and separate review/publication state. Historical map metadata is versioned in `src/historyMaps.ts`; it contains stable IDs, original SHA-256 values, source kind and review state, but no private files. A runtime release needs a separately reviewed asset package, verified rights and spatial review, a fresh manifest, the administrator-only WordPress gateway, an accessible fallback, and measured mobile performance. Do not deploy this source-only package as a replacement for the current staging build.
 
 The visitor catalog only displays positions with spatial and editorial review plus explicit approval. Editor and census data stay local to the browser. The historical timeline accepts only reviewed, approved events with source references. Tests use synthetic records and are not historical evidence.
 

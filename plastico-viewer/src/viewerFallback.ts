@@ -8,12 +8,12 @@ export interface FallbackElements {
 
 export function startAccessibleShell<TPoints, TRenderer>(
     mountPoints: () => TPoints,
-    mountTimeline: () => unknown,
+    mountTimeline: (points: TPoints) => unknown,
     createRenderer: () => TRenderer,
     onRendererUnavailable: () => void,
 ) {
     const points = mountPoints();
-    mountTimeline();
+    mountTimeline(points);
     try {
         return { points, renderer: createRenderer() };
     } catch {
