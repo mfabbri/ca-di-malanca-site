@@ -1,18 +1,21 @@
 import { defineConfig, mergeConfig } from 'vite';
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import base from './vite.config.mjs';
 
 const privateRoot = process.env.CDM_PLASTICO_PRIVATE_ROOT;
 if (!privateRoot) {
     throw new Error('Set CDM_PLASTICO_PRIVATE_ROOT to the private asset workspace before starting local development or preview.');
 }
+const viewerRoot = path.dirname(fileURLToPath(import.meta.url));
 const sources = {
     model: path.join(privateRoot, 'export/webhd_v08'),
     basis: path.join(privateRoot, 'viewer/public/basis'),
     census: path.join(privateRoot, 'viewer/public/census'),
     catalog: path.join(privateRoot, 'deployment/v09c_review/src/catalogSeed.ts'),
     historicalMaps: path.join(privateRoot, 'cartografia/originali'),
+    dmSans: path.resolve(viewerRoot, '..', 'wp-content/themes/ca-di-malanca-child/assets/fonts/dm-sans-latin.woff2'),
 };
 const modelFiles = new Set([
     'CaDiMalanca_Plastico_v08_WebHD_etc1s_final.glb',
@@ -26,7 +29,7 @@ const historicalMapFiles = new Set([
     'M04-valle-purocielo.jpeg', 'M05-carta-12-localita.jpeg', 'M06-carta-topografica-annotata.jpeg',
     'M07-purocielo-zona-operazioni.pdf',
 ]);
-const mime = { '.glb': 'model/gltf-binary', '.json': 'application/json; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.wasm': 'application/wasm', '.webp': 'image/webp', '.jpeg': 'image/jpeg', '.pdf': 'application/pdf' };
+const mime = { '.glb': 'model/gltf-binary', '.json': 'application/json; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.wasm': 'application/wasm', '.webp': 'image/webp', '.jpeg': 'image/jpeg', '.pdf': 'application/pdf', '.woff2': 'font/woff2' };
 
 function localAssets() {
     function serve(req, res, next) {
@@ -55,16 +58,20 @@ function localAssets() {
             if (req.method === 'HEAD') res.end(); else res.end(body);
             return;
         }
-        const parts = relative.split('/');
-        if (parts.some(part => !part || part === '.' || part === '..')) return next();
-        if (parts.length === 2 && parts[0] === 'cartografia' && historicalMapFiles.has(parts[1])) {
-            file = path.join(sources.historicalMaps, parts[1]);
+        if (relative === 'wp-content/themes/ca-di-malanca-child/assets/fonts/dm-sans-latin.woff2') {
+            file = sources.dmSans;
+        } else {
+            const parts = relative.split('/');
+            if (parts.some(part => !part || part === '.' || part === '..')) return next();
+            if (parts.length === 2 && parts[0] === 'cartografia' && historicalMapFiles.has(parts[1])) {
+                file = path.join(sources.historicalMaps, parts[1]);
+            }
+            if (parts.length !== 2) return next();
+            const [kind, name] = parts;
+            if (kind === 'models' && modelFiles.has(name)) file = path.join(sources.model, name);
+            if (kind === 'basis' && basisFiles.has(name)) file = path.join(sources.basis, name);
+            if (kind === 'census' && censusFiles.has(name)) file = path.join(sources.census, name);
         }
-        if (parts.length !== 2) return next();
-        const [kind, name] = parts;
-        if (kind === 'models' && modelFiles.has(name)) file = path.join(sources.model, name);
-        if (kind === 'basis' && basisFiles.has(name)) file = path.join(sources.basis, name);
-        if (kind === 'census' && censusFiles.has(name)) file = path.join(sources.census, name);
         if (!file || !existsSync(file) || !statSync(file).isFile()) return next();
         const size = statSync(file).size;
         res.statusCode = 200;

@@ -10,6 +10,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { mountCinematicPreview } from './cinematicPreview';
 
 const BASE =
     import.meta.env.BASE_URL + 'models/';
@@ -565,6 +566,34 @@ terrainToggle.addEventListener('change', () => {
 mode.addEventListener('change', () => {
     if (mode.value !== 'editor') activationLatency.cancel();
 });
+
+if (new URLSearchParams(window.location.search).get('cinema') === '1') {
+    mountCinematicPreview({
+        scene, renderer, getCamera: () => camera, center: () => center.clone(),
+        fitDistance: direction => fitPerspectiveDistance(direction),
+        isReady: () => current !== null && !loading,
+        setCamera: (position, target) => {
+            camera = perspectiveCamera;
+            controls.object = perspectiveCamera;
+            controls.enableDamping = false;
+            controls.enableRotate = true;
+            controls.enablePan = false;
+            controls.enableZoom = false;
+            controls.target.copy(target);
+            perspectiveCamera.aspect = 16 / 9;
+            perspectiveCamera.clearViewOffset();
+            perspectiveCamera.position.copy(position);
+            perspectiveCamera.updateProjectionMatrix();
+            controls.update();
+        },
+        render: () => {
+            controls.update();
+            mapOverlay.update();
+            renderer.render(scene, camera);
+            hotspots.update(camera, current);
+        },
+    });
+}
 
 const selectedPoint = new THREE.Mesh(
     new THREE.SphereGeometry(0.008, 12, 8),
