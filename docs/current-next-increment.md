@@ -2,8 +2,8 @@
 
 ## Prossimo passo
 
-T13d — revisione visiva degli stati vuoti della timeline e dei controlli
-Editor/Visitatore. I dati approvati restano assenti: non aggiungere
+T13d — completare la revisione visiva con record storici realmente revisionati
+quando saranno disponibili. I dati approvati restano assenti: non aggiungere
 interpretazioni o contenuti storici inventati.
 
 Implementazione locale T13d: la timeline usa il catalogo sorgente revisionato,
@@ -13,9 +13,46 @@ I cambi carta si fermano se restano punti, maschere o registrazioni in modifica.
 T13e aggiunge un catalogo fonti distinto, con ID stabili, citazione, provenienza
 e stato separato di revisione/pubblicazione; gli eventi referenziano gli ID.
 T13f registra la latenza dalla selezione all’attivazione della proiezione, con
-prima misura e mediana successive. Test viewer 41/41 e build PASS. Eventi e
-fonti approvati sono assenti; la verifica visiva degli stati vuoti resta
-necessaria e T13d/T13e non sono ancora chiusi.
+prima misura e mediana successive. Verifica visiva locale 29/12/2026: il modello
+carica; in Editor e Visitatore i messaggi di stato vuoto sono leggibili e il
+cambio modalità aggiorna i controlli. La prova del punto in modifica ha trovato
+un cambio carta non bloccato; il guard è stato corretto e ricontrollato, con
+M01 conservata e messaggio di blocco visibile. Test mirato 2/2 e build PASS.
+Eventi e fonti approvati sono assenti: la resa dei record non approvati e
+dell’evento selezionato con carta collegata resta da verificare su dati reali.
+T13d/T13e non sono ancora chiusi.
+
+Didascalie locali del plastico, 29/12/2026: registrati sette testi descrittivi
+per Cà di Malanca, Cà di Monte Colombo, Poggio Termine di Sopra, Cà di Gostino,
+Cà di Marcone, Torre di Calamello e Purocielo. Ogni scheda mostra la nota di
+provenienza dalle pagine dell’archivio del sito precedente; i testi non creano
+eventi della timeline. Le altre cinque località mantengono il segnaposto, in
+attesa di contenuti rintracciabili. Verificati nel browser locale su tutte le
+12 voci: sette didascalie con fonte e cinque segnaposto. Build PASS; nessuna
+scrittura sul sito live o sul database.
+
+Decisione editoriale per queste schede: le didascalie descrittive possono
+riusare informazioni già presenti nel sito e non dipendono dall’approvazione di
+record nella timeline. La verifica di eventi storici resta separata. Le fonti
+usate sono le copie archiviate entro il 2024 delle pagine “Museo”, “La 36ma
+Brigata Garibaldi e la Battaglia di Purocielo” e “Il sentiero dei partigiani:
+un sentiero per ricordare”. La didascalia di Cà di Monte Colombo descrive
+l’azione riferita dalla fonte all’area del monte, senza attribuirla alla casa.
+Restano da raccogliere contenuti per Piano di Sopra, Torniolo, Scamigna,
+Cannova e S. Maria di Gorgognana. Il risultato indicizzato consultato per il
+sito pubblico corrente riportava “sito in costruzione”; non è stato usato come
+fonte per le schede.
+
+Verifica Playwright locale 29/12/2026 con fixture sintetiche in memoria: i gate
+T13e hanno esposto un evento valido e filtrato evento non revisionato, fonte
+non approvata, riferimento fonte mancante e riferimento località mancante; il
+catalogo rifiuta ID fonte duplicati. Nel rendering isolato della timeline,
+Editor mostra le due carte collegate e la provenienza, Visitatore nasconde i
+riferimenti alle carte, e il blocco carta mostra l’istruzione di concludere o
+annullare la modifica. T15 scarica `cdm-reviewed-evidence/1.0` con la citazione
+e provenienza della fixture. La fixture non è evidenza storica; questa prova
+non verifica il caricamento integrato di record reali né la compatibilità con
+l’importer Me.Mo.Ri.A. Nessun dato del browser è stato persistito.
 
 La sessione video cinematografica ha usato Playwright 1.66.1 e Chromium dal
 runner privato già configurato, separato da questo checkout. Per emulare un

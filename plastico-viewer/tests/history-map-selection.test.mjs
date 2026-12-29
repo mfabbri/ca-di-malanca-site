@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { canChangeHistoryMap } from '../src/historyMapSelection.ts';
 
 const clean = {
+    pendingPointEdit: false,
     registrationBackup: false,
     pendingReferences: 0,
     pendingTransform: false,
@@ -18,6 +19,7 @@ test('map selection allows a clean switch and the already selected card', () => 
 
 test('map selection blocks every pending point, mask or registration interaction', () => {
     for (const pending of [
+        { pendingPointEdit: true },
         { registrationBackup: true },
         { pendingReferences: 1 },
         { pendingTransform: true },
