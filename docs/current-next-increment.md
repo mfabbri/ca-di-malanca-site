@@ -2,11 +2,9 @@
 
 ## Prossimo passo
 
-T13d — completare e verificare la selezione temporale interattiva e il
-collegamento agli identificativi delle carte. Mostrare soltanto eventi
-revisionati e approvati; rendere chiaro lo stato vuoto e mantenere le carte non
-revisionate consultabili solo in Editor. Il dataset attuale non contiene eventi
-storici approvati: non aggiungere interpretazioni o contenuti inventati.
+T13d — revisione visiva degli stati vuoti della timeline e dei controlli
+Editor/Visitatore. I dati approvati restano assenti: non aggiungere
+interpretazioni o contenuti storici inventati.
 
 Implementazione locale T13d: la timeline usa il catalogo sorgente revisionato,
 si aggiorna quando il catalogo arriva e al cambio modalità, accetta `map_refs`
@@ -18,6 +16,73 @@ T13f registra la latenza dalla selezione all’attivazione della proiezione, con
 prima misura e mediana successive. Test viewer 41/41 e build PASS. Eventi e
 fonti approvati sono assenti; la verifica visiva degli stati vuoti resta
 necessaria e T13d/T13e non sono ancora chiusi.
+
+La sessione video cinematografica ha usato Playwright 1.66.1 e Chromium dal
+runner privato già configurato, separato da questo checkout. Per emulare un
+viewport mobile, riusare runner e cache browser descritti nelle note private;
+non concludere che Playwright manchi dal solo `package.json` del viewer. La
+procedura pubblica e il limite dell’emulazione sono in
+[Browser automation e mobile emulation](../plastico-viewer/README.md#browser-automation-and-mobile-emulation).
+L’emulazione usa hardware desktop e non rappresenta una misura su telefono
+fisico. Per decisione operatore il test fisico è fuori perimetro T13f; non viene
+attribuito alcun PASS a un dispositivo fisico.
+
+T13f — preview di build isolate, 29/12/2026: Playwright 1.66.1, Chrome
+headless/GPU D3D11, profilo Pixel 7 (412×839, DPR 2,625, touch), asset privati
+identici. Baseline `ff26f30`, candidato provvisorio `90f6e67`; lockfile
+identico. Sequenza baseline/candidato/candidato/baseline, 5 s di riscaldamento
+e 601 intervalli `requestAnimationFrame` grezzi in ciascuna finestra di 10 s.
+Entrambi: p50 16,7 ms, p95 16,8 ms, p99 16,9 ms, FPS mediano 59,88. Caricamento
+baseline 1,52/1,76 s (mediana 1,64), candidato 1,47/1,45 s (mediana 1,46,
+−11%); in emulazione PASS per i criteri T13c di caricamento (regressione ≤5%)
+e FPS (≥90% della baseline). SHA-256 bundle baseline
+`A46A1E599135C48DAD77FDC20D4B29C1209DF1BDA1B07FBB7E7923B12916E902`, candidato
+`4A9A2127214EF02D4BF67865E7FDC826FF44BA201D76AA29B24D1EB61B61D3AD`.
+
+Sul candidato storico, M05 proiettata: p95 grezzo 16,9 ms; attivazione prima
+24,8 ms, successive mediana 12,1 ms (5 campioni). Dieci cambi M05/M06 con
+riattivazione su M05: zero perdita contesto WebGL, 12 texture, 11 draw calls e
+2.000.151 triangoli. Byte GPU non esposti. Quattro long task fino a 279 ms
+ricadono nell’avvio; nessuno durante gli intervalli attivi. p95 e latenza non
+hanno soglie approvate. Questo confronto tra `ff26f30` e `90f6e67` è evidenza
+storica separata e non certifica il bundle consolidato.
+
+T13f — collaudo locale completato sul bundle consolidato isolato, non su una
+release pubblicata. Base sorgente `90f6e67` più le cinque modifiche locali
+preservate; patch SHA-256
+`6D8B8BA60CB93FC660B33C1437304F62E7423B583E7A566560876174710290AB`. Lockfile
+SHA-256 `2D9E2CDBD1D08121F337B26AE69667E4B876CC883985F3A27A41933E4DF5738E`.
+Bundle produzione SHA-256
+`183A756A8E94A51F7C8BFCCB972635BB7C1F591574C2C25181CE88518242A1C7` (880.618
+byte). Test viewer 41/41 e build PASS; warning esistente sul chunk >500 kB.
+
+Preview ordinaria, Playwright 1.66.1, Chrome 161.0.8219.4 headless con GPU
+D3D11. Stesso bundle, stessa scena e M05, finestre RAF grezze di 10 s dopo 5 s
+di riscaldamento. Desktop: 600 intervalli per stato, p95 off/on 16,7/16,7 ms,
+FPS 60,00/60,00; attivazione prima 28,8 ms, successive mediana 10,3 ms (n=10).
+Pixel 7 emulato (412×839, DPR 2,625, touch): 600/599 intervalli, p95 16,7/16,7
+ms, FPS 60,00/59,90; massimo 16,8/33,3 ms. Latenza visualizzata: prima 34,6 ms
+e un campione successivo da 61,0 ms (n=1), insufficiente per una mediana
+stabile. Nessuna registrazione video durante i campioni. Dieci cambi carta
+M05/M06 hanno riportato la vista a M05 proiettata;
+zero perdita contesto, texture stabili a 12, 11 draw calls e 2.000.151 triangoli.
+GLB e immagine M05 HTTP 200; nessun errore JavaScript.
+
+Non è stata approvata una soglia numerica per p95 o latenza: i valori sono
+misure, senza PASS numerico. I byte di memoria GPU non sono esposti; l’architetto
+accetta nel perimetro locale la stabilità dei contatori osservabili e del
+contesto, lasciando i byte non misurati. Osservati task di pagina all’avvio di
+61, 60, 297 e 82 ms e un task da 50 ms nella fase dei cambi carta; causa non
+verificata e non attribuita alla proiezione. Il test fisico è fuori perimetro
+per decisione operatore. Ripetere se il bundle destinato al rilascio è diverso;
+questa verifica non autorizza il rilascio pubblico.
+
+Estensione locale T15: l’Editor può scaricare un pacchetto JSON versionato con
+eventi approvati e fonti risolte, citazione e provenienza. Il download non
+contatta Me.Mo.Ri.A e non scrive profili canonici. La compatibilità con un
+importatore e l’attribuzione nominativa dell’approvazione non sono definite;
+T15 resta parziale fino alla conferma del contratto. Nessun record storico è
+stato aggiunto. Questa sessione non ha eseguito test o build.
 
 T11: il modello è disponibile fuori Git e il controllo in sola lettura ha
 confermato intestazione GLB 2.0 e lunghezza dichiarata coerenti. Nel raccolto
@@ -77,7 +142,7 @@ behavior. A later code review confirmed the zenithal 2D overlay regression: the 
 
 The independent architect's revised decision, explicitly approved by the operator on 27/12/2026, is GO for repository integration of functionally accepted T13c after final repository checks, and NO-GO for public release until advanced certification passes. Acquired desktop evidence: five-run load medians baseline/candidate 1.72/1.34 s (PASS, ≤+5%); FPS 54.7/51.5 (94.1%, PASS, ≥90%); triangles 2,000,151 and draw calls 11 unchanged; texture counters stable across 20 toggles. The real-model zenithal overlay regression was corrected to V08f parameters and verified by focused tests and baseline/candidate A/B; no additional operator check is required. M05 V03e is preserved, M06 remains unapproved, and Editor/Visitor gates remain intact. Viewer tests pass 32/32, build and `git diff --check` pass. No dependencies or persistent setup changes were made.
 
-Frame-time p95, activation samples on the exact release configuration, attribution of historical page-wide long tasks (127/142 ms), GPU memory bytes and physical-mobile performance remain UNVERIFIED; the prior DevTools attempt was invalid and is not treated as a viewer failure. They are mandatory before public release under T13f, not blockers for T13d, T13e or T15. T13d/T13e code checks pass; visual review and reviewed source/event records remain pending. T13f activation instrumentation is present, but certification measurements are absent. T15 remains dependent on T13e and provenance/editorial approval. No public deployment is authorized.
+The consolidated local bundle has completed the T13f check recorded above. The earlier `ff26f30`/`90f6e67` comparison remains historical evidence and does not certify that bundle. Re-run T13f if a release bundle differs; this result does not authorize public release. T13d/T13e code checks pass; visual review and reviewed source/event records remain pending. T15 remains dependent on T13e and provenance/editorial approval. No public deployment is authorized.
 
 ## T12a — baseline funzionale V08f
 

@@ -107,6 +107,7 @@ const { points: hotspots, renderer } = startAccessibleShell(
         subscribeCatalogChange: listener => points.onTimelineCatalogChange(listener),
         subscribeModeChange: listener => points.onModeChange(listener),
         canSelectMap: () => document.querySelector<HTMLSelectElement>('#poi-mode')?.value === 'editor',
+        canExportEvidence: () => document.querySelector<HTMLSelectElement>('#poi-mode')?.value === 'editor',
         selectMap: mapId => selectTimelineMap(mapId),
     }); },
     () => new THREE.WebGLRenderer({ antialias: true }),
