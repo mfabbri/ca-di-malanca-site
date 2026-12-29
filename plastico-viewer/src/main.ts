@@ -9,6 +9,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { mountCinematicPreview } from './cinematicPreview';
 
 const BASE =
     import.meta.env.BASE_URL + 'models/';
@@ -544,6 +545,34 @@ const mapOverlay = createMapOverlay(scene, document.querySelector<HTMLElement>('
         const ray = new THREE.Raycaster(new THREE.Vector3(x, 2, z), new THREE.Vector3(0,-1,0));
         return ray.intersectObject(current,true)[0]?.point ?? null;
     }, p => hotspots.mapCandidate(p), hotspots.references, hotspots.mapTargets, () => current);
+
+if (new URLSearchParams(window.location.search).get('cinema') === '1') {
+    mountCinematicPreview({
+        scene, renderer, getCamera: () => camera, center: () => center.clone(),
+        fitDistance: direction => fitPerspectiveDistance(direction),
+        isReady: () => current !== null && !loading,
+        setCamera: (position, target) => {
+            camera = perspectiveCamera;
+            controls.object = perspectiveCamera;
+            controls.enableDamping = false;
+            controls.enableRotate = true;
+            controls.enablePan = false;
+            controls.enableZoom = false;
+            controls.target.copy(target);
+            perspectiveCamera.aspect = 16 / 9;
+            perspectiveCamera.clearViewOffset();
+            perspectiveCamera.position.copy(position);
+            perspectiveCamera.updateProjectionMatrix();
+            controls.update();
+        },
+        render: () => {
+            controls.update();
+            mapOverlay.update();
+            renderer.render(scene, camera);
+            hotspots.update(camera, current);
+        },
+    });
+}
 
 const selectedPoint = new THREE.Mesh(
     new THREE.SphereGeometry(0.008, 12, 8),
