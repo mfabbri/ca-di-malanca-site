@@ -1,6 +1,16 @@
 # Roadmap autorevole — piano dopo la revisione architetturale
 Aggiornamento: 29/12/2026 — T13a/T13b/T13b.1 e T13c funzionale accettati; T13d ha una revisione visiva locale parziale, con la correzione del blocco punto/carta verificata; gate prestazionali avanzati obbligatori prima del rilascio pubblico; nessun rilascio pubblico autorizzato.
 
+## Ambito del rilascio
+
+- Il candidato di rilascio discusso è “solo codice”: tema WordPress, CLI
+  distribuita localmente all’operatore e viewer 3D pubblico. I contenuti
+  editoriali sono un perimetro separato, da includere solo in un rilascio
+  distinto approvato.
+- La selezione del perimetro non costituisce approvazione di deploy o
+  pubblicazione. Ogni candidato va revisionato e autorizzato prima della
+  promozione.
+
 | ID | Increment | Acceptance / exit criteria | Depends on |
 |---|---|---|---|
 | T00 | Repository consolidation | Roadmap, source preservation, routing, CLI/release guidance, exclusions and local review consolidated | — |

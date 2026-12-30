@@ -8,6 +8,19 @@ Identificare le tabelle e le dipendenze dell'ambiente, incluse eventuali tabelle
 
 Per database condivisi non ripristinare l'intero database per recuperare un solo ambiente. Definire e verificare il perimetro di tabelle e file prima di qualsiasi ripristino. Se le dipendenze non sono chiare, fermare l'operazione e chiarirle.
 
+## Diagnosi di una connessione MySQL
+
+Trattare separatamente raggiungibilità di rete, trasporto TLS, autenticazione e
+privilegi SQL. Un errore client 2002 o un timeout TCP indica che il client non
+ha stabilito la connessione: non dimostra che la password sia errata e non
+attesta alcun accesso al database. Verificare hostname e porta autorizzati,
+firewall e regole di accesso remoto prima di ruotare credenziali. Dopo aver
+stabilito il collegamento cifrato e verificato il server, una prova di sola
+lettura può controllare l’identità del database e una query minima. Non
+trasmettere segreti in argomenti di processo, variabili d’ambiente o file
+temporanei in chiaro; se il client disponibile non offre un canale sicuro per
+la credenziale, fermare il test e scegliere un helper approvato.
+
 ## Copie e custodia
 
 Conservare copie cifrate indipendenti, inclusa una fuori sede, e custodire la chiave separatamente. Una copia dello stato guasto va conservata distinta dalle generazioni sane. Verificare regolarmente integrità, decifratura e disponibilità del responsabile e del sostituto. Frequenza, retention e obiettivi di recupero devono essere concordati e verificati con una prova.
