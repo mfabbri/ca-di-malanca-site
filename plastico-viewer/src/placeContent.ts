@@ -58,6 +58,10 @@ const placeCaptions: Record<string, Pick<PlaceContent, 'summary' | 'source_refs'
     },
 };
 
+export function reviewedPlaceCaption(title: string) {
+    return placeCaptions[title];
+}
+
 export const editorialCatalog = {
     schema_version: '1.0',
     model_id: catalogSeed.model_id,
