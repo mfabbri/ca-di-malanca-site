@@ -1,5 +1,5 @@
 import { catalogSeed } from './catalogSeed';
-import { renderPlaceCard } from './placeContent';
+import { renderPlaceCard, reviewedPlaceCaption } from './placeContent';
 import { eligibleVisitorPoints } from './catalogPolicy';
 import * as THREE from 'three';
 
@@ -150,7 +150,7 @@ export function createHotspots(
         <div id="poi-detail" hidden>
             <h2 id="poi-detail-title"></h2>
             <p id="poi-detail-description"></p>
-            <small>Contenuto da revisionare</small>
+            <small id="poi-detail-status"></small>
         </div>
 
         <div id="poi-actions" hidden><button id="poi-save">Salva punto</button><button id="poi-export">Esporta JSON</button></div>
@@ -257,8 +257,12 @@ export function createHotspots(
         get('poi-detail-title').textContent =
             p.label + ' - ' + p.title;
 
+        const caption = p.description.trim() ? undefined : reviewedPlaceCaption(p.title);
         get('poi-detail-description').textContent =
-            p.description || 'Descrizione da inserire';
+            p.description || caption?.summary || 'Descrizione da inserire';
+        get('poi-detail-status').textContent = caption
+            ? 'Fonte: ' + caption.source_note
+            : p.description.trim() ? 'Descrizione locale dell’Editor; contenuto da revisionare.' : 'Contenuto da revisionare';
 
         renderPlaceCard(get('visitor-card'), p);
         showPosition();

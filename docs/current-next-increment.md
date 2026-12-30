@@ -2,9 +2,12 @@
 
 ## Prossimo passo
 
-T13d — completare la revisione visiva con record storici realmente revisionati
-quando saranno disponibili. I dati approvati restano assenti: non aggiungere
-interpretazioni o contenuti storici inventati.
+T13c.1 — verificare sul modello reale la sovrapposizione e la proiezione delle
+carte supportate oltre M05. T13b ha coperto consultazione e overlay provvisorio;
+il confronto A/B della proiezione sul modello ha riguardato M05 soltanto. T13e.1
+resta pianificato per separare i testi delle località dal codice e definire il
+confine d’importazione Me.Mo.Ri.A. T13d resta aperto per la verifica della
+timeline con eventi revisionati realmente disponibili; non inventare contenuti.
 
 Implementazione locale T13d: la timeline usa il catalogo sorgente revisionato,
 si aggiorna quando il catalogo arriva e al cambio modalità, accetta `map_refs`
@@ -18,9 +21,21 @@ carica; in Editor e Visitatore i messaggi di stato vuoto sono leggibili e il
 cambio modalità aggiorna i controlli. La prova del punto in modifica ha trovato
 un cambio carta non bloccato; il guard è stato corretto e ricontrollato, con
 M01 conservata e messaggio di blocco visibile. Test mirato 2/2 e build PASS.
-Eventi e fonti approvati sono assenti: la resa dei record non approvati e
-dell’evento selezionato con carta collegata resta da verificare su dati reali.
-T13d/T13e non sono ancora chiusi.
+I cataloghi caricati dal checkout (`public/content/timeline.json` e
+`sources.json`) risultano vuoti. L’operatore riferisce che alcuni record storici
+sono già stati validati, ma non sono ancora stati individuati nei cataloghi
+runtime usati dal viewer; la loro resa e il collegamento alla carta restano da
+verificare quando saranno disponibili nel formato caricato. Le fixture non
+provano quei record. T13d/T13e non sono ancora chiusi.
+
+Avvio locale 30/12/2026: il workspace degli asset si ricava dalla radice del
+drive del checkout, sotto `CaDiMalanca/plastico`; gli asset di esecuzione non
+sono nella cartella di ricostruzione indicata dall’operatore su P:. Una risposta
+HTTP 200 con `text/html` alla richiesta GLB era il fallback della pagina, non il
+modello. Dopo aver riavviato Vite con `vite.local.config.mjs` e la variabile
+`CDM_PLASTICO_PRIVATE_ROOT` impostata nella stessa sessione PowerShell,
+l’operatore ha confermato nel browser che il plastico viene visualizzato. Per
+diagnosi, la risposta HEAD del GLB deve avere `model/gltf-binary`.
 
 Didascalie locali del plastico, 29/12/2026: registrati sette testi descrittivi
 per Cà di Malanca, Cà di Monte Colombo, Poggio Termine di Sopra, Cà di Gostino,
@@ -42,6 +57,15 @@ Restano da raccogliere contenuti per Piano di Sopra, Torniolo, Scamigna,
 Cannova e S. Maria di Gorgognana. Il risultato indicizzato consultato per il
 sito pubblico corrente riportava “sito in costruzione”; non è stato usato come
 fonte per le schede.
+
+Revisione architetturale 30/12/2026: le sette didascalie sono ancora incorporate
+in `src/placeContent.ts`; la correzione locale mostra il riepilogo con la sua
+fonte nella scheda Editor quando il punto non ha una descrizione propria. La
+fonte non viene attribuita a una descrizione locale salvata dall’Editor. Build
+PASS; la nuova resa nel browser non è ancora ricontrollata. T13e.1 sposta i dati
+in `public/content/places.json`, li lega a `poi_id` stabili e risolve le fonti
+tramite `sources.json`. Nessun evento timeline o stato di approvazione spaziale
+viene creato implicitamente.
 
 Verifica Playwright locale 29/12/2026 con fixture sintetiche in memoria: i gate
 T13e hanno esposto un evento valido e filtrato evento non revisionato, fonte

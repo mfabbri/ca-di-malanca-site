@@ -18,7 +18,27 @@ npm run build
 
 ## Local functional viewer
 
-Set `CDM_PLASTICO_PRIVATE_ROOT` in the local PowerShell session to the existing private plastico workspace, then run `npm run dev`. After `npm run build`, stop dev and run `npm run preview` to check the production bundle. The local Vite config serves the original GLB, Basis files, census media, historical maps M01–M07 and catalog directly from that workspace; it does not copy them into this repository or the build output. The environment variable and its value must remain local.
+From the repository root in PowerShell, derive the private asset workspace from the root of the current drive, then start the viewer:
+
+```powershell
+$env:CDM_PLASTICO_PRIVATE_ROOT = Join-Path $PWD.Drive.Root 'CaDiMalanca\plastico'
+Set-Location .\plastico-viewer
+npm.cmd run dev
+```
+
+Open `http://localhost:5173/plastico/`. The private workspace is the `CaDiMalanca\plastico` directory at the root of the drive containing this checkout (for example, when the checkout is on `D:`, the workspace resolves to `D:\CaDiMalanca\plastico`). The local Vite config expects the exported model at `export/webhd_v08/CaDiMalanca_Plastico_v08_WebHD_etc1s_final.glb`, Basis files under `viewer/public/basis`, census media under `viewer/public/census`, historical maps under `cartografia/originali`, and the spatial catalog at `deployment/v09c_review/src/catalogSeed.ts`. It serves those files directly; it does not copy them into this repository or the build output. Keep the environment variable and private asset files local.
+
+If the page says “Modello non disponibile”, stop the existing Vite process with Ctrl+C and restart it from the commands above in the same PowerShell window. Confirm that the asset middleware is active by checking the GLB response from a second PowerShell window:
+
+```powershell
+(Invoke-WebRequest -Method Head 'http://127.0.0.1:5173/plastico/models/CaDiMalanca_Plastico_v08_WebHD_etc1s_final.glb').Headers['Content-Type']
+```
+
+The response must be `model/gltf-binary`. If it is `text/html`, the running server is not serving the private asset route; do not treat the page's HTTP 200 as a successful model load.
+
+For a production-bundle preview, keep the same PowerShell session (and therefore the variable), run `npm run build`, stop the dev server with Ctrl+C, then run `npm.cmd run preview`. Open `http://127.0.0.1:4173/plastico/`.
+
+T13d timeline events and source records are loaded separately from this repository's `public/content/timeline.json` and `public/content/sources.json`; they are not read from the private asset workspace. A visible model therefore does not imply that historical records are present or approved in the local timeline catalogs.
 
 In the viewer, M05 retains the canonical V03e similarity calibration. Other cards can be previewed in Editor while unregistered; they are not treated as aligned until the operator saves a spatial transform. Per-card masks can be saved independently without asserting alignment. Export registrations and masks to versioned JSON to carry them between origins; localStorage remains origin scoped. Imported registrations are unreviewed, M05 registration imports are ignored, and source image hashes are validated. M05's `map.webp` is the established calibration derivative and the original JPEG is available separately. Original scans are not altered; no PDF raster derivative is created.
 
