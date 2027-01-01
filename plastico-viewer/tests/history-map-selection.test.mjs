@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { canChangeHistoryMap } from '../src/historyMapSelection.ts';
+import { canChangeHistoryMap, canLoadHistoryMapTexture, canProjectHistoryMap } from '../src/historyMapSelection.ts';
 
 const clean = {
     pendingPointEdit: false,
@@ -29,4 +29,19 @@ test('map selection blocks every pending point, mask or registration interaction
     ]) {
         assert.equal(canChangeHistoryMap('M05', 'M06', { ...clean, ...pending }), false);
     }
+});
+
+test('terrain projection requires a card-specific transform except for canonical M05', () => {
+    assert.equal(canProjectHistoryMap('M05', false), true);
+    assert.equal(canProjectHistoryMap('M01', false), false);
+    assert.equal(canProjectHistoryMap('M02', false), false);
+    assert.equal(canProjectHistoryMap('M03', false), false);
+    assert.equal(canProjectHistoryMap('M04', false), false);
+    assert.equal(canProjectHistoryMap('M06', false), false);
+    assert.equal(canProjectHistoryMap('M06', true), true);
+});
+
+test('only image cards load into the terrain overlay texture', () => {
+    assert.equal(canLoadHistoryMapTexture('image'), true);
+    assert.equal(canLoadHistoryMapTexture('pdf'), false);
 });

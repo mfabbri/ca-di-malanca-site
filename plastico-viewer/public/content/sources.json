@@ -1,5 +1,30 @@
 {
   "schema_version": "1.0",
   "model_id": "camalanca-plastico-v08",
-  "sources": []
+  "sources": [
+    {
+      "id": "site-archive-purocielo",
+      "label": "Sito Ca’ di Malanca",
+      "citation": "La 36ma Brigata Garibaldi e la Battaglia di Purocielo",
+      "provenance": "Copia dell’archivio locale del sito precedente, acquisita entro il 2024.",
+      "review_status": "reviewed",
+      "publication_status": "approved"
+    },
+    {
+      "id": "site-archive-partisan-trail",
+      "label": "Sito Ca’ di Malanca",
+      "citation": "Il sentiero dei partigiani: un sentiero per ricordare",
+      "provenance": "Copia dell’archivio locale del sito precedente, acquisita entro il 2024.",
+      "review_status": "reviewed",
+      "publication_status": "approved"
+    },
+    {
+      "id": "site-archive-museum",
+      "label": "Sito Ca’ di Malanca",
+      "citation": "Pagina “Museo”",
+      "provenance": "Copia dell’archivio locale del sito precedente, acquisita entro il 2024.",
+      "review_status": "reviewed",
+      "publication_status": "approved"
+    }
+  ]
 }

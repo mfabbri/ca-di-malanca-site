@@ -2,12 +2,21 @@
 
 ## Prossimo passo
 
-T13c.1 — verificare sul modello reale la sovrapposizione e la proiezione delle
-carte supportate oltre M05. T13b ha coperto consultazione e overlay provvisorio;
-il confronto A/B della proiezione sul modello ha riguardato M05 soltanto. T13e.1
-resta pianificato per separare i testi delle località dal codice e definire il
-confine d’importazione Me.Mo.Ri.A. T13d resta aperto per la verifica della
-timeline con eventi revisionati realmente disponibili; non inventare contenuti.
+T13e.1 — catalogo locale dei contenuti delle località implementato: sette
+riepiloghi revisionati e cinque stati vuoti in `public/content/places.json`,
+legati ai 12 ID stabili del catalogo spaziale runtime. Citazioni e provenienza
+risolvono i tre record di `sources.json`. Validazione di modello, ID, stati e
+riferimenti; descrizioni locali Editor senza attribuzione ereditata; Visitatore
+gated da posizione, riepilogo e fonti idonei. Test viewer 49/49, build e
+`git -c core.whitespace=cr-at-eol diff --check` PASS; confronto deterministico
+Verifica integrata nel browser PASS: Cà di Malanca mostra riepilogo e fonti,
+Piano di Sopra resta vuota, e Visitatore non mostra schede finché i punti non
+sono revisionati/approvati. Nel checkout non è stato trovato un campione
+Me.Mo.Ri.A revisionato: il contratto di importazione, mapping e attribuzione
+resta aperto e non si dichiara compatibilità. T13c.1 è verificato localmente sul
+modello ma resta in attesa di accettazione visiva dell’operatore. T13d resta
+aperto per la verifica della timeline con eventi revisionati realmente
+disponibili; non inventare contenuti.
 
 Implementazione locale T13d: la timeline usa il catalogo sorgente revisionato,
 si aggiorna quando il catalogo arriva e al cambio modalità, accetta `map_refs`

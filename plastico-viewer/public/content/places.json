@@ -1,0 +1,126 @@
+{
+  "schema_version": "1.0",
+  "model_id": "camalanca-plastico-v08",
+  "places": [
+    {
+      "poi_id": "7eb96959-2202-4090-9c90-8fc993a83b97",
+      "review_status": "reviewed",
+      "publication_status": "approved",
+      "summary": "Casa ottocentesca e sede del Centro di Documentazione della Resistenza. Nella ricostruzione della battaglia, da qui partì l’attacco partigiano del 10 ottobre 1944.",
+      "source_refs": ["site-archive-museum", "site-archive-purocielo"],
+      "photos": [],
+      "person_refs": [],
+      "event_refs": []
+    },
+    {
+      "poi_id": "81bf4ec9-acb3-42c3-9028-dd7cd1c2b9d0",
+      "review_status": "reviewed",
+      "publication_status": "approved",
+      "summary": "Nell’area di Monte Colombo le squadre partigiane difesero le posizioni, contribuendo al passaggio di molti combattenti attraverso il Rio di Cò verso Poggio Termine.",
+      "source_refs": ["site-archive-purocielo"],
+      "photos": [],
+      "person_refs": [],
+      "event_refs": []
+    },
+    {
+      "poi_id": "1cf333ea-0326-4a34-9ea7-3383d177f632",
+      "review_status": "reviewed",
+      "publication_status": "approved",
+      "summary": "Qui aveva sede il comando partigiano. All’alba dell’11 ottobre 1944 la casa fu attaccata dalle forze tedesche provenienti da Purocielo.",
+      "source_refs": ["site-archive-purocielo"],
+      "photos": [],
+      "person_refs": [],
+      "event_refs": []
+    },
+    {
+      "poi_id": "3f99ee4d-46c4-4e72-90bd-b2967a5c9d56",
+      "review_status": "reviewed",
+      "publication_status": "approved",
+      "summary": "I partigiani in ritirata raggiunsero Poggio Termine l’11 ottobre; la pagina segnala qui la presenza dell’infermeria. Il crinale fu poi difeso dagli attacchi del giorno successivo.",
+      "source_refs": ["site-archive-purocielo"],
+      "photos": [],
+      "person_refs": [],
+      "event_refs": []
+    },
+    {
+      "poi_id": "3b417b08-c3a7-4c3c-9fa7-7c3805496e28",
+      "review_status": "reviewed",
+      "publication_status": "approved",
+      "summary": "Le postazioni sul crinale della Torre di Calamello contribuirono alla difesa partigiana del 12 ottobre 1944.",
+      "source_refs": ["site-archive-purocielo"],
+      "photos": [],
+      "person_refs": [],
+      "event_refs": []
+    },
+    {
+      "poi_id": "49231a30-ebc6-41f0-beb8-195a66c979ce",
+      "review_status": "reviewed",
+      "publication_status": "approved",
+      "summary": "La chiesa di Purocielo è indicata come accesso al Sentiero dei partigiani e come riferimento nella parte bassa della valle durante la battaglia.",
+      "source_refs": ["site-archive-purocielo", "site-archive-partisan-trail"],
+      "photos": [],
+      "person_refs": [],
+      "event_refs": []
+    },
+    {
+      "poi_id": "900cef20-9b83-4037-839f-cfbf55a688be",
+      "review_status": "reviewed",
+      "publication_status": "approved",
+      "summary": "Il sito la colloca lungo il percorso tra Cà di Gostino e il crinale di Monte Colombo; un sentiero secondario passa poco sopra questa casa.",
+      "source_refs": ["site-archive-purocielo", "site-archive-partisan-trail"],
+      "photos": [],
+      "person_refs": [],
+      "event_refs": []
+    },
+    {
+      "poi_id": "66791209-2f52-48e3-8477-487294d9bdaa",
+      "review_status": "unreviewed",
+      "publication_status": "unapproved",
+      "summary": "",
+      "source_refs": [],
+      "photos": [],
+      "person_refs": [],
+      "event_refs": []
+    },
+    {
+      "poi_id": "5e2fd82a-7ddc-47c3-a8b2-b7bc37d8f5b2",
+      "review_status": "unreviewed",
+      "publication_status": "unapproved",
+      "summary": "",
+      "source_refs": [],
+      "photos": [],
+      "person_refs": [],
+      "event_refs": []
+    },
+    {
+      "poi_id": "630611a9-804b-40b7-8e4e-fa25470f87ab",
+      "review_status": "unreviewed",
+      "publication_status": "unapproved",
+      "summary": "",
+      "source_refs": [],
+      "photos": [],
+      "person_refs": [],
+      "event_refs": []
+    },
+    {
+      "poi_id": "6e4da05d-c50c-4b7e-b1de-994e9df6b3ad",
+      "review_status": "unreviewed",
+      "publication_status": "unapproved",
+      "summary": "",
+      "source_refs": [],
+      "photos": [],
+      "person_refs": [],
+      "event_refs": []
+    },
+    {
+      "poi_id": "8e43aa6b-e469-430a-8bf6-488e64d5e0a6",
+      "review_status": "unreviewed",
+      "publication_status": "unapproved",
+      "summary": "",
+      "source_refs": [],
+      "photos": [],
+      "person_refs": [],
+      "event_refs": []
+    }
+  ]
+}
