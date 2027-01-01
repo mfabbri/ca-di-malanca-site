@@ -11,6 +11,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { mountCinematicPreview } from './cinematicPreview';
+import { createDtmTerrainPreview } from './dtmTerrainPreview';
 
 const BASE =
     import.meta.env.BASE_URL + 'models/';
@@ -53,6 +54,9 @@ document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
             <button id="reset">Ripristina vista</button>
             <label for="lighting">Visualizzazione</label>
             <select id="lighting"><option value="original">Texture originale</option><option value="relief">Rilievo illuminato</option></select>
+            <label class="check"><input type="checkbox" id="dtm-terrain-preview">Superficie 3D DTM — prova locale</label>
+            <p class="note">DTM 5×5 m · fasce bianche riempite con rilievo scenografico · quote fuori campione interpolate.</p>
+            <p class="note" id="dtm-terrain-status" role="status">Prova DTM in caricamento.</p>
             <details id="technical" hidden><summary>Strumenti tecnici</summary>
             <h3>Livelli informativi</h3>
             <label class="check">
@@ -555,6 +559,22 @@ const mapOverlay = createMapOverlay(scene, document.querySelector<HTMLElement>('
         const ray = new THREE.Raycaster(new THREE.Vector3(x, 2, z), new THREE.Vector3(0,-1,0));
         return ray.intersectObject(current,true)[0]?.point ?? null;
     }, p => hotspots.mapCandidate(p), hotspots.references, hotspots.mapTargets, () => current, hotspots.hasPendingPointEdit);
+const dtmTerrainPreview = createDtmTerrainPreview(
+    scene,
+    () => {
+        const mapOn = document.querySelector<HTMLInputElement>('#map-on');
+        if (mapOn?.checked) {
+            mapOn.checked = false;
+            mapOn.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        const mapTerrain = document.querySelector<HTMLInputElement>('#map-terrain');
+        if (mapTerrain?.checked) {
+            mapTerrain.checked = false;
+            mapTerrain.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        mapOverlay.disableProjection();
+    },
+);
 selectTimelineMap = mapId => {
     if (document.querySelector<HTMLSelectElement>('#poi-mode')?.value !== 'editor') return false;
     return mapOverlay.selectCard(mapId);
@@ -751,6 +771,7 @@ renderer.setAnimationLoop(() => {
     if (frameTimes.length > 120) frameTimes.shift();
     controls.update();
     const projectionActive = mapOverlay.update();
+    dtmTerrainPreview.update();
     renderer.render(scene, camera);
     hotspots.update(camera, current);
     if (!terrainToggle.checked) activationLatency.cancel();

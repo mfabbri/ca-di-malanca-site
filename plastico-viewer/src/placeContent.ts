@@ -1,118 +1,101 @@
 import { catalogSeed } from './catalogSeed';
+import { eligibleTimelineSources, isTimelineSourceCatalogValid, type TimelineSource } from './timeline';
+import { editorPlaceDisplay, isEditorPlaceSummaryEligible, isPlaceContentCatalogValid, isVisitorPlaceSummaryEligible } from './placeCatalog';
 
-// Editorial data is independent from spatial review and browser edits.
-export interface PlaceContent {
-    poi_id: string;
-    review_status: 'unreviewed' | 'reviewed';
-    summary: string;
+type PlaceCardPoint = {
+    id: string;
+    label: string;
+    title: string;
+    description: string;
+    position_status: string;
+    review_status: string;
+    publication_status?: string;
     source_refs: string[];
-    source_note: string;
-    photos: { asset_id: string; caption: string; source_ref: string }[];
-    person_refs: string[];
-    event_refs: string[];
+};
+
+let spatialPoiIds = new Set((catalogSeed.points as Array<{ id: string }>).map(point => point.id));
+let placeDataPromise: Promise<{ catalog: unknown; sources: TimelineSource[] }> | undefined;
+const renderVersions = new WeakMap<HTMLElement, number>();
+
+export function setPlaceSpatialIdentity(points: readonly { id: string }[]) {
+    spatialPoiIds = new Set(points.map(point => point.id));
 }
 
-const sourceNotes = {
-    purocielo: { id: 'site-archive-purocielo', label: 'Sito Ca’ di Malanca', citation: '“La 36ma Brigata Garibaldi e la Battaglia di Purocielo”', provenance: 'Copia dell’archivio locale del sito precedente, acquisita entro il 2024.' },
-    trail: { id: 'site-archive-partisan-trail', label: 'Sito Ca’ di Malanca', citation: '“Il sentiero dei partigiani: un sentiero per ricordare”', provenance: 'Copia dell’archivio locale del sito precedente, acquisita entro il 2024.' },
-    museum: { id: 'site-archive-museum', label: 'Sito Ca’ di Malanca', citation: 'Pagina “Museo”', provenance: 'Copia dell’archivio locale del sito precedente, acquisita entro il 2024.' },
-};
-const sourceNote = (...sources: typeof sourceNotes[keyof typeof sourceNotes][]) =>
-    sources.map(source => `${source.label}, ${source.citation} (${source.provenance})`).join(' ');
-
-const placeCaptions: Record<string, Pick<PlaceContent, 'summary' | 'source_refs' | 'source_note'>> = {
-    'Cà di Malanca': {
-        summary: 'Casa ottocentesca e sede del Centro di Documentazione della Resistenza. Nella ricostruzione della battaglia, da qui partì l’attacco partigiano del 10 ottobre 1944.',
-        source_refs: [sourceNotes.museum.id, sourceNotes.purocielo.id],
-        source_note: sourceNote(sourceNotes.museum, sourceNotes.purocielo),
-    },
-    'Cà di Gostino': {
-        summary: 'Qui aveva sede il comando partigiano. All’alba dell’11 ottobre 1944 la casa fu attaccata dalle forze tedesche provenienti da Purocielo.',
-        source_refs: [sourceNotes.purocielo.id],
-        source_note: sourceNote(sourceNotes.purocielo),
-    },
-    'Cà di Monte Colombo': {
-        summary: 'Nell’area di Monte Colombo le squadre partigiane difesero le posizioni, contribuendo al passaggio di molti combattenti attraverso il Rio di Cò verso Poggio Termine.',
-        source_refs: [sourceNotes.purocielo.id],
-        source_note: sourceNote(sourceNotes.purocielo),
-    },
-    'Poggio Termine di Sopra': {
-        summary: 'I partigiani in ritirata raggiunsero Poggio Termine l’11 ottobre; la pagina segnala qui la presenza dell’infermeria. Il crinale fu poi difeso dagli attacchi del giorno successivo.',
-        source_refs: [sourceNotes.purocielo.id],
-        source_note: sourceNote(sourceNotes.purocielo),
-    },
-    'Torre di Calamello': {
-        summary: 'Le postazioni sul crinale della Torre di Calamello contribuirono alla difesa partigiana del 12 ottobre 1944.',
-        source_refs: [sourceNotes.purocielo.id],
-        source_note: sourceNote(sourceNotes.purocielo),
-    },
-    Purocielo: {
-        summary: 'La chiesa di Purocielo è indicata come accesso al Sentiero dei partigiani e come riferimento nella parte bassa della valle durante la battaglia.',
-        source_refs: [sourceNotes.purocielo.id, sourceNotes.trail.id],
-        source_note: sourceNote(sourceNotes.purocielo, sourceNotes.trail),
-    },
-    'Cà di Marcone': {
-        summary: 'Il sito la colloca lungo il percorso tra Cà di Gostino e il crinale di Monte Colombo; un sentiero secondario passa poco sopra questa casa.',
-        source_refs: [sourceNotes.purocielo.id, sourceNotes.trail.id],
-        source_note: sourceNote(sourceNotes.purocielo, sourceNotes.trail),
-    },
-};
-
-export function reviewedPlaceCaption(title: string) {
-    return placeCaptions[title];
+function loadPlaceData() {
+    return placeDataPromise ??= Promise.all([
+        fetch(import.meta.env.BASE_URL + 'content/places.json'),
+        fetch(import.meta.env.BASE_URL + 'content/sources.json'),
+    ]).then(async ([placeResponse, sourceResponse]) => {
+        if (!placeResponse.ok || !sourceResponse.ok) throw new Error('Catalogo editoriale non disponibile');
+        const [catalog, sourceCatalog] = await Promise.all([placeResponse.json(), sourceResponse.json()]);
+        if (!isTimelineSourceCatalogValid(sourceCatalog, catalogSeed.model_id)) throw new Error('Catalogo fonti non valido');
+        return { catalog, sources: eligibleTimelineSources(sourceCatalog, catalogSeed.model_id) };
+    });
 }
 
-export const editorialCatalog = {
-    schema_version: '1.0',
-    model_id: catalogSeed.model_id,
-    sources: Object.values(sourceNotes),
-    places: (catalogSeed.points as Array<{id:string;title:string}>).map((p): PlaceContent => {
-        const caption = placeCaptions[p.title];
-        return {
-            poi_id: p.id,
-            review_status: caption ? 'reviewed' : 'unreviewed',
-            summary: caption?.summary ?? '',
-            source_refs: caption?.source_refs ?? [],
-            source_note: caption?.source_note ?? '',
-            photos: [], person_refs: [], event_refs: [],
-        };
-    })
-};
-
-export function renderPlaceCard(host: HTMLElement, point?: {id:string; label:string; title:string; position_status:string}) {
-    host.replaceChildren();
-    const add = (tag: string, text: string, className = '') => {
-        const node = document.createElement(tag); node.textContent = text;
-        if (className) node.className = className;
-        host.append(node);
-    };
-    if (!point) {
-        add('h2', 'Scopri le località');
-        add('p', 'Seleziona un numero sul plastico o una località nell’elenco.');
-        return;
+export async function editorPlaceSummary(poiId: string): Promise<{ summary: string; sourceNote: string } | undefined> {
+    try {
+        const { catalog, sources } = await loadPlaceData();
+        const sourceIds = new Set(sources.map(source => source.id));
+        if (!isPlaceContentCatalogValid(catalog, catalogSeed.model_id, spatialPoiIds, sourceIds)) return undefined;
+        const place = catalog.places.find(item => item.poi_id === poiId);
+        if (!isEditorPlaceSummaryEligible(place, sourceIds)) return undefined;
+        const sourceNote = place.source_refs.map(id => sources.find(source => source.id === id)!)
+            .map(source => `${source.label}, ${source.citation} (${source.provenance})`).join(' ');
+        return { summary: place.summary, sourceNote };
+    } catch {
+        return undefined;
     }
-    const entry = editorialCatalog.places.find(p => p.poi_id === point.id) ?? (() => {
-        const caption = placeCaptions[point.title];
-        return caption ? {
-            poi_id: point.id,
-            review_status: 'reviewed' as const,
-            ...caption,
-            photos: [],
-            person_refs: [],
-            event_refs: [],
-        } : undefined;
-    })();
-    add('div', 'LOCALITÀ ' + point.label, 'eyebrow');
-    add('h2', point.title);
-    if (point.position_status !== 'reviewed') add('p', 'Posizione indicativa sul plastico.', 'note');
-    add('h3', 'Il luogo');
-    add('p', entry?.review_status === 'reviewed' && entry.source_refs.length && entry.summary.trim() ? entry.summary : 'Scheda storica in preparazione.');
-    if (entry?.review_status === 'reviewed' && entry.source_note) add('small', `Fonte: ${entry.source_note}`, 'note');
-    add('h3', 'Fotografie e documenti');
-    const media = document.createElement('div'); host.append(media);
-    void renderMedia(media, point.id);
-    const relations = document.createElement('div'); host.append(relations);
-    void renderRelations(relations, point.id);
+}
+
+export function renderPlaceCard(host: HTMLElement, point?: PlaceCardPoint, mode = 'visitor') {
+    const version = (renderVersions.get(host) ?? 0) + 1;
+    renderVersions.set(host, version);
+    const draw = (catalog?: unknown, sources: TimelineSource[] = []) => {
+        if (!host.isConnected || renderVersions.get(host) !== version) return;
+        host.replaceChildren();
+        const add = (tag: string, text: string, className = '') => {
+            const node = document.createElement(tag); node.textContent = text;
+            if (className) node.className = className;
+            host.append(node);
+        };
+        if (!point) {
+            add('h2', 'Scopri le località');
+            add('p', 'Seleziona un numero sul plastico o una località nell’elenco.');
+            return;
+        }
+
+        const sourceIds = new Set(sources.map(source => source.id));
+        const validCatalog = isPlaceContentCatalogValid(catalog, catalogSeed.model_id, spatialPoiIds, sourceIds);
+        const place = validCatalog ? catalog.places.find(item => item.poi_id === point.id) : undefined;
+        const editorSummary = isEditorPlaceSummaryEligible(place, sourceIds);
+        const visitorSummary = isVisitorPlaceSummaryEligible(point, place, sourceIds);
+        const editorDisplay = mode === 'editor' ? editorPlaceDisplay(point.description, place, sourceIds) : undefined;
+
+        add('div', 'LOCALITÀ ' + point.label, 'eyebrow');
+        add('h2', point.title);
+        if (point.position_status !== 'reviewed') add('p', 'Posizione indicativa sul plastico.', 'note');
+        add('h3', 'Il luogo');
+        if (editorDisplay?.kind === 'draft') {
+            add('p', editorDisplay.summary);
+            add('small', 'Descrizione locale dell’Editor; contenuto da revisionare.', 'note');
+        } else if (mode === 'visitor' && visitorSummary || editorDisplay?.kind === 'catalog' && editorSummary) {
+            add('p', place!.summary);
+            const citations = place!.source_refs.map(id => sources.find(source => source.id === id)!)
+                .map(source => `${source.label}, ${source.citation} (${source.provenance})`).join(' ');
+            add('small', `Fonte: ${citations}`, 'note');
+        } else {
+            add('p', 'Scheda storica in preparazione.');
+        }
+        add('h3', 'Fotografie e documenti');
+        const media = document.createElement('div'); host.append(media);
+        void renderMedia(media, point.id);
+        const relations = document.createElement('div'); host.append(relations);
+        void renderRelations(relations, point.id);
+    };
+
+    draw();
+    if (point) void loadPlaceData().then(({ catalog, sources }) => draw(catalog, sources)).catch(() => draw());
 }
 
 interface MediaAsset {

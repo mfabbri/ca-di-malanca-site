@@ -1,5 +1,5 @@
 import { catalogSeed } from './catalogSeed';
-import { renderPlaceCard, reviewedPlaceCaption } from './placeContent';
+import { editorPlaceSummary, renderPlaceCard, setPlaceSpatialIdentity } from './placeContent';
 import { eligibleVisitorPoints } from './catalogPolicy';
 import * as THREE from 'three';
 
@@ -77,6 +77,7 @@ export function createHotspots(
 ) {
     let points: POI[] = validateCatalog(structuredClone(catalogSeed) as unknown as Catalog);
     let seed = structuredClone(points);
+    setPlaceSpatialIdentity(seed);
     const timelineCatalogListeners = new Set<() => void>();
     function migrate(items: POI[]) { return items.map(p => { const original = seed.find(q => q.id === p.id); return {...p, position_origin: p.position_origin ?? (original && original.label === p.label && original.position.every((v,i)=>v===p.position[i]) ? original.position_origin : 'legacy_derived_or_uncertain')}; }); }
     let selectedId: string | null = null;
@@ -257,14 +258,22 @@ export function createHotspots(
         get('poi-detail-title').textContent =
             p.label + ' - ' + p.title;
 
-        const caption = p.description.trim() ? undefined : reviewedPlaceCaption(p.title);
-        get('poi-detail-description').textContent =
-            p.description || caption?.summary || 'Descrizione da inserire';
-        get('poi-detail-status').textContent = caption
-            ? 'Fonte: ' + caption.source_note
-            : p.description.trim() ? 'Descrizione locale dell’Editor; contenuto da revisionare.' : 'Contenuto da revisionare';
+        const detailDescription = get('poi-detail-description');
+        const detailStatus = get('poi-detail-status');
+        detailDescription.textContent = p.description || 'Caricamento riepilogo editoriale…';
+        detailStatus.textContent = p.description.trim()
+            ? 'Descrizione locale dell’Editor; contenuto da revisionare.'
+            : 'Riepilogo editoriale e fonti separati dalla descrizione locale.';
+        if (!p.description.trim()) {
+            const requestedId = p.id;
+            void editorPlaceSummary(p.id).then(content => {
+                if (selectedId !== requestedId || mode.value !== 'editor' || description.value.trim()) return;
+                detailDescription.textContent = content?.summary ?? 'Descrizione da inserire';
+                detailStatus.textContent = content ? 'Fonte: ' + content.sourceNote : 'Contenuto da revisionare';
+            });
+        }
 
-        renderPlaceCard(get('visitor-card'), p);
+        renderPlaceCard(get('visitor-card'), p, mode.value);
         showPosition();
         refresh();
         get('poi-back-model').hidden = false;
@@ -288,7 +297,7 @@ export function createHotspots(
         description.value = '';
 
         get('poi-detail').hidden = true;
-        renderPlaceCard(get('visitor-card'));
+        renderPlaceCard(get('visitor-card'), undefined, mode.value);
 
         showPosition();
         refresh();
@@ -391,6 +400,7 @@ export function createHotspots(
             if (incoming.length === 0) return;
             const localPoints = points;
             seed = structuredClone(incoming);
+            setPlaceSpatialIdentity(seed);
             points = incoming.map(original => {
                 const saved = localPoints.find(point => point.id === original.id || point.label === original.label);
                 return saved ? {...original, ...saved, id: original.id} : original;
@@ -417,8 +427,11 @@ export function createHotspots(
         if (mode.value === 'visitor') {
             if (selectedId && !visitorPoints().some(p => p.id === selectedId)) clear();
             get<HTMLInputElement>('poi-occlusion').checked = false;
-            renderPlaceCard(get('visitor-card'), visitorPoints().find(p=>p.id===selectedId));
         }
+        const selected = mode.value === 'visitor'
+            ? visitorPoints().find(p => p.id === selectedId)
+            : points.find(p => p.id === selectedId);
+        renderPlaceCard(get('visitor-card'), selected, mode.value);
         refresh();
     });
 
@@ -718,7 +731,7 @@ export function createHotspots(
     }
 
     refresh();
-    renderPlaceCard(get('visitor-card'));
+    renderPlaceCard(get('visitor-card'), undefined, mode.value);
 
     if (storageError) {
         message.textContent =
