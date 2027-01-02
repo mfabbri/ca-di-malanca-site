@@ -1,14 +1,24 @@
 # Roadmap autorevole — piano dopo la revisione architetturale
 Aggiornamento: 30/12/2026 — T13a/T13b/T13b.1 e T13c funzionale accettati; T13c.1 verificato localmente sul modello, accettazione operatore pendente; T13d ha una revisione visiva locale parziale, con la correzione del blocco punto/carta verificata; T13e.1 ha catalogo locale e verifica integrata completati, mentre il contratto Me.Mo.Ri.A attende un campione revisionato; gate prestazionali avanzati obbligatori prima del rilascio pubblico; nessun rilascio pubblico autorizzato.
 
+Stato del percorso editoriale/di rilascio: T01 circoscritto, lettura staging
+T03a e controlli GitHub T02a verificati e da riusare senza ripetizioni. Il
+piano Register.it attuale non prevede SSH né SFTP: dato confermato
+dall’operatore, non da ricontrollare. FTP è il canale di propagazione scelto
+per staging e produzione. L’esito del probe production si consulta nel
+registro privato; non avviare run duplicate. L’automazione del rilascio FTP,
+i controlli del workflow, audit/mapping durevoli e T07 end-to-end restano da
+completare. Host, percorsi e credenziale comune sono già custoditi nel
+registro privato e non vanno richiesti di nuovo (D91–D92).
+
 | ID | Increment | Acceptance / exit criteria | Depends on |
 |---|---|---|---|
 | T00 | Repository consolidation | Roadmap, source preservation, routing, CLI/release guidance, exclusions and local review consolidated | — |
-| T01 | Technical assessment — partial | Assess the active theme, platform interfaces and available evidence; assign each evidence gap and gate. Closure does not validate unverified targets | — |
-| T01a | Environment readiness — partial | Review isolation, recoverability, rendering parity, mobile access and side effects. Any environment change requires scoped approval | T01 |
-| T01b | Identity and capability assessment — partial | Define least-privilege identities, capability boundaries and target isolation without placing credentials in Git | T01a |
+| T01 | Technical assessment — scoped assessment documented | The available evidence and its limits are assigned to gates. Do not repeat completed inventory/access checks; this does not certify unverified targets | — |
+| T01a | Environment readiness — partial, residual checks only | Existing staging and review workflow are documented. Effective SQL isolation, recovery boundaries, parity and side effects remain operation-specific gaps; no blanket re-assessment | T01 |
+| T01b | Identity and capability — scoped identity/read check passed; isolation residuals open | Staging identity and scoped read were verified under T03a. Keep capability/isolation checks limited to the operation that depends on them; do not repeat the successful read | T01a |
 | T02 | Repository governance — offline scope approved | Roadmap, architecture and workflow rules accepted for offline T03; broader operational gates remain open | — |
-| T02a | CI/CD foundation — CI verified; non-production probe passed; production pending | Repository CI and main-branch integration gate are verified. Production release remains a separate, unapproved operation | T01b,T02 |
+| T02a | GitHub CI and environment gates — verified; automated deployment process remains open | PR/`main` CI, branch protection and environment-gate configuration are verified; do not repeat. D90–D92 fix FTP and the shared credential, with no manual file transfer. D93 fixes local tests → PR/CI → explicit `workflow_dispatch` selecting the successful `main` CI ZIP/commit/digest for staging → staging review → GitHub production approval → automatic promotion of the same ZIP. Prefer isolated private runner, backups and private audit/recovery record. Workflow and release checks remain to be implemented | T01b,T02 |
 | T03 | Offline CLI foundation — integrated in main | Python package, command validation, timeouts and pagination; synthetic fixtures and mocked HTTP only | T02 (scoped approval) |
 | T03a | Read-only integration — scoped check passed | Identity, read-only capability and a single-page read were verified within the approved scope; no writes or rendering certification | T03,T01b |
 | T04 | Media management — local checks and limited trial | MIME/size validation, metadata, deduplication and mocked tests; any live write requires separate approval and durable audit/mapping | T03a,T02a |
@@ -53,7 +63,7 @@ T13a/T13b/T13b.1 remain operator accepted and closed. T13c is functionally accep
 
 Sono disponibili strumenti locali per il controllo dei media, l'anteprima Gutenberg e la pianificazione delle bozze. Le modalità d'uso e i limiti sono nella [guida editoriale](editorial-local.md). I gate di integrazione, revisione e promozione restano applicabili.
 
-Priority: T01–T09, including T01a, T01b and T02a, remain MVP gates. No production publishing until T07 gates are verified. T10 is optional; the T11–T15 digital-twin track is separate from the editorial MVP. T13f remains mandatory before public release of the 3D viewer. Offline approval does not grant live integration or deployment authorization.
+Priority: the scoped T01 assessment and verified T02a GitHub controls are complete and must not be repeated. Only the documented T01a/T01b isolation and capability residuals remain, when relevant to an operation. The Register.it transport/deploy path, durable audit/mapping and T07 end-to-end promotion remain open. No production publishing until T07 gates are verified. T10 is optional; the T11–T15 digital-twin track is separate from the editorial MVP. T13f remains mandatory before public release of the 3D viewer. Offline approval does not grant live integration or deployment authorization.
 
 ## Preparazione locale del piano media
 
@@ -68,8 +78,8 @@ non cambiano.
 | Incremento | Evidenza in main / storica | Residuo per uscita |
 |---|---|---|
 | T00 | PR #1 unita; repository consolidato | Governance operativa T02 distinta |
-| T01/T01a/T01b | Assessment e prove circoscritte documentati | Restano da verificare isolamento, capability e riproducibilità; non estendere esiti oltre il perimetro esaminato |
-| T02/T02a | Governance offline approvata; CI e gate PR verificati | Il metodo di deployment non è certificato; audit/mapping e gate T01b/T03a restano aperti |
+| T01/T01a/T01b | Assessment circoscritto, identità staging e lettura singola verificati | Nessuna ripetizione dell’assessment o della lettura riuscita. Restano solo i controlli documentati di isolamento/capability necessari a operazioni che ne dipendono |
+| T02/T02a | Governance offline, CI, protezione `main` e configurazione environment verificate | Riutilizzare l’esito registrato privatamente del probe production, senza ripeterlo. FTP e credenziale comune sono fissati (D90/D91), nessun upload manuale (D92). Il flusso D93 parte dai test WordPress locali, seleziona con dispatch il run CI/ZIP/commit/digest per staging e promuove lo stesso ZIP dopo review e approvazione production. Workflow, backup/audit e rollback restano da implementare/collaudare |
 | T03 | PR #9, package e CLI offline, fixture e 32 metodi di test in `tests/test_editorial_cli.py` | Fondazione implementata/integrata; esiti storici nel documento CLI, nessun nuovo run o certificazione del checkout locale |
 | T03a | Read-only integration candidate and 10 simulated test methods | Not exposed as a live CLI command; identity, isolation and consent gates remain |
 | T04 | Offline planning and reconciliation; six unit tests and one simulated end-to-end test | Backend persistence, rights and any live-write approval remain open |
@@ -78,9 +88,9 @@ non cambiano.
 | T07–T09 | Contratti di promozione, guida recovery e metriche agenti disponibili | Nessun flusso di promozione/pubblicazione end-to-end attestato; T08/T09 aperti |
 | T10–T15 | Pianificati (T10 opzionale) | Non bloccano MVP editoriale |
 
-**Priorità attiva per la chiusura dei gate:** riusare evidenze già valide senza ripetere attività concluse. Verificare le lacune residue di isolamento e capacità T03a; mantenere approvazione, audit e mapping come gate separati prima di ogni scrittura. Il metodo di deployment resta da validare. T04/T05 mantengono i propri prerequisiti; non riscrivere i planner già integrati.
+**Priorità attiva per la chiusura dei gate:** riusare evidenze già valide senza ripetere attività concluse. Consultare il registro privato per il probe production già eseguito; non avviare altre run. Verificare solo eventuali lacune residue di isolamento/capability richieste dalla specifica operazione; mantenere approvazione, audit e mapping come gate separati prima di ogni scrittura. Implementare il rilascio FTP automatizzato per Register.it, riusando target e credenziale già custoditi privatamente (D91–D92); non introdurre passaggi manuali FTP/File Manager. T04/T05 mantengono i propri prerequisiti; non riscrivere i planner già integrati.
 
-**Percorso critico successivo:** chiudere i controlli T01/T01a/T01b e le lacune T03a; completare T02a e la persistenza audit/mapping prima di nuove scritture. Poi verificare T04 per i media necessari, T06 per i template scelti, T07 per la promozione selettiva, T08 per la mostra e T09 per le misure editoriali. T10 è opzionale; il lavoro 3D segue il proprio percorso. Le criticità di integrazione del backend media restano aperte.
+**Percorso critico successivo:** non riaprire l’assessment T01 né i controlli GitHub T02a già verificati, e non ripetere probe o raccolta di host/credenziali. Implementare D93–D94: legame verificabile fra prove locali, commit, ZIP CI e digest; dispatch staging; runner isolato; lock per target; preflight, backup riletto e audit privato; upload delle sole differenze in ordine di dipendenza tramite file temporanei, hash e rinomina finale; verifica e rollback; promozione dello stesso artefatto dopo review e gate production. Prima delle operazioni live restano necessari audit/mapping durevoli e i soli controlli T01a/T01b pertinenti. T04/T06/T07 mantengono le proprie dipendenze editoriali; T08/T09 seguono. T10 è opzionale; il lavoro 3D segue il proprio percorso.
 
 Le sezioni successive conservano evidenze e criteri storici; in caso di divergenza lo stato riconciliato sopra prevale per lo stato Git e la scelta del prossimo work package. I gate e i consensi circoscritti restano invariati.
 
@@ -292,9 +302,9 @@ di mapping prima dell’applicazione. T07 blocca collisioni di ID, destinazioni
 non canoniche e riferimenti residui nei contenuti verificati. I test sono
 sintetici; non attestano un’operazione reale.
 
-Il percorso critico resta T01/T01a/T01b/T03a e T02a, seguito da T04/T05/T06
-per il perimetro necessario a T07. I controlli locali non attestano
-l’applicazione effettiva dei gate o il metodo di rilascio. Riutilizzare le
-evidenze pertinenti prima di nuove verifiche; i test offline non autorizzano
-operazioni reali.
+Questo percorso critico descrive un checkpoint precedente ed è superato dallo
+stato riconciliato all’inizio della roadmap: T01 circoscritto, T03a lettura e
+controlli GitHub T02a già verificati non vanno ripetuti. Restano i residui
+T01a/T01b pertinenti, il trasporto Register.it, audit/mapping e T07. I test
+offline non autorizzano operazioni reali.
 

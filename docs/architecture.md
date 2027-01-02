@@ -47,6 +47,35 @@ Il collaudo DriveHub resta parziale. Vedi [verifiche](drivehub-rest-offline.md).
 
 See docs/environments.md and docs/deployment.md. Staging is mandatory before production. Release manifest binds source ID, reviewed staging revision/content hash, source commit, renderer/theme version, media bytes and metadata, reference graph and target identity. Promotion remaps IDs and URLs; never copies database or staging credentials. Fail closed if references cannot resolve, staging changed, production drifted, or audit/state cannot persist. No secrets in manifests. Existing published pages remain read-only in MVP. Separate theme deployment from content promotion.
 
+## Flusso di rilascio del codice tema
+
+Il rilascio del child theme è distinto dalla promozione editoriale T07. Le prove
+partono dall’installazione WordPress locale, distinta dal checkout; staging
+resta il passaggio obbligatorio prima della produzione.
+
+1. Provare localmente il commit candidato e registrare commit e manifest dei
+   file del child theme coperti dalle prove.
+2. Eseguire PR e CI. Dopo il merge, usare l’artefatto ZIP immutabile prodotto
+   dalla CI riuscita su `main` per quel commit. Confrontare commit/digest con
+   il manifest locale; ripetere le prove locali se il tema è cambiato.
+3. Avviare staging con `workflow_dispatch`, indicando la run CI e l’artefatto
+   esatto. Non distribuire automaticamente solo perché il merge è riuscito.
+   L’upload FTP è automatico e usa un esecutore privato isolato, riservato a
+   ref fidati e con accesso alla custodia privata esistente; non esegue codice
+   di PR non fidate.
+4. Acquisire e verificare un backup prima di ciascun trasferimento; distribuire
+   solo i file del child theme, verificare gli hash remoti e conservare audit e
+   riferimenti di recupero in sede privata. Provare il rollback su staging.
+5. Dopo smoke test e revisione visiva staging, attendere l’approvazione
+   dell’environment production e trasferire lo stesso artefatto e digest,
+   senza ricostruirlo. Ripetere backup e verifica per il target production.
+
+La durata attuale dell’artefatto CI è sette giorni. Il processo deve conservarlo
+fino alla decisione production, senza sostituirlo con una ricostruzione. FTP,
+credenziale comune e assenza di upload manuali sono già decisi in D90–D92;
+implementazione del workflow, runner, backup, audit e rollback verificato
+restano da completare.
+
 ## Strategia di promozione confermata
 
 La revisione architettonica in sola lettura ha confermato il percorso T07.

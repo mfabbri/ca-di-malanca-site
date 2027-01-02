@@ -463,16 +463,31 @@ richiede consenso specifico.
 
 ## Gate operativi — verifica aggiornata
 
-T02a documenta i controlli CI e i gate di rilascio; il metodo di deployment
-resta da verificare. T01b lascia aperti i controlli di isolamento SQL. Il gate
-complessivo resta aperto. Ogni scrittura richiede verifica del target e
-consenso circoscritto.
+Riconciliazione concordata con la revisione architetturale: non
+ripetere l’assessment T01, la lettura staging T03a, i controlli CI/protezione
+`main` T02a o i probe staging già riusciti. Per l’esito del probe production
+già eseguito consultare il record privato; non avviare run duplicate. Se il
+gate richiede approvazione, la decisione spetta all’approvatore.
+Il piano Register.it non include SSH/SFTP, dato confermato dall’operatore e da
+non ricontrollare. FTP è il canale di propagazione scelto per staging e
+produzione. La propagazione FTP deve essere automatizzata senza passaggi
+manuali (D92), riusando host, percorsi e credenziale già custoditi privatamente;
+non richiederli di nuovo. Restano aperti implementazione del workflow FTP,
+audit/mapping durevoli, T07 end-to-end
+e le sole verifiche puntuali di
+isolamento/capability necessarie all’operazione. Le autorizzazioni specifiche
+per scrittura, promozione e pubblicazione restano separate.
 
 ## Collaudo T03a della pagina autorizzata
 
 T03a ha verificato la lettura circoscritta con controllo di identità. La prova
-non certifica rendering, isolamento SQL o permessi di pubblicazione. Restano
-aperti i gate T02a e T01b pertinenti alle operazioni successive.
+non certifica rendering, isolamento SQL o permessi di pubblicazione. Questi
+limiti non annullano l’esito positivo: non ripetere la lettura già verificata.
+Per un’operazione successiva verificare solo i controlli residui che le sono
+necessari; i controlli GitHub T02a risultano verificati. Il piano Register.it
+non offre SSH/SFTP; FTP non cifrato è il canale concordato per file/codice
+tema su staging e produzione. Per D92 il trasferimento va automatizzato,
+senza passaggi manuali; resta da implementare il workflow FTP.
 
 ## Ultimo ciclo locale T05–T07
 
@@ -485,7 +500,7 @@ aperti i gate T02a e T01b pertinenti alle operazioni successive.
 ## Ciclo locale precedente
 
 1. T03a — test locali per letture circoscritte e controllo d’identità. Le verifiche remote restano soggette ai gate applicabili.
-2. T02a — rafforzati i test statici del probe per destinazioni, concorrenza e assenza di deployment. Nessuna run GitHub avviata. Gate remoti e metodo di deploy restano da verificare.
+2. T02a — nota storica di preparazione locale: i test statici del probe furono rafforzati senza avviare run in quel ciclo. Le successive verifiche GitHub sono riportate nella riconciliazione operativa sopra e prevalgono per lo stato corrente.
 3. T04 — la riconciliazione rifiuta anche un URL cambiato per un allegato riusato. Test su snapshot sintetici. Nessun upload eseguito.
 
 I tre interventi sono preparazioni locali. Restano aperti i criteri operativi dei rispettivi pacchetti.
@@ -504,14 +519,14 @@ ambienti distinti. I risultati storici valgono solo per il perimetro verificato.
 | Area | Stato utile alla ripresa |
 |---|---|
 | REST/CLI | Verificate identità del sito e lettura circoscritta di una pagina. Le prove sintetiche restano distinte dalle verifiche live. |
-| T02a | I controlli CI sono documentati; metodo di rilascio e verifiche dei gate restano separati. |
+| T02a | CI, protezione `main`, configurazione environment e probe staging verificati; non ripetere. D90–D92 fissano FTP, credenziale comune e nessun upload manuale. D93–D94 fissano test WordPress locale → PR/CI → dispatch con ZIP CI immutabile a staging → review → approvazione production → stesso ZIP in produzione; il workflow deve serializzare per target, confrontare baseline, rileggere backup e caricare solo differenze con verifica hash/rinomina. Implementazione e collaudo restano aperti. |
 | T04/T05 | Flussi locali di pianificazione e riconciliazione disponibili; persistenza, diritti e autorizzazioni di scrittura restano gate distinti. |
 | T06–T11 | Preparazioni locali per template, rilascio, pilota, misure, MCP e GLB. Restano revisione visuale/editoriale, promozione/pubblicazione, misure reali, interoperabilità MCP e modello verificato. T10 è opzionale e T11 segue un percorso separato. |
 
 ### Prossimo passo
 
-1. Riusare le verifiche di identità e lettura nel perimetro già autorizzato. Ogni ulteriore target richiede una verifica circoscritta.
-2. T01b e isolamento mantengono evidenze e limiti distinti; il probe CI non equivale a un rilascio.
+1. Non ripetere le verifiche di identità/lettura staging già concluse. Un target diverso richiede una verifica circoscritta.
+2. T01b conserva come residuo solo isolamento/capability pertinente; il probe CI non equivale a un rilascio.
 3. Prima di scritture T04/T05 verificare recuperabilità, mapping, target e conflitti. Le scritture richiedono consenso circoscritto; promozione e pubblicazione restano autorizzazioni distinte.
 
 Per REST usare il [playbook](../.codex/playbooks/wordpress-rest-sola-lettura.md). Per le prove locali usare HTTP simulato. Non includere nel repository dati di accesso, identificatori o risultati riferiti a singoli target.
@@ -539,9 +554,12 @@ Per REST usare il [playbook](../.codex/playbooks/wordpress-rest-sola-lettura.md)
   L’accettazione del metodo non autorizza modifiche o pubblicazione.
 - Le modifiche editoriali ordinarie richiedono confronto circoscritto, backup
   recuperabile e rilettura; l’isolamento SQL resta una verifica distinta.
-- T01/T01a/T01b/T03a restano parziali e richiedono le prove pertinenti prima
-  dell’integrazione live. T02a è integrato; metodo di deployment e gate restano
-  distinti. T07/T08/T09 sono aperti; T10–T15 non bloccano il percorso MVP.
+- T01 assessment circoscritto e T03a lettura singola sono conclusi nel perimetro
+  verificato. T01a/T01b conservano lacune specifiche di isolamento/capability;
+  non rifare i controlli già riusciti. T02a GitHub CI/gate è verificato; il
+  piano Register.it senza SSH/SFTP confermato; FTP concordato per entrambi gli
+  ambienti; processo operativo e separazione credenziali restano aperti. T07/T08/T09
+  sono aperti; T10–T15 non bloccano il percorso MVP.
 
 ### Work package precedenti
 
@@ -549,13 +567,13 @@ Avanzamento locale T09/T10/T11. Aggiunti confronto delle durate editoriali, adat
 
 Avanzamento locale T06/T07/T08. I test sintetici coprono i collegamenti dichiarati e i riferimenti di revisione. Le verifiche visuali, la revisione umana e l’eventuale pubblicazione restano distinte.
 
-Avanzamento locale T03a/T04/T05. I test sintetici coprono letture circoscritte, riconciliazione e rifiuto di proposte malformate. Le prove remote restano aperte. T04/T05 richiedono verifica di persistenza, diritti e autorizzazione.
+Nota storica del ciclo offline T03a/T04/T05: i test sintetici coprono letture circoscritte, riconciliazione e rifiuto di proposte malformate. La successiva lettura remota T03a circoscritta è stata verificata; non ripeterla. T04/T05 richiedono ancora verifica di persistenza, diritti e autorizzazione per le rispettive operazioni.
 
 Il quadro T04 precedente rimane valido per i gate operativi.
 
-**T04 - trasporto offline verificato e gate separati aperti.** L’adattatore è coperto da test HTTP simulati per successi ed errori. Nessun upload remoto. Restano da verificare backend, diritti e i gate T01/T01a/T01b/T02a/T03a.
+**Nota storica T04 — trasporto offline verificato e gate separati aperti.** L’adattatore è coperto da test HTTP simulati per successi ed errori. Nessun upload remoto. Il riferimento ai gate T01/T01a/T01b/T02a/T03a descrive quel ciclo e non lo stato corrente; vale la riconciliazione del 30/12/2026 nella sezione Gate operativi sopra.
 
-Prossimo passo gate: colmare le verifiche T01/T01a/T01b/T03a e T02a pertinenti prima di ogni scrittura. Revisione, promozione a bozza e pubblicazione mantengono autorizzazioni distinte.
+Prossimo passo di quel ciclo storico: colmare i gate allora aperti. Per lo stato corrente non ripetere T01, T03a o i controlli GitHub T02a già verificati; seguire i residui indicati nella riconciliazione sopra. Revisione, promozione a bozza e pubblicazione mantengono autorizzazioni distinte.
 
 ### Fonti e custodia
 
@@ -594,20 +612,21 @@ identità e revisione della bozza con un'approvazione separata. Nessuna
 pubblicazione eseguita. Provenienza delle evidenze, autenticità del revisore,
 audit durevole e gate live restano da verificare.
 
-## Esito revisione architetturale
+## Esito revisione architetturale — nota storica superata per lo stato dei gate
 
 Baseline del checkout `71a7644` con incrementi locali non integrati. Corretti
 il recupero T04 su hash divergente, i conflitti di ID T07, la validazione dei
-target e i riferimenti residui negli attributi HTML. I workflow CI e probe sono
-presenti nel checkout; i relativi gate remoti restano da verificare. T01/T01a/
-T01b/T03a e T02a mantengono i gate aperti prima delle operazioni live.
+target e i riferimenti residui negli attributi HTML. La frase sui gate remoti
+da verificare descrive quel checkpoint e non prevale sulla riconciliazione
+operativa del 30/12/2026 riportata sopra.
 
 ## Ripresa dopo i controlli del trasporto
 
 Le verifiche locali del candidato T03a passano. I limiti dei controlli live
 restano distinti dalle prove locali. Il vincolo SQL condiviso è documentato
-separatamente. CI e protezioni GitHub vanno verificate per la procedura
-applicabile; i gate del rilascio restano aperti.
+separatamente. Le istruzioni di verificare CI e protezioni GitHub sono note
+storiche, superate dalla verifica T02a registrata sopra; i gate del rilascio
+che restano aperti sono il workflow FTP automatizzato, audit/mapping e T07.
 
 Correzione successiva della persistenza maschera: “Conferma e salva maschera”
 scrive la maschera per carta in localStorage con identità/hash e crop, senza

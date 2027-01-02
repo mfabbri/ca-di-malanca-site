@@ -2,6 +2,18 @@
 
 DEV: local XAMPP with disposable fixtures, separate from the Git checkout. STAGING: protected remote WordPress for authenticated browser/mobile review and REST integration, HTTPS and noindex in addition to access control. PROD: published-content authority. Concrete targets, account/configuration details, environment evidence and operational reports belong in the private session register outside checkout/webroot; use [current increment](current-next-increment.md) and [assessment scope](assessment.md) to resume. Never infer a live WordPress path from the checkout or a staging target from a proposed hostname.
 
+## Register.it transport constraint — operator-confirmed
+
+The current Register.it plan does not include SSH or SFTP. This is confirmed
+and must not be rechecked. FTP is the agreed channel for propagating theme
+files/code to both staging and production. The non-encrypted FTP mode used in
+D41/D42 is the general protocol choice, not an exception limited to staging.
+Editorial content and media retain their REST/DriveHub flows. General provider
+feature pages describe other offerings and do not override the account-specific
+fact. This protocol choice does not authorize an individual transfer: target
+checks, file comparison, recoverable backup, rollback plan, audit and scoped
+release approval still apply.
+
 ## Staging implementation — operator-confirmed 16/12/2026
 
 The operator confirms that staging is a plugin-managed WordPress clone, not a provider-native staging environment. Concrete product versions and access configuration remain in the private register.
@@ -32,7 +44,7 @@ Verify theme/plugin/runtime parity, protected mobile preview, REST access, effec
 
 Never push staging DB to production or restore the whole shared DB as a routine staging rollback. Refresh/recovery must be scoped to verified staging data/files and preserve work in review. New accounts, rotations, cloning, migrations, purchases or configuration changes require specific authorization; a documentation or GET request grants none of them. Provider only for a concrete missing capability or fault outside available operator access.
 
-T03 offline uses synthetic fixtures and mocked HTTP; T03a requires T01b and live-test consent. T02a and durable audit/mapping remain gates before writes. Publication/promotions require their own revision-bound approvals. See [deployment contract](deployment.md) and the authoritative [roadmap](roadmap.md).
+T03 offline uses synthetic fixtures and mocked HTTP; the scoped T03a staging identity/read check is already complete and must not be repeated. CI, `main` protection, environment scope and the staging gate probe under T02a are verified. FTP and the shared credential are decided; the remaining code-release gate is automated FTP workflow and durable audit/mapping before release or writes. Reuse host, paths and credential from the private operator register; do not ask for or re-inventory them. Verify only the T01a/T01b isolation or capability detail required by a specific operation. Promotion and publication require their own revision-bound approvals. See [deployment contract](deployment.md) and the authoritative [roadmap](roadmap.md).
 
 ## Diagnosi del trasporto Codex e Work
 

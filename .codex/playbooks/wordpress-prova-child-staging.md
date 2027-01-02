@@ -22,9 +22,15 @@ Manifest revisionabile con hash di sorgenti/candidato/ZIP, diff e piano per file
 
 ## Trasporto e autorizzazione
 
-“FTP” nel nome del client non dimostra né esclude TLS. Verificare l’eventuale negoziazione cifrata prima di inviare credenziali; un rifiuto di `AUTH TLS` documenta quell’endpoint/modalità, non prova ogni protocollo possibile. La schermata SSH/SFTP disabilitato non è da sola una verifica FTPS. Non disabilitare la validazione certificato per far riuscire il test.
+Decisione successiva D90: FTP è il canale di propagazione concordato per
+staging e produzione. La prova D41/D42 descrive l’esecuzione staging già
+completata e non rende FTP un’eccezione limitata allo staging. Questa scelta
+di protocollo non autorizza una nuova scrittura; restano i gate del singolo
+rilascio.
 
-Per la prova storica D41 l’operatore ha dichiarato FTPS non supportato e autorizzato espressamente FTP non cifrato accettandone il rischio; l’istruzione specifica ha prevalso sul vincolo ordinario per quel candidato/target. Registrare decisione e confini prima dell’autenticazione, non inventare conferme aggiuntive per azioni già autorizzate e non estendere il consenso dopo il completamento. Credenziali soltanto in memoria dalla fonte privata indicata, mai eseguita come codice o stampata; nessun nuovo account/plugin o cambio ACL come effetto collaterale.
+FTP non cifrato è il protocollo di propagazione concordato per staging e produzione (D90); la verifica TLS non è un prerequisito per riaffermare questa decisione. D41/D42 documenta che sull’endpoint allora provato la negoziazione TLS era stata rifiutata. Non disabilitare la validazione certificato per mascherare o reinterpretare un esito. Per ogni trasferimento applicare comunque i gate di target, backup, rollback e consenso.
+
+La prova D41 fu una sola esecuzione su child staging; D90 stabilisce che FTP non cifrato è la modalità generale per la propagazione file sia in staging sia in produzione, quindi il protocollo non è limitato a quel candidato. Per ogni rilascio, registrare target e perimetro prima dell’autenticazione; la scelta di protocollo non sostituisce consenso specifico, backup e ripristino. Credenziali soltanto in memoria dalla fonte privata indicata, mai eseguita come codice o stampata; nessun nuovo account/plugin o cambio ACL come effetto collaterale.
 
 ## Preflight e caricamento per file
 
